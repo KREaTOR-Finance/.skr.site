@@ -1396,7 +1396,7 @@ section,
 
 .swipe-card {
   position: absolute;
-  inset: 8px 6px 16px;
+  inset: 8px 14px 16px;
   border-radius: 32px;
   background: linear-gradient(180deg, #111614, #0a0e0c 40%, #070a09);
   border: 1px solid rgba(0, 201, 167, 0.18);
@@ -1710,11 +1710,14 @@ button.preview-shop:not(:disabled) {
 }
 
 .preview-identity h2 {
-  margin: 14px 0 4px;
+  margin: 14px 8px 4px;
   text-align: center;
   font-size: 2rem;
   letter-spacing: -0.05em;
   font-weight: 800;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .preview-identity h2 span {
@@ -1727,7 +1730,10 @@ button.preview-shop:not(:disabled) {
 .preview-tagline,
 .preview-bound {
   text-align: center;
-  margin: 0;
+  margin: 0 8px;
+  max-width: calc(100% - 16px);
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .preview-tagline {

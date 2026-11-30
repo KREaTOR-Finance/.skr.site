@@ -154,7 +154,7 @@ export default function SwipeBuild({
               const isTop = stackIndex === stack.length - 1;
               const depth = stack.length - 1 - stackIndex;
               const style = isTop
-                ? { transform: `translate(${dx}px, ${Math.abs(dx) * 0.04}px) rotate(${dx / 18}deg)` }
+                ? { transform: `translate(${dx * 0.4}px, ${Math.abs(dx) * 0.02}px) rotate(${dx / 28}deg)` }
                 : { transform: `scale(${1 - depth * 0.04}) translateY(${depth * 10}px)` };
               return (
                 <div
