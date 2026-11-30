@@ -1716,8 +1716,7 @@ button.preview-shop:not(:disabled) {
   letter-spacing: -0.05em;
   font-weight: 800;
   max-width: 100%;
-  overflow-wrap: break-word;
-  word-break: break-word;
+  white-space: nowrap;
 }
 
 .preview-identity h2 span {
@@ -1733,7 +1732,6 @@ button.preview-shop:not(:disabled) {
   margin: 0 8px;
   max-width: calc(100% - 16px);
   overflow-wrap: break-word;
-  word-break: break-word;
 }
 
 .preview-tagline {
