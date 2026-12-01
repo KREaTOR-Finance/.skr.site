@@ -1,7 +1,7 @@
 // Data sources. Helius (with the user's free key) is the main path. Without a key the app still works
 // read-only through the free public Solana RPC, converting raw transactions to the same shape.
 import { requestJson, HELIUS_KEY_TOKEN, hasHeliusKey } from "./net.js";
-import { rpcToEnhanced } from "./rpcAdapter.js";
+import { rpcToEnhanced, mergeHelius } from "./rpcAdapter.js";
 import { SKR_MINT } from "./tokens.js";
 
 const HELIUS_API = "https://mainnet.helius-rpc.com";
@@ -31,6 +31,23 @@ export async function getBalances(address) {
   return { lamports: BigInt(lamports), skrRaw: skr };
 }
 
+const RAW_OPTS = { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" };
+
+// Helius found the transaction; fetch the raw on-chain version too so amounts, logs and signers are exact.
+async function withRaw(h) {
+  const raw = await rpc("getTransaction", [h.signature, RAW_OPTS]).catch(() => null);
+  return raw ? mergeHelius(rpcToEnhanced(raw, h.signature), h) : h;
+}
+
+async function mapLimit(items, n, fn) {
+  const out = new Array(items.length);
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (i < items.length) { const k = i++; out[k] = await fn(items[k]); }
+  }));
+  return out;
+}
+
 // Wallet history, newest first. Returns { txs, next } where next is a cursor for "load more".
 export async function getWalletHistory(address, { before, limit = 20 } = {}) {
   if (hasHeliusKey()) {
@@ -38,7 +55,8 @@ export async function getWalletHistory(address, { before, limit = 20 } = {}) {
     if (before) url += `&before-signature=${before}`;
     const txs = await requestJson("GET", url);
     if (!Array.isArray(txs)) throw new Error(txs?.error || "Helius returned something unexpected.");
-    return { txs, next: txs.length === limit ? txs[txs.length - 1].signature : null, source: "helius" };
+    const merged = await mapLimit(txs, 4, withRaw);
+    return { txs: merged, next: txs.length === limit ? txs[txs.length - 1].signature : null, source: "helius" };
   }
   const sigs = await rpc("getSignaturesForAddress", [address, { limit: Math.min(limit, 12), before }]);
   const txs = [];
@@ -53,9 +71,9 @@ export async function getTransaction(signature) {
   if (hasHeliusKey()) {
     const res = await requestJson("POST", `${HELIUS_API}/v0/transactions?api-key=${HELIUS_KEY_TOKEN}`, { transactions: [signature] });
     if (!Array.isArray(res) || !res[0]) throw new Error("Transaction not found.");
-    return res[0];
+    return withRaw(res[0]);
   }
-  const raw = await rpc("getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
+  const raw = await rpc("getTransaction", [signature, RAW_OPTS]);
   if (!raw) throw new Error("Transaction not found. It may be too new or too old for the public network.");
   return rpcToEnhanced(raw, signature);
 }

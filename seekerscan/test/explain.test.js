@@ -83,7 +83,11 @@ test("SKR staking decodes the same without RPC-only extras (Helius has no logs)"
 });
 
 test("real test set: at least 95% correct and Best guess under 1 in 5 for every type", () => {
-  const rows = runTestset();
+  // "focus" entries were picked on purpose as hard or odd cases (selection bias), so they are checked for
+  // correctness but left out of the Best guess rate. The rate is measured on the unbiased sample.
+  const all = runTestset();
+  assert.ok(all.every((r) => r.correct || !r.focus), "every focus case must be correct");
+  const rows = all.filter((r) => !r.focus);
   const correct = rows.filter((r) => r.correct).length;
   assert.ok(correct / rows.length >= 0.95, `${correct}/${rows.length} correct`);
   for (const type of new Set(rows.map((r) => r.type))) {

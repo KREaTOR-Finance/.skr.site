@@ -1,0 +1,66 @@
+{
+ "description": "GoGZKAYKymBbM6Jjucr6sZB5FEGRb2a1XkpPfRtQC7TQ transferred 0.9989268 SOL to 5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ.",
+ "type": "TRANSFER",
+ "source": "SYSTEM_PROGRAM",
+ "fee": 25000,
+ "feePayer": "GoGZKAYKymBbM6Jjucr6sZB5FEGRb2a1XkpPfRtQC7TQ",
+ "signature": "39H2CwBN5yoiuprYrPy6s2rjHAF1eb47bq4x7omsBt2TBgC51mEWoYD7Qkiv73PD2jpopovkx44aacUcRdcY5yHM",
+ "slot": 476277173,
+ "timestamp": 1796151999,
+ "tokenTransfers": [],
+ "nativeTransfers": [
+  {
+   "fromUserAccount": "GoGZKAYKymBbM6Jjucr6sZB5FEGRb2a1XkpPfRtQC7TQ",
+   "toUserAccount": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+   "amount": 998926800
+  }
+ ],
+ "accountData": [
+  {
+   "account": "GoGZKAYKymBbM6Jjucr6sZB5FEGRb2a1XkpPfRtQC7TQ",
+   "nativeBalanceChange": -998951800,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+   "nativeBalanceChange": 998926800,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "11111111111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "ComputeBudget111111111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  }
+ ],
+ "transactionError": null,
+ "instructions": [
+  {
+   "accounts": [],
+   "data": "Fj2Eoy",
+   "programId": "ComputeBudget111111111111111111111111111111",
+   "innerInstructions": []
+  },
+  {
+   "accounts": [],
+   "data": "3gJqkocMWaMm",
+   "programId": "ComputeBudget111111111111111111111111111111",
+   "innerInstructions": []
+  },
+  {
+   "accounts": [
+    "GoGZKAYKymBbM6Jjucr6sZB5FEGRb2a1XkpPfRtQC7TQ",
+    "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ"
+   ],
+   "data": "3Bxs4biX8fGLcwsD",
+   "programId": "11111111111111111111111111111111",
+   "innerInstructions": []
+  }
+ ],
+ "lighthouseData": null,
+ "events": {}
+}

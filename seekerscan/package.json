@@ -1,6 +1,6 @@
 {
   "name": "seekerscan",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "SeekerScan: read-only Solana explorer for Seeker, plain-language transactions.",
@@ -9,7 +9,7 @@
     "testset": "node scripts/testset-report.js",
     "build:web": "node scripts/build-web.js",
     "preview": "node scripts/build-web.js && npx --yes http-server web-dist -p 8787",
-    "helius-check": "node scripts/helius-check.js"
+    "live-check": "node scripts/live-check.js"
   },
   "dependencies": {
     "@onsol/tldparser": "^1.2.1",

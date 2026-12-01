@@ -148,6 +148,11 @@ function programsUsed(tx) {
   return ids;
 }
 
+// "UpdatePool" -> "update pool". Program-written names, shown only as the program's own words.
+function humanizeName(n) {
+  return n.replace(/V\d+$/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
+}
+
 function logNames(tx, programId) {
   return (tx._logInstructions || []).filter((l) => l.programId === programId).map((l) => l.name);
 }
@@ -161,14 +166,20 @@ function legsOf(tx, wallet) {
   return { legs, sol: d.sol };
 }
 
+const TOKEN_PROGRAMS = new Set(["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"]);
+
+// Exact deposits the wallet paid to open token accounts in this transaction (from the chain's own createAccount calls).
+function rentPaid(tx, wallet) {
+  const own = (tx.nativeTransfers || []).filter((nt) => nt._create && nt._survives && nt.fromUserAccount === wallet && TOKEN_PROGRAMS.has(nt._owner));
+  if ((tx.nativeTransfers || []).some((nt) => nt._create)) return own.length ? { n: own.length, lamports: own.reduce((a, nt) => a + BigInt(nt.amount), 0n) } : { n: 0, lamports: 0n };
+  if (own.length) return { n: own.length, lamports: own.reduce((a, nt) => a + BigInt(nt.amount), 0n) };
+  const n = (tx.nativeTransfers || []).filter((nt) => nt.fromUserAccount === wallet && BigInt(nt.amount) === TOKEN_ACCOUNT_RENT).length;
+  return { n, lamports: TOKEN_ACCOUNT_RENT * BigInt(n) };
+}
+
 function rentSteps(tx, wallet) {
-  const steps = [];
-  let n = 0;
-  for (const nt of tx.nativeTransfers || []) {
-    if (nt.fromUserAccount === wallet && BigInt(nt.amount) === TOKEN_ACCOUNT_RENT) n++;
-  }
-  if (n > 0) steps.push({ key: "step.rent", facts: { amount: solFact(TOKEN_ACCOUNT_RENT * BigInt(n)), count: n } });
-  return steps;
+  const r = rentPaid(tx, wallet);
+  return r.n > 0 ? [{ key: "step.rent", facts: { amount: solFact(r.lamports), count: r.n } }] : [];
 }
 
 function feeStep(tx, viewer) {
@@ -360,6 +371,9 @@ function explainStakePool(tx, card, viewer, poolId, legs) {
     const sent = amountFact(-out[0].raw, out[0].mint, out[0].decimals);
     card.sentence = { key: "lst.unstake", facts: { sent, got: amountFact(solIn.raw, SOL_MINT), venue } };
     card.bestGuess = tokenBestGuess(sent);
+    // Some of the same tokens came back in this transaction, so the amounts above are only the net result.
+    const cameBack = (tx.tokenTransfers || []).some((t) => t.toUserAccount === viewer && t.mint === out[0].mint);
+    if (cameBack) card.bestGuess = { key: "bg.lst_net", facts: {}, part: "amounts" };
   } else if (out.length && !inn.length) {
     card.kind = "unstake";
     const sent = amountFact(-out[0].raw, out[0].mint, out[0].decimals);
@@ -377,10 +391,13 @@ function explainStakePool(tx, card, viewer, poolId, legs) {
 }
 
 const NFT_TYPES = /^(NFT_|COMPRESSED_NFT_|CANDY_MACHINE)/;
+// Helius sometimes calls a plain SOL payment an "NFT bid" when the source is a minor app (seen on Collector Crypt).
+// Its NFT labels are only used when the source is a marketplace/program on our verified list.
+const heliusNftTrusted = (tx) => !!HELIUS_SOURCE_NAMES[tx.source];
 
 function nftMarket(tx) {
   const label = HELIUS_SOURCE_NAMES[tx.source];
-  if (label && NFT_TYPES.test(tx.type || "")) return label;
+  if (label && heliusNftTrusted(tx) && NFT_TYPES.test(tx.type || "")) return label;
   const id = programsUsed(tx).find((p) => programInfo(p)?.role === "nft-market");
   return id ? programInfo(id).name : null;
 }
@@ -390,7 +407,7 @@ function explainNft(tx, card, viewer, legs) {
   const pay = legs.filter((l) => !l.nft);
   const market = nftMarket(tx);
   const venue = market ? venueFact(market) : null;
-  const ev = tx.events?.nft;
+  const ev = heliusNftTrusted(tx) ? tx.events?.nft : undefined;
   const heliusType = tx.type || "UNKNOWN";
   card.kind = "nft";
 
@@ -416,7 +433,8 @@ function explainNft(tx, card, viewer, legs) {
   }
 
   // 2) Helius compressed NFT events
-  const comp = (tx.events?.compressed || [])[0];
+  const bubblegumDecodable = allInstructions(tx).some((ix) => ix.programId === BUBBLEGUM.program && (BUBBLEGUM.ix[toHex(ixBytes(ix).slice(0, 8))] || BUBBLEGUM.other[toHex(ixBytes(ix).slice(0, 8))]));
+  const comp = heliusNftTrusted(tx) && !bubblegumDecodable ? (tx.events?.compressed || [])[0] : undefined;
   if (comp) {
     card.evidence.push(`Helius compressed NFT event ${comp.type}`);
     if (/MINT/.test(comp.type)) card.sentence = { key: comp.newLeafOwner === viewer || !comp.newLeafOwner ? "nft.mint_c" : "nft.mint_c_other", facts: { nft: nftFact(comp.assetId), to: addrFact(comp.newLeafOwner) } };
@@ -489,7 +507,7 @@ function explainNft(tx, card, viewer, legs) {
   }
   const cOps = allInstructions(tx)
     .filter((ix) => ix.programId === BUBBLEGUM.program)
-    .map((ix) => ({ ix, def: BUBBLEGUM.ix[toHex(ixBytes(ix).slice(0, 8))] }))
+    .map((ix) => ({ ix, def: BUBBLEGUM.ix[toHex(ixBytes(ix).slice(0, 8))] || BUBBLEGUM.other[toHex(ixBytes(ix).slice(0, 8))] }))
     .filter((o) => o.def);
   if (cOps.length) {
     const acc = (o, k) => (o.def[k] !== undefined ? o.ix.accounts?.[o.def[k]] : undefined);
@@ -509,6 +527,7 @@ function explainNft(tx, card, viewer, legs) {
       else card.sentence = { key: "nft.moved_c_other", facts: { from: addrFact(from), to: addrFact(to) } };
       if (transfers.length > 1) card.steps.push({ key: "step.c_count", facts: { count: transfers.length } });
     } else if (burns.length) card.sentence = { key: "nft.burn_c", facts: {} };
+    else if (cOps[0].def.group) card.sentence = { key: `nft.${cOps[0].def.group}_c`, facts: {} };
     if (card.sentence) {
       card.steps.push(...legSteps(pay));
       card.steps.push({ key: "step.program", facts: { program: programFact(BUBBLEGUM.program) } });
@@ -534,11 +553,13 @@ function explainNft(tx, card, viewer, legs) {
 }
 
 function swapVenue(tx) {
-  const label = HELIUS_SOURCE_NAMES[tx.source];
-  if (label) return { name: label, verified: true, how: `Helius source ${tx.source}` };
   const ids = programsUsed(tx);
+  // An aggregator that is really in the transaction is the app the user used; Helius's "source" may name
+  // the first exchange it routed through instead.
   const agg = ids.find((p) => programInfo(p)?.role === "swap" && programInfo(p).aggregator);
   if (agg) return { name: programInfo(agg).name, verified: true, how: `verified aggregator program ${agg}` };
+  const label = HELIUS_SOURCE_NAMES[tx.source];
+  if (label) return { name: label, verified: true, how: `Helius source ${tx.source}` };
   const dex = ids.find((p) => programInfo(p)?.role === "swap");
   if (dex) return { name: programInfo(dex).name, verified: true, how: `verified DEX program ${dex}` };
   return null;
@@ -548,8 +569,14 @@ function explainSwap(tx, card, viewer, legs) {
   const out = legs.filter((l) => l.raw < 0n).sort((a, b) => (a.mint === SOL_MINT ? -1 : 0));
   const inn = legs.filter((l) => l.raw > 0n);
   const pick = (arr) => arr.find((l) => tokenInfo(l.mint).verified && l.mint !== SOL_MINT) || arr.find((l) => tokenInfo(l.mint).verified) || arr[0];
-  const sentL = pick(out);
-  const gotL = pick(inn);
+  let sentL = pick(out);
+  let gotL = pick(inn);
+  // Deposits paid to open token accounts are not part of the trade; take them out of the SOL leg.
+  const rent = rentPaid(tx, viewer).lamports;
+  if (rent > 0n) {
+    if (sentL.mint === SOL_MINT && -sentL.raw > rent) sentL = { ...sentL, raw: sentL.raw + rent };
+    if (gotL.mint === SOL_MINT) gotL = { ...gotL, raw: gotL.raw + rent };
+  }
   const sent = amountFact(-sentL.raw, sentL.mint, sentL.decimals);
   // If part of what the swap returned was passed straight on to someone else (a payment or app fee),
   // show the full amount received and list the onward transfers as their own steps.
@@ -606,6 +633,9 @@ function explainTransfer(tx, card, viewer, legs, appPrograms) {
     card.sentence = { key: dir === "out" ? "transfer.sent_app" : "transfer.received_app", facts: { amount, program: programFact(verifiedApp) } };
     card.evidence.push(`verified program ${programInfo(verifiedApp).name}`);
     card.bestGuess = tokenBestGuess(amount);
+  } else if (parties.length === 1) {
+    card.sentence = { key: dir === "out" ? "transfer.sent_unverified_to" : "transfer.received_unverified_from", facts: { amount, who: addrFact(parties[0]) } };
+    card.bestGuess = { key: "bg.unverified_app_transfer", facts: { program: programFact(appPrograms[0]) }, part: "action" };
   } else {
     card.sentence = { key: dir === "out" ? "transfer.sent_unverified" : "transfer.received_unverified", facts: { amount } };
     card.bestGuess = { key: "bg.unverified_app_transfer", facts: { program: programFact(appPrograms[0]) }, part: "action" };
@@ -614,6 +644,7 @@ function explainTransfer(tx, card, viewer, legs, appPrograms) {
   if (dir === "out" && parties.length > 1) for (const p of parties.slice(0, 5)) card.steps.push({ key: "step.to", facts: { to: addrFact(p) } });
   if (legs.length > 1) card.steps.push(...legSteps(legs));
   if (appPrograms.length) card.steps.push({ key: verifiedApp ? "step.program" : "step.unverified_program", facts: { program: programFact(verifiedApp || appPrograms[0]) } });
+  if (!verifiedApp) addProgramWords(tx, card, appPrograms);
   card.steps.push(...rentSteps(tx, viewer), ...feeStep(tx, viewer));
   return card;
 }
@@ -695,7 +726,7 @@ export function explainTransaction(tx, { viewer } = {}) {
     return finish(card);
   }
 
-  const nftish = legs.some((l) => l.nft) || NFT_TYPES.test(tx.type || "") || tx.events?.nft || (tx.events?.compressed || []).length || ids.some((p) => ["nft", "nft-market"].includes(programInfo(p)?.role));
+  const nftish = legs.some((l) => l.nft) || (heliusNftTrusted(tx) && (NFT_TYPES.test(tx.type || "") || tx.events?.nft || (tx.events?.compressed || []).length)) || ids.some((p) => ["nft", "nft-market"].includes(programInfo(p)?.role));
   if (nftish && !(hasAggregator && !legs.some((l) => l.nft))) {
     const r = explainNft(tx, card, viewer, legs);
     if (r) return finish(r);
@@ -714,6 +745,27 @@ export function explainTransaction(tx, { viewer } = {}) {
     card.steps.push({ key: "step.roundtrip", facts: {} }, ...feeStep(tx, viewer));
     return finish(card);
   }
+  if (!legs.some((l) => !l.nft && l.mint !== SOL_MINT) && sol > 0n && allInstructions(tx).some((ix) => ix._parsed?.program === "address-lookup-table" && ix._parsed.type === "closeLookupTable")) {
+    card.kind = "other";
+    card.sentence = { key: "other.close_table", facts: { amount: solFact(sol) } };
+    card.evidence.push("Address Lookup Table program closeLookupTable instruction");
+    card.steps.push(...feeStep(tx, viewer));
+    return finish(card);
+  }
+  if (outs.length === 1 && !ins.length) {
+    const burn = allInstructions(tx).find((ix) => /^burn(Checked)?$/.test(ix._parsed?.type || "") && ix._parsed.info.mint === outs[0].mint);
+    const movedOn = (tx.tokenTransfers || []).some((t) => t.fromUserAccount === viewer && t.mint === outs[0].mint && t.toUserAccount);
+    if (burn && !movedOn) {
+      const by = burn._parsed.info.authority || burn._parsed.info.multisigAuthority;
+      const amount = amountFact(-outs[0].raw, outs[0].mint, outs[0].decimals);
+      card.kind = "other";
+      card.sentence = by === viewer || (tx._signers || []).includes(viewer) ? { key: "burn.you", facts: { amount } } : { key: "burn.other", facts: { amount, by: addrFact(by) } };
+      card.evidence.push("Token program burn instruction on the viewer's token account");
+      card.bestGuess = tokenBestGuess(amount);
+      card.steps.push(...legSteps(legs), ...feeStep(tx, viewer));
+      return finish(card);
+    }
+  }
   if ((outs.length || ins.length) && !(outs.length && ins.length)) return finish(explainTransfer(tx, card, viewer, fungible, appPrograms));
 
   // Nothing of the viewer's moved.
@@ -721,6 +773,16 @@ export function explainTransaction(tx, { viewer } = {}) {
   if (closes && sol > 0n) {
     card.kind = "other";
     card.sentence = { key: closes > 1 ? "other.close_many" : "other.close", facts: { count: closes, amount: solFact(sol) } };
+    card.steps.push(...feeStep(tx, viewer));
+    return finish(card);
+  }
+  const swapVen = swapVenue(tx);
+  if (tx.feePayer === viewer && !legs.length && swapVen && (tx.tokenTransfers || []).some((t) => t.fromUserAccount && t.toUserAccount && t.fromUserAccount !== viewer && t.toUserAccount !== viewer)) {
+    // A relayer/sponsor paid the fee for someone else's trade; none of the viewer's own balances moved.
+    card.kind = "swap";
+    card.you = false;
+    card.sentence = { key: "swap.sponsored", facts: { venue: venueFact(swapVen.name) } };
+    card.evidence.push(swapVen.how, "the viewer only paid the fee");
     card.steps.push(...feeStep(tx, viewer));
     return finish(card);
   }
@@ -737,14 +799,27 @@ function explainUnknown(tx, card, viewer, legs, appPrograms) {
   const known = appPrograms.find((p) => programInfo(p));
   if (label) card.sentence = { key: "unknown.used", facts: { program: venueFact(label) } };
   else if (known && tx.feePayer !== viewer && !legs.length && !(tx._signers || []).includes(viewer)) card.sentence = { key: "unknown.mentioned_known", facts: { program: programFact(known) } };
-  else if (known) card.sentence = { key: "unknown.used", facts: { program: programFact(known) } };
+  else if (known && logNames(tx, known).length && !legs.length) {
+    const names = [...new Set(logNames(tx, known))].slice(0, 3).map(humanizeName);
+    card.sentence = { key: "unknown.used_to", facts: { program: programFact(known), actions: venueFact(names.join(" and ")) } };
+    card.evidence.push(`${programInfo(known).name} program log: ${logNames(tx, known).join(", ")}`);
+  } else if (known) card.sentence = { key: "unknown.used", facts: { program: programFact(known) } };
   else if (appPrograms.length && tx.feePayer !== viewer && !legs.length && !(tx._signers || []).includes(viewer)) card.sentence = { key: "unknown.mentioned", facts: { program: programFact(appPrograms[0]) } };
   else if (appPrograms.length) card.sentence = { key: "unknown.unrecognized", facts: { program: programFact(appPrograms[0]) } };
   else card.sentence = { key: "unknown.nothing", facts: {} };
   card.steps.push(...legSteps(legs));
   for (const p of appPrograms.slice(0, 3)) card.steps.push({ key: programInfo(p) ? "step.program" : "step.unverified_program", facts: { program: programFact(p) } });
+  addProgramWords(tx, card, appPrograms);
   card.steps.push(...feeStep(tx, viewer));
   return card;
+}
+
+// For programs we haven't verified, show the names they wrote in their own logs, labelled as their words only.
+function addProgramWords(tx, card, appPrograms) {
+  for (const p of appPrograms.filter((x) => !programInfo(x)).slice(0, 2)) {
+    const names = [...new Set(logNames(tx, p))].slice(0, 3);
+    if (names.length) card.steps.push({ key: "step.program_words", facts: { names: venueFact(names.join(", ")) } });
+  }
 }
 
 function finish(card) {

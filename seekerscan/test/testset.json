@@ -131,7 +131,7 @@
   "viewer": null,
   "from": "skrmint",
   "expectKind": "transfer",
-  "expectSentence": "You received 0.002324 QNT from an app",
+  "expectSentence": "You received 0.002324 QNT from 2aSW…i5Gp through an app we couldn't verify",
   "reviewed": true
  },
  {
@@ -141,7 +141,8 @@
   "from": "raven",
   "expectKind": "swap",
   "expectSentence": "You swapped 25.1007 JupSOL for 29.2987 SOL on DFlow",
-  "reviewed": true
+  "reviewed": true,
+  "notes": " SOL leg excludes token-account deposits (exact createAccount lamports)."
  },
  {
   "type": "swap",
@@ -150,7 +151,8 @@
   "from": "raven",
   "expectKind": "swap",
   "expectSentence": "You swapped 515 USDC for 4.0153 SOL on DFlow",
-  "reviewed": true
+  "reviewed": true,
+  "notes": " SOL leg excludes token-account deposits (exact createAccount lamports)."
  },
  {
   "type": "swap",
@@ -158,8 +160,9 @@
   "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
   "from": "raven",
   "expectKind": "swap",
-  "expectSentence": "You swapped 0.669 SPYx for 5.0656 SOL on OKX DEX",
-  "reviewed": true
+  "expectSentence": "You swapped 0.669 SPYx for 5.0677 SOL on OKX DEX",
+  "reviewed": true,
+  "notes": " SOL leg excludes token-account deposits (exact createAccount lamports)."
  },
  {
   "type": "swap",
@@ -168,7 +171,8 @@
   "from": "raven",
   "expectKind": "swap",
   "expectSentence": "You swapped 4.0453 SOL for 510.1652 USDC on OKX DEX",
-  "reviewed": true
+  "reviewed": true,
+  "notes": " SOL leg excludes token-account deposits (exact createAccount lamports)."
  },
  {
   "type": "swap",
@@ -176,8 +180,9 @@
   "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
   "from": "raven",
   "expectKind": "swap",
-  "expectSentence": "You swapped 319 JLP for 13.6087 SOL on OKX DEX",
-  "reviewed": true
+  "expectSentence": "You swapped 319 JLP for 13.6107 SOL on OKX DEX",
+  "reviewed": true,
+  "notes": " SOL leg excludes token-account deposits (exact createAccount lamports)."
  },
  {
   "type": "swap",
@@ -186,7 +191,8 @@
   "from": "jupiter",
   "expectKind": "swap",
   "expectSentence": "You swapped 251,414.24 DIGS for 1.2861 SOL on Jupiter",
-  "reviewed": true
+  "reviewed": true,
+  "notes": " SOL leg excludes token-account deposits (exact createAccount lamports)."
  },
  {
   "type": "swap",
@@ -458,9 +464,10 @@
   "viewer": null,
   "from": "nativestake",
   "expectKind": "unstake",
-  "expectSentence": "You unstaked 0.1578 tokens (Gmd2…7Mzt) for 0.3629 SOL with Sanctum",
+  "expectSentence": "You unstaked 0.04968 tokens (Gmd2…7Mzt) for 0.3815 SOL with Sanctum",
   "note": "Reviewed: wallet also received 0.108 of the LST and 0.0187 wSOL from another account in the same tx; the net-only sentence understates the unstake. Known miss.",
-  "reviewed": true
+  "reviewed": true,
+  "notes": " Part of the LST came back in the same tx (net shown, marked Best guess)."
  },
  {
   "type": "unstake",
@@ -570,7 +577,8 @@
   "from": "magiceden",
   "expectKind": "nft",
   "expectSentence": "You listed an NFT on Magic Eden",
-  "reviewed": true
+  "reviewed": true,
+  "expectSentenceHelius": "You listed an NFT (44zU…WfL2) on Magic Eden"
  },
  {
   "type": "nft",
@@ -740,7 +748,7 @@
   "viewer": null,
   "from": "hotwallet",
   "expectKind": "transfer",
-  "expectSentence": "You sent 501,399,999.99 tokens (TELL…vuWc) to an app",
+  "expectSentence": "You sent 501,399,999.99 tokens (TELL…vuWc) to FmHF…KZJs through an app we couldn't verify",
   "note": "Reviewed: tokens locked into a Streamflow vesting stream (program not on our verified list). 'Sent to an app' + Best guess is the honest reading.",
   "reviewed": true
  },
@@ -753,5 +761,126 @@
   "expectSentence": "You sent 0.002936 SOL to an app",
   "note": "Reviewed: SOL paid into an unverified program. Best guess is expected.",
   "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/2PLhPgDNyaymTKEh8EjGnTb7brbELu7Sjd3yHzo4EmxkgbfNYjepZqEb18txsbu4ScepnJbammPJCJUzqzZ5tK2.json",
+  "viewer": "BaDyM4EVVXCxAfon3aH1NYKkUPEwaUeN1Aarz7yvxajz",
+  "from": "live-2026-12-01",
+  "expectKind": "transfer",
+  "expectSentence": "You received 0.006299 SOL from an app",
+  "reviewed": true,
+  "notes": "Added from the live Helius run; sentence read and checked against the raw transaction by hand.",
+  "focus": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/39mmHTvTNftdVYYUjqYDtqv9keX8RdyLm9EoRqd9oiEQJBdQcG7NAMhSreSHF72GBmqoMGBcJDNhVVsrYFUCN9PT.json",
+  "viewer": "HSPMW9kJpk73nxVxKUozNoDzNyJSA4thPP8LKyNKbpji",
+  "from": "live-2026-12-01",
+  "expectKind": "swap",
+  "expectSentence": "You paid the fee for someone else's swap on Jupiter",
+  "reviewed": true,
+  "notes": "Added from the live Helius run; sentence read and checked against the raw transaction by hand.",
+  "focus": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/5NyJHFhMV3QMn2WzjET1VhcnWK6Y9WuidcQA9Drt5pxMRNK5CeWs4f3iwFB8AvCurGkuhUWDxXPBo3m6BfrVTp34.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "live-2026-12-01",
+  "expectKind": "other",
+  "expectSentence": "6Mvb…dGPH burned 777 tokens (65Nt…V18f) from your wallet",
+  "reviewed": true,
+  "notes": "Added from the live Helius run; sentence read and checked against the raw transaction by hand.",
+  "focus": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/61YXysqVPRwaQy2xPzBJzpsnneDNUmFMJvcHjKL2grNxSQr2ptDVCtiD6pbVvove5FhYXEcFQMBnFqNBbue2DUUM.json",
+  "viewer": "F1rn638tqTP7Yt1Jd4p2cswF7n5B1F7r3KoQhjvLNXLu",
+  "from": "live-2026-12-01",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 0.0002 SOL to 4vie…N3Ey through an app we couldn't verify",
+  "reviewed": true,
+  "notes": "Added from the live Helius run; sentence read and checked against the raw transaction by hand.",
+  "focus": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/62ogvHxSH9BZkJ1UceBzUh3TE2dJB3NU1YvXFQTvvJc2NUg64NfVGbmhRBTWPJ3uNShVACvypkTRtARpeGfbmbYx.json",
+  "viewer": "EVquz5tTB2wPZDPACSXb69ytsZY26VWZ12kg4Vq1uert",
+  "from": "live-2026-12-01",
+  "expectKind": "unknown",
+  "expectSentence": "You used an app we don't recognize yet",
+  "reviewed": true,
+  "notes": "Added from the live Helius run; sentence read and checked against the raw transaction by hand.",
+  "focus": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/DZcecRgfRpo1R7cGxRGD1P3dmZX22ThM4AyB6UvzmBXr3s8q56cKMXoptWjdKcReW9BuwQhEeZhJZgiU4Cq21jx.json",
+  "viewer": "BaDyM4EVVXCxAfon3aH1NYKkUPEwaUeN1Aarz7yvxajz",
+  "from": "live-2026-12-01",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 0.006299 SOL to an app",
+  "reviewed": true,
+  "notes": "Added from the live Helius run; sentence read and checked against the raw transaction by hand.",
+  "focus": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/JeZDzUB39vGrH869AtY5fJtYoHbesy2kWRKAC5HbaNbeGzYjaWhdkVdRn9JxkMhzLodoUaCpT8SUM4pttGBaLNn.json",
+  "viewer": "F1rn638tqTP7Yt1Jd4p2cswF7n5B1F7r3KoQhjvLNXLu",
+  "from": "live-2026-12-01",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 0.000005 SOL to 4vie…N3Ey through an app we couldn't verify",
+  "reviewed": true,
+  "notes": "Added from the live Helius run; sentence read and checked against the raw transaction by hand.",
+  "focus": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/5cfD1pN4fhv7BL771h5pLrgr5XG2wNchoZuapkvLPE3WboGToAxauAW99xmwB5Q58JX5EGUocgGZxqjX5eHY7Ra9.json",
+  "viewer": "4eCzkfXvwr5FitCbKtsnnaZx3X1HyXeeQoLj3TXG6WLA",
+  "from": "live-2026-12-01",
+  "expectKind": "other",
+  "expectSentence": "You closed an address lookup table and got back 0.002235 SOL",
+  "reviewed": true,
+  "notes": "Address lookup table close (rent back).",
+  "focus": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/kckpXersTqrwqPa1Zz3wmNJt4PTKsL5wcBbbebtovmHBVt4JgKw4eGc6HCDHTuYt1XfcpFgj8UVmxbpS6EmL7Gz.json",
+  "viewer": "4eCzkfXvwr5FitCbKtsnnaZx3X1HyXeeQoLj3TXG6WLA",
+  "from": "live-2026-12-01",
+  "expectKind": "other",
+  "expectSentence": "You closed an address lookup table and got back 0.002397 SOL",
+  "reviewed": true,
+  "notes": "Address lookup table close (rent back).",
+  "focus": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/dfGXMKCqDWRqXPk4WLyMDasB6qcZeikU3nXerWSGZtufcYCgzxktMC2SNJaYrtzd6reS7Zt1u1Vse7Udqb6m7HT.json",
+  "viewer": "DHV45VXX4pEjTRzXQz2SVHC3EScM9j7u2ncvDwdZLB4J",
+  "from": "live-2026-12-01",
+  "expectKind": "nft",
+  "expectSentence": "A compressed NFT's details were updated",
+  "reviewed": true,
+  "focus": true,
+  "notes": "Bubblegum update_metadata (sighash decoded)."
+ },
+ {
+  "type": "nft",
+  "file": "rpc/2ovCUk4Qb9Fq1qAvxHT2Eg8eUnpmNF8GYMwFAJ4Uq94Ge2aiFB2m4R74dsBrsLc7uERmQjBKZSgRMqX3yx7DBS4B.json",
+  "viewer": "DHV45VXX4pEjTRzXQz2SVHC3EScM9j7u2ncvDwdZLB4J",
+  "from": "live-2026-12-01",
+  "expectKind": "nft",
+  "expectSentence": "A compressed NFT's details were updated",
+  "reviewed": true,
+  "focus": true,
+  "notes": "Bubblegum update_metadata (sighash decoded)."
  }
 ]

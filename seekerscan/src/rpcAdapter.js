@@ -74,7 +74,7 @@ export function rpcToEnhanced(rpcTx, signatureHint) {
       if ((p.type === "transfer" || p.type === "transferWithSeed") && p.info.lamports) {
         nativeTransfers.push({ fromUserAccount: p.info.source, toUserAccount: p.info.destination, amount: Number(p.info.lamports) });
       } else if ((p.type === "createAccount" || p.type === "createAccountWithSeed") && p.info.lamports) {
-        nativeTransfers.push({ fromUserAccount: p.info.source, toUserAccount: p.info.newAccount, amount: Number(p.info.lamports) });
+        nativeTransfers.push({ fromUserAccount: p.info.source, toUserAccount: p.info.newAccount, amount: Number(p.info.lamports), _create: true, _owner: p.info.owner, _survives: (meta.postBalances?.[keys.indexOf(p.info.newAccount)] ?? 1) > 0 });
       }
     } else if (p.program === "spl-token" || p.program === "spl-token-2022") {
       const info = p.info;
@@ -144,4 +144,11 @@ export function rpcToEnhanced(rpcTx, signatureHint) {
     _logInstructions: instructionNamesFromLogs(meta.logMessages || []),
     _origin: "rpc",
   };
+}
+
+// Helius mode: the raw on-chain transaction (full-precision amounts, program logs, signers) is the base,
+// and Helius's own labels (type, source, description, events) are laid on top as hints.
+export function mergeHelius(converted, helius) {
+  if (!helius) return converted;
+  return { ...converted, type: helius.type || converted.type, source: helius.source || converted.source, description: helius.description || "", events: helius.events || {}, _origin: "helius+rpc" };
 }

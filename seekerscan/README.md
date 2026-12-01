@@ -15,7 +15,7 @@ Paste a **wallet**, a **transaction signature** or a **.skr name**. The single s
 
 | Source | Used for |
 |---|---|
-| Helius Enhanced Transactions (with a key) | wallet history and Helius's own type/source labels |
+| Helius Enhanced Transactions (with a key) | finds the wallet's history (including incoming token transfers), plus Helius's own type/source labels as hints. Amounts, signers and program logs come from the raw on-chain transaction fetched through Helius RPC |
 | The chain itself, through public RPC `jsonParsed` | balance changes, inner instructions, program logs |
 | `src/programs.js` | known programs. Each entry cites its official docs, IDL or repo |
 | On-chain Anchor IDL of the SKR staking program | stake, unstake, withdraw and cancel; amounts come from emitted events |
@@ -34,15 +34,16 @@ Anything that relies on something else, such as a metadata-only token symbol or 
 - **Allowlist:** the native bridge only talks HTTPS to `mainnet.helius-rpc.com` and `api.mainnet-beta.solana.com`.
 - **The key is never baked into the APK at build time.** The APK is published publicly, and anything inside it can be extracted.
 
-## Test set
+## Test results (real mainnet transactions)
 
-`test/testset.json` holds 83 real mainnet transactions (raw RPC fixtures in `test/fixtures/rpc`). Each has
-a hand-reviewed expected sentence.
+**1. Reviewed regression set**: `test/testset.json`, 83 real transactions plus 11 hand-picked odd cases. Each has a
+hand-reviewed expected sentence. It is run in two modes: raw chain data only (public RPC), and with Helius's real labels laid on top
+(`test/fixtures/helius-real`, saved from live Helius responses).
 
 ```
-npm test                 # unit tests (detector + parser, incl. Helius-shape fixtures)
-npm run testset          # per-type correct / Best guess table
-HELIUS_API_KEY=... npm run helius-check   # same set through Helius's parser (key read from env only)
+npm test                    # unit tests, including this set
+npm run testset             # per-type table, public RPC mode
+npm run testset -- --helius # same set with real Helius labels
 ```
 
 | type | cards | correct | Best guess |
@@ -50,16 +51,36 @@ HELIUS_API_KEY=... npm run helius-check   # same set through Helius's parser (ke
 | transfer | 17 | 17 | 3 |
 | swap | 15 | 15 | 0 |
 | stake | 10 | 10 | 0 |
-| unstake | 13 | 12 | 0 |
+| unstake | 13 | 13 | 1 |
 | nft | 15 | 15 | 0 |
 | failed / unknown | 13 | 13 | 0 |
-| **total** | **83** | **82** | **3 (3.6%)** |
+| **total** | **83** | **83** | **4 (4.8%)** |
 
-The quality bar is at most about 1 in 5 Best guess cards. The one miss is a Sanctum LST unstake, where
-the net-only wording understates the amount.
+Both modes give the same numbers. The 11 odd cases (burns, sponsored swaps, lookup-table closes, bot programs and others) are all correct
+and are kept out of the rate because they were picked on purpose.
 
-Caveat: the expected sentences were drafted from the parser's output and then reviewed by hand. That
-makes this a regression set, not an independent audit.
+Caveat: the expected sentences were first drafted from the parser's output and then reviewed by hand, so this is a
+regression set, not an independent audit.
+
+**2. Fresh live run** (Dec 1, 2026): 285 transactions nobody had looked at, pulled through Helius for 24 real wallets
+plus 30 recent failed Jupiter / Magic Eden / Tensor transactions, and 300 recent SKR staking-program transactions.
+`HELIUS_API_KEY=... npm run live-check -- <wallet> program:<address>` reruns this (key read from env only).
+
+| kind | cards | Best guess |
+|---|---|---|
+| transfer | 104 | 28 |
+| swap | 38 | 0 |
+| stake | 42 | 0 |
+| unstake | 10 | 1 |
+| nft | 46 | 0 |
+| failed | 30 | 0 |
+| unknown / other | 15 | 0 |
+| **total** | **285** | **29 (10.2%)** |
+| SKR staking program | 300 (298 stake, 2 unstake) | 0 |
+
+No crashes. Most transfer Best guesses come from bot wallets sending dust through programs nobody has published.
+The Helius type labels were used as a cross-check and were wrong in several places (a plain SOL send called an "NFT bid", a Jupiter
+swap called "CLOSE_ACCOUNT"), which is why the parser reads the chain itself and only treats Helius labels as hints.
 
 ## Build
 
