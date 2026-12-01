@@ -1,0 +1,48 @@
+{
+  "_note": "Hand-built in Helius enhanced-transaction shape (field names per Helius docs) to exercise Helius-only labels: source, events.nft, events.compressed, SWAP with no known program, and a token whose name comes only from metadata. Addresses are placeholders.",
+  "swap_jupiter_label": {
+    "signature": "sigSwap", "type": "SWAP", "source": "JUPITER", "fee": 5000, "feePayer": "WaLLet1111111111111111111111111111111111111", "timestamp": 1764600000,
+    "nativeTransfers": [], "transactionError": null, "instructions": [{ "programId": "UnknownProg11111111111111111111111111111111", "accounts": [], "data": "", "innerInstructions": [] }],
+    "tokenTransfers": [
+      { "fromUserAccount": "WaLLet1111111111111111111111111111111111111", "toUserAccount": "PooL111111111111111111111111111111111111111", "tokenAmount": 25, "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" },
+      { "fromUserAccount": "PooL111111111111111111111111111111111111111", "toUserAccount": "WaLLet1111111111111111111111111111111111111", "tokenAmount": 2600.5, "mint": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3" }
+    ],
+    "accountData": [
+      { "account": "WaLLet1111111111111111111111111111111111111", "nativeBalanceChange": -5000, "tokenBalanceChanges": [] },
+      { "account": "ataUsdc11111111111111111111111111111111111", "nativeBalanceChange": 0, "tokenBalanceChanges": [{ "userAccount": "WaLLet1111111111111111111111111111111111111", "tokenAccount": "ataUsdc11111111111111111111111111111111111", "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "rawTokenAmount": { "tokenAmount": "-25000000", "decimals": 6 } }] },
+      { "account": "ataSkr111111111111111111111111111111111111", "nativeBalanceChange": 0, "tokenBalanceChanges": [{ "userAccount": "WaLLet1111111111111111111111111111111111111", "tokenAccount": "ataSkr111111111111111111111111111111111111", "mint": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3", "rawTokenAmount": { "tokenAmount": "2600500000", "decimals": 6 } }] }
+    ],
+    "events": {}
+  },
+  "swap_unknown_program": {
+    "signature": "sigSwap2", "type": "UNKNOWN", "source": "UNKNOWN", "fee": 5000, "feePayer": "WaLLet1111111111111111111111111111111111111", "timestamp": 1764600000,
+    "nativeTransfers": [], "transactionError": null, "instructions": [{ "programId": "UnknownProg11111111111111111111111111111111", "accounts": [], "data": "", "innerInstructions": [] }],
+    "tokenTransfers": [
+      { "fromUserAccount": "WaLLet1111111111111111111111111111111111111", "toUserAccount": "PooL111111111111111111111111111111111111111", "tokenAmount": 25, "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" },
+      { "fromUserAccount": "PooL111111111111111111111111111111111111111", "toUserAccount": "WaLLet1111111111111111111111111111111111111", "tokenAmount": 2600.5, "mint": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3" }
+    ],
+    "events": {}
+  },
+  "nft_sale_event": {
+    "signature": "sigNft", "type": "NFT_SALE", "source": "MAGIC_EDEN", "fee": 5000, "feePayer": "BuYer11111111111111111111111111111111111111", "timestamp": 1764600000,
+    "nativeTransfers": [{ "fromUserAccount": "BuYer11111111111111111111111111111111111111", "toUserAccount": "SeLLer1111111111111111111111111111111111111", "amount": 1500000000 }],
+    "tokenTransfers": [{ "fromUserAccount": "SeLLer1111111111111111111111111111111111111", "toUserAccount": "BuYer11111111111111111111111111111111111111", "tokenAmount": 1, "mint": "NftMint111111111111111111111111111111111111", "tokenStandard": "NonFungible" }],
+    "transactionError": null, "instructions": [],
+    "events": { "nft": { "type": "NFT_SALE", "source": "MAGIC_EDEN", "amount": 1500000000, "buyer": "BuYer11111111111111111111111111111111111111", "seller": "SeLLer1111111111111111111111111111111111111", "nfts": [{ "mint": "NftMint111111111111111111111111111111111111", "tokenStandard": "NonFungible" }] } }
+  },
+  "compressed_transfer_event": {
+    "signature": "sigCnft", "type": "COMPRESSED_NFT_TRANSFER", "source": "BUBBLEGUM", "fee": 5000, "feePayer": "OLdOwner111111111111111111111111111111111111", "timestamp": 1764600000,
+    "nativeTransfers": [], "tokenTransfers": [], "transactionError": null, "instructions": [],
+    "events": { "compressed": [{ "type": "COMPRESSED_NFT_TRANSFER", "assetId": "AsseT111111111111111111111111111111111111111", "oldLeafOwner": "OLdOwner111111111111111111111111111111111111", "newLeafOwner": "NewOwner111111111111111111111111111111111111" }] }
+  },
+  "failed": {
+    "signature": "sigFail", "type": "SWAP", "source": "JUPITER", "fee": 7500, "feePayer": "WaLLet1111111111111111111111111111111111111", "timestamp": 1764600000,
+    "nativeTransfers": [], "tokenTransfers": [], "instructions": [], "events": {},
+    "transactionError": { "InstructionError": [2, { "Custom": 6001 }] }
+  },
+  "metadata_named_token": {
+    "signature": "sigMeta", "type": "TRANSFER", "source": "SYSTEM_PROGRAM", "fee": 5000, "feePayer": "SeNder11111111111111111111111111111111111111", "timestamp": 1764600000,
+    "nativeTransfers": [], "transactionError": null, "instructions": [], "events": {},
+    "tokenTransfers": [{ "fromUserAccount": "SeNder11111111111111111111111111111111111111", "toUserAccount": "WaLLet1111111111111111111111111111111111111", "tokenAmount": 1000, "mint": "MemeMint11111111111111111111111111111111111" }]
+  }
+}

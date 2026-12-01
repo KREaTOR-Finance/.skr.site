@@ -1,0 +1,25 @@
+{
+  "name": "seekerscan",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SeekerScan: read-only Solana explorer for Seeker, plain-language transactions.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "testset": "node scripts/testset-report.js",
+    "build:web": "node scripts/build-web.js",
+    "preview": "node scripts/build-web.js && npx --yes http-server web-dist -p 8787",
+    "helius-check": "node scripts/helius-check.js"
+  },
+  "dependencies": {
+    "@onsol/tldparser": "^1.2.1",
+    "@solana/web3.js": "^1.98.4"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/outfit": "^5.3.0",
+    "@fontsource/syne": "^5.3.0",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.25.0"
+  }
+}

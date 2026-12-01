@@ -1,0 +1,757 @@
+[
+ {
+  "type": "transfer",
+  "file": "rpc/4GxZNgf4rK558Gz5oNXKdtZmZgJJYDKYrx8etKRvFEG6rgevfBLtfkRkt1dn6ZWrNM12oXvSjGDsUUyeApUWnmXN.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "transfer",
+  "expectSentence": "You received 13.5288 SOL from BmFd…ymy6",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/62NRNKyJco4qfZaBopRGiMYvXg8R7nA4N17RRkWrnFrCbNYcSdVSaRfGYdtmhPFTGdxDcLGqrRHkxmpbbdQfo9P2.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "transfer",
+  "expectSentence": "You received 1.35 SOL from ECAK…8xBR",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/4hkENhhTgmyo92oe7AJeeVDg5z7Zk7FTu2oHBwxFW4phxg8Xfs4JZVQPr91EyWy9nz1hoNLMh1dQ6fxTLBAT5cUV.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "transfer",
+  "expectSentence": "You received 0.009021 SOL from ECAK…8xBR",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/65YR57EieoJwvJjGqmEUXdfQZQPsaz6whtAe2WKQ3NjaTdJSSVWfs7yoMyykvoMoWdXkD27UR47LBhReiNUpYvvk.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "transfer",
+  "expectSentence": "You received 0.00001 SOL from ECAK…8xBR",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/2Vb6xKT8AAV3XScWpMMECDdqka6goHqH9chQfYits6toT2m2TQJKnvpfb5iUoWj2hPFb8XAxhQmSbukwFhfYKVt6.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "transfer",
+  "expectSentence": "You received 0.000000001 SOL from 2URN…Ybk7",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/2Bakg6emE2sziGfadGoME9diSJo8w82kT1a68oNgbtbTp8WuQpch9jFS65kun94xxYuZMkLNLn8WHj9EAv4fYisU.json",
+  "viewer": "ECAK6NDDih2z9Xsk6YW7m7hZ2VqavxPPew8Fe6f48xBR",
+  "from": "senders",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 0.001279 SOL to FNYj…BwTE",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/5Woui33QvRhcu7PXbW8VSB84sDQZuEw4iTc3iCPh1dGJ8yjhTCsM9qfx6Y6DD3jPm1Cgtiy5VvuNEuSKmKWvffyY.json",
+  "viewer": "ECAK6NDDih2z9Xsk6YW7m7hZ2VqavxPPew8Fe6f48xBR",
+  "from": "senders",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 0.00125 SOL to GHQ7…eFE3",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/5d3YfNoLiQJ8KWj6vAbusvouVwPi6SgvZBTC3LQwWnrpyv8Hu2f5Bnq5hLV8QbyFD2xtAc2yP8vdw4ZyLDWcJEHY.json",
+  "viewer": "ECAK6NDDih2z9Xsk6YW7m7hZ2VqavxPPew8Fe6f48xBR",
+  "from": "senders",
+  "expectKind": "transfer",
+  "expectSentence": "You received 0.0013 SOL from JStx…NMiZ",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/23gwCc5oPf6hKiQe3NxeH6FrT6eJAz1Y9T1Ga6xUKWwaMHyCM86cQdPgnheF1mhnfdxoSteTT3LCW9xWKvsqxPpu.json",
+  "viewer": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+  "from": "senders2",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 2.2012 SOL to 8Wbm…rVjk",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/3p5aDjdEt1GKbtJdd8L68xihSBYLWVBrDyj5RVKtgZnzP7HuEPjn6F3ZrEdMCX8gkxS9vqMAEGmZqifHv4KB2MJW.json",
+  "viewer": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+  "from": "senders2",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 1.8397 SOL to Ctta…ppWJ",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/39H2CwBN5yoiuprYrPy6s2rjHAF1eb47bq4x7omsBt2TBgC51mEWoYD7Qkiv73PD2jpopovkx44aacUcRdcY5yHM.json",
+  "viewer": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+  "from": "senders2",
+  "expectKind": "transfer",
+  "expectSentence": "You received 0.9989 SOL from GoGZ…C7TQ",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/489ATeLR8SKEhuiUD2yKCZ1DDMtdATv6D5Aba4SgYDSgfcCcxnbhg9AHDkT8vC4NrZ7u8et6bhYHTpKJHnP41f7f.json",
+  "viewer": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+  "from": "hotwallet",
+  "expectKind": "transfer",
+  "expectSentence": "You received 0.001 TRUMP from 6rBh…MXAV",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/3v6fYwpocyj1GRmMNvXG2V6wfdUzfDYF5ZDuWgPAcYVjHACxXYuF5Li8qKBcvsmJtBRyq1bAoAt9oScBNE7hDeDu.json",
+  "viewer": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+  "from": "hotwallet",
+  "expectKind": "transfer",
+  "expectSentence": "You received 8,888,888 tokens (EQ8G…pump) from GURQ…wDpN",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/489ATeLR8SKEhuiUD2yKCZ1DDMtdATv6D5Aba4SgYDSgfcCcxnbhg9AHDkT8vC4NrZ7u8et6bhYHTpKJHnP41f7f.json",
+  "viewer": null,
+  "from": "hotwallet",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 0.001 TRUMP to 5tzF…uAi9",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/3qDzXKwLTqpHMmdPMfWUfS6cfzQRwFm4XrS5CxmaagWgG9iWWMir55G9ptwvaAVkLFY6fTSgSdAJ6kjZJBAsgPh9.json",
+  "viewer": null,
+  "from": "skrmint",
+  "expectKind": "transfer",
+  "expectSentence": "You received 0.002324 QNT from an app",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/2Xj4RXBeWmVhaaGspus9F8VZDdgFGAvhTUnvRfz55SA6PpVPAhy4C3eGJnQWLFJt69cnX4xkLRoucosTkMmzoBDa.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 25.1007 JupSOL for 29.2987 SOL on DFlow",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/2ccNinKQW3zm8YZbVr1A6dR2KeCtFawEJqGhRy7r8ixDV8ZundwBVbtcaUjXSzkpoKgw1C4ByNCEXyFByR6nyptg.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 515 USDC for 4.0153 SOL on DFlow",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/3iipsmKkea6XdnNLyhekzp7zR8768JQ7bMipYNdUCrzfRrj44xjFemzRnU9HgfdUNpnGhv2UX3UbmmC7JdkAdtUs.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 0.669 SPYx for 5.0656 SOL on OKX DEX",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/4T7mz7dsQrjbhx8jgVoD7JzgYJdCv2Fx8m9SAg3ARFnutYWm2AqVJkYBYQgDLFRHe7tXScv2KcjFnFbR5nCg3fHh.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 4.0453 SOL for 510.1652 USDC on OKX DEX",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/5ZRotyRJWv5cKLdkFAkwkJ5ab7uCkVUvjYXaD68wReY1TyyTC2ND6no8UYx66B39GxQYGxsv7CrXJ85bTLH5Dr6a.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 319 JLP for 13.6087 SOL on OKX DEX",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/2AaZHiEb2v18SsCSyHBEGZ38jiS9pWX46cb4R9EuYqLCysu9sPF8cL3yXVPunvYqKTvDLTjKzPr7nFdW71iqs55.json",
+  "viewer": null,
+  "from": "jupiter",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 251,414.24 DIGS for 1.2861 SOL on Jupiter",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/3c22Xw9apjj75JpjUbypTmv4A1yjNZREbXSq6U3D7TZ4jJGh2KEST3rYjin7sXG7br3TLQNyHDw8NKzQFmpYkD1.json",
+  "viewer": null,
+  "from": "jupiter",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 80.4676 USDC for 1,465,240 tokens (Bq8t…pump) on Jupiter",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/3oEwyqHSdke8W2ySfYgDJAiZaBbJiVbU37u5SV5z6zQYAA8kCZGr69PyfkiEpaysD4XTYVJBjxvkoqBuVo5n6gut.json",
+  "viewer": null,
+  "from": "jupiter",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 0.06208 SOL for 4.5712 USDC on Jupiter",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/4Tk5Jkq3cRQoVPKWw4PAbJ87RGCcYBE1fVGtctbj62xeZbxFW6ur4KaYeaq8PQCyJegxsUQCLUCwNm6zQrQLGtKc.json",
+  "viewer": null,
+  "from": "jupiter",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 1,806.66 SI for 25.7486 USDC on Jupiter",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/5NdoqJ9R2V58dzZ8QQY5kHa7VWwBWephEcfUBzfBaNnMGZXEbohhZcTC6P5Uez3SnGjsUv5WByYsr8tShLVgVnfB.json",
+  "viewer": null,
+  "from": "jupiter",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 50 USDC for 15.134 wNEAR on Jupiter",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/3VWpZaPtGWp3LNvT3aRfsytY6KoJNF3haUNc3tXzESJBcb7DZHKJPWFoDZvRFbcT8UewVSMq4uLRfLjtkRRNg8AV.json",
+  "viewer": null,
+  "from": "jupiter",
+  "expectKind": "swap",
+  "expectSentence": "You traded back and forth on Jupiter and ended up 0.0004542 SOL down",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/gaS21Kk5fPzegdZUEBxnjQso8USt7ubQEqQkxjFTJ4eXuE66eSSAuqtgQQpDytahu1AKaXfbkP5EXUTbc8B5JdR.json",
+  "viewer": null,
+  "from": "jupiter",
+  "expectKind": "swap",
+  "expectSentence": "You traded back and forth on Jupiter and ended up 0.2037 SOL down",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/2KEyppCD1biDUghY45U8PKnLnE8MjKqYqM4AFje9MzN6KMwDxfJL21quwEk2rnn4tvxf2VwpfCcbtW5zaw67U2hb.json",
+  "viewer": null,
+  "from": "skrmint",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 0.000887 USDC for 0.09412 SKR on OKX DEX",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/3WTCBaF86BpiSyXwgndQ1GG37S5LEUKBZxseRyEJA3wXpVpyWf6FXAYktVjRLizGmH34CdeWYgbqDi5yH1N6dKQv.json",
+  "viewer": null,
+  "from": "skrmint",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 48 SKR for 0.4552 USDC on Jupiter",
+  "reviewed": true
+ },
+ {
+  "type": "swap",
+  "file": "rpc/4MMNLcCuins4r1Sj8dzG1ezJRwFzxWJwENgDE2A843DfragTQX2VUBAJ8AtE5hcaVv54DyxYvkwVvTUgQZWstFFg.json",
+  "viewer": null,
+  "from": "skrmint",
+  "expectKind": "swap",
+  "expectSentence": "You swapped 0.000888 USDC for 0.09386 SKR on Titan",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/2BZGFwpTNwRq28gyST6X7PTgwwTVt7iX3UCvCHxJB6SY32pgxtDam63X2rmFVMZkWEyhxYKGsEwqvQj4W43fY8do.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "stake",
+  "expectSentence": "You staked 27.002 SOL with validator CcaH…oTN1",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/3f6XnC9tJXnVvesRrQozP5wHSgEBowBsun3Nt7tir1zEgyf6k14y8ZbJ1XMTjYX7S57oNHJdRn6f8tJucBmdqRdz.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "stake",
+  "expectSentence": "You staked 100.0022 SOL with validator CcaH…oTN1",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/667HgC9ekRKckLCCN9qoDRADoawtMvJ7Ajez4xRqkrrVkDEHck9bs3PRiC7ZQ7vKjqx21ig6g3TBngXXCQHkbT1d.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "stake",
+  "expectSentence": "You staked 18.0016 SOL with validator CcaH…oTN1",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/29c6ZC5gSpMxzwuvaEkeWHW2pLqgtXPJALvstrznXoNj7jB9ZujGFJP2Ap6nie4sUrKi9jY2Zu52SBbGqBmgAkKC.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "stake",
+  "expectSentence": "You changed who controls a stake account",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/28zqvFqWBfgAPrhmvbHSaAGiZfj5DZuoNHVgaPN4KmK3zr7wTToGh8hAJogU41SXkQm4fr3PXKH7en8NFqKc1dVv.json",
+  "viewer": null,
+  "from": "skrstake",
+  "expectKind": "stake",
+  "expectSentence": "You staked 1 SKR",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/2JTwBpsNQm22o36pvfonp3JcGxY76sBD29HFm5jwGxNVkZDanwJWpmpoXjoDcLNMyC8EDwY8oN8wGrx6fNuX79wP.json",
+  "viewer": null,
+  "from": "skrstake",
+  "expectKind": "stake",
+  "expectSentence": "You staked 1 SKR",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/2S5ywHJvPDNUPJsXAPY9AJARmPVNkyL5juD2xFVmAoizVeBttGL1mRPE5mNq5zXSeCWtHF25BkQQasa3rxQ8jdFo.json",
+  "viewer": null,
+  "from": "skrstake",
+  "expectKind": "stake",
+  "expectSentence": "You staked 2 SKR",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/2YdhrrRz8Eig8uSE4HbwUgGUdRoPaXgj4SaSYX1HaTSGvhtTrZ1441tAJb67nrnvd2HibKXkWqg2A7HhGZGouwM3.json",
+  "viewer": null,
+  "from": "skrstake",
+  "expectKind": "stake",
+  "expectSentence": "You staked 1 SKR",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/2aJ7BZTmMdgKwxkFTvxBvXsqrUNSEk1LEkf8pDpBNHNqzch44JhgxckcGcsvvrHJCwhpSnTZ34UCZ71CynECw6bS.json",
+  "viewer": null,
+  "from": "skrstake",
+  "expectKind": "stake",
+  "expectSentence": "You staked 1 SKR",
+  "reviewed": true
+ },
+ {
+  "type": "stake",
+  "file": "rpc/3q2u8oRyge6ohQiTTuCcVYSP5w3R7bEvKkPfBbS8vUpwcK3k8pf6dzR3rjQX96A5fF2haJYSdtdWaUPZUREjpGBG.json",
+  "viewer": null,
+  "from": "skrstake",
+  "expectKind": "stake",
+  "expectSentence": "You staked 180 SKR",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/2cZpEUCBwpvhf9xp97xtzHsUQ3fcmuTp83BctDMMzpheZANSfbANfxkYL7yWRTPk7GSzpSJ9T2HYuYmNG6TXmURD.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "unstake",
+  "expectSentence": "You started unstaking SOL from a stake account",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/87ZrvJoPrarwvcueMCDd9Z5SMSFFyd6SCPJtz2L3kxoWdGa4WvTYoFL7b67Jk2RVB8gBSSAnJsxnSgNPjp6XKMQ.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "unstake",
+  "expectSentence": "You withdrew 17.612 SOL from a stake account",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/39mWXKxYqnVzorRrVUo6MZm3MJ4ngSY8hLtKtgks767gMednCNhVjhb7XZ6EtvmF9mKYw7QHUi6JEcFK5j977nSt.json",
+  "viewer": null,
+  "from": "skrstaking-mixed",
+  "expectKind": "unstake",
+  "expectSentence": "You withdrew 5,360.36 SKR from staking",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/3wj3vhXL37sHZDc4JTRRQ4tbewD5VsdEXwpiFqhUC2gsnzZFjvpLs9mpd45pExGweLSyTKdExzEqiquXassMWEAU.json",
+  "viewer": null,
+  "from": "skrstaking-mixed",
+  "expectKind": "unstake",
+  "expectSentence": "You withdrew 2,699.99 SKR from staking",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/56wQ5WSMGXHrSrgtmLsNGgCmHnMV8ABZ3q38ePzTx6CRFickFCL1ubrosbmR3Wic6siBRxzRUqwgyidCgSt8kmEZ.json",
+  "viewer": null,
+  "from": "skrstaking-mixed",
+  "expectKind": "unstake",
+  "expectSentence": "You started unstaking 2,699.99 SKR",
+  "note": "Reviewed: unstake amount from the program's Unstaked event (shares x share price / 1e9); matches the same user's later Withdraw amount exactly.",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/5LWkfxsaJW1xTTSiZt5UP8S387eQ7Nm8B6mf5XwWvKjbwe1TqGGZnCzJ9frbvvGvDEfEyFxsPGa7vugiGjg4eXVd.json",
+  "viewer": null,
+  "from": "skrstaking-mixed",
+  "expectKind": "unstake",
+  "expectSentence": "You started unstaking 16,899.59 SKR",
+  "note": "Reviewed: unstake amount from the program's Unstaked event (shares x share price / 1e9); matches the same user's later Withdraw amount exactly.",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/5PgMDxSXKRaai9bQghkEdJw9VrjBw5rrWb2ETLdCL7r7WFRMGaRoCjeTPvYe8MQYHCKgUyQRekrCFs5saJQRoix3.json",
+  "viewer": null,
+  "from": "skrstaking-mixed",
+  "expectKind": "unstake",
+  "expectSentence": "You withdrew 16,899.59 SKR from staking",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/VN4cxVoBR32c7UwNriJmXrc9SPTbBYB3T1vSdt9RfzDcjCPVNmQq2uuMLDUg1XVoKy7H53thxJW8mCV9g9dVKhQ.json",
+  "viewer": null,
+  "from": "skrstaking-mixed",
+  "expectKind": "unstake",
+  "expectSentence": "You started unstaking 5,360.36 SKR",
+  "note": "Reviewed: unstake amount from the program's Unstaked event (shares x share price / 1e9); matches the same user's later Withdraw amount exactly.",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/3PuYEMtKkcwtkKizXn8AsGuCc4qhz4rqA6nLeRBy2NLnnrNR8DmY3aD8DQGFbj2SGC3JmXsoMnmVFZnnhfcMeUX8.json",
+  "viewer": null,
+  "from": "nativestake",
+  "expectKind": "unstake",
+  "expectSentence": "You started unstaking SOL from 3 stake accounts",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/3j1puyoFyScdguWqRXt1EYZBwBuxdgbrU5PrxaqyRSG58CJWXXRgndzvKm92DNcyCfMZKEpDHeBBry6tiH4Cu8bd.json",
+  "viewer": null,
+  "from": "nativestake",
+  "expectKind": "unstake",
+  "expectSentence": "You withdrew 2.6819 SOL from a stake account",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/5LcYx2G7PPL1jymbkWr7PyvNPzVaazCjNANwizwd7sPcBbtqinPWoEXGkcCaFMPL7hoAcpHKaXGQA8jJPDhEgK3e.json",
+  "viewer": null,
+  "from": "nativestake",
+  "expectKind": "unstake",
+  "expectSentence": "You unstaked 0.1578 tokens (Gmd2…7Mzt) for 0.3629 SOL with Sanctum",
+  "note": "Reviewed: wallet also received 0.108 of the LST and 0.0187 wSOL from another account in the same tx; the net-only sentence understates the unstake. Known miss.",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/4rNQ3yzADiCM96ToKGAHb1RUpFvcBbdb5NsvGUhtyRNEGaTemsXeQCEydpSot1V6pGkAwMrKiG9eLCZa529GxLog.json",
+  "viewer": null,
+  "from": "nativestake",
+  "expectKind": "unstake",
+  "expectSentence": "You unstaked 0.863 sSOL into a stake account with a stake pool",
+  "reviewed": true
+ },
+ {
+  "type": "unstake",
+  "file": "rpc/3UuDYHXQhxV42pqxbMUVb9GY83kVLbDVqgmpfWKkURx7FAtup62RZRHmitonSKtv5Q65gstYB8r798yzukJPNEYY.json",
+  "viewer": null,
+  "from": "nativestake",
+  "expectKind": "unstake",
+  "expectSentence": "You unstaked from Sanctum and got 0.0006557 SOL",
+  "note": "Reviewed: SOL paid out by Sanctum's stake pool program after its WithdrawSol instruction (program log).",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/3VaHMHaYsQAo4eSmqpnikGbdVLtYFuyqm9vL233cYwBoUwDGRxDcrZKPHjyXRKa99MrThuvcL6RTwVbpmKoZBHus.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "nft",
+  "expectSentence": "2 compressed NFTs were minted to 7RpB…fmGS",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/412Dctzs4KV68nodzjDX3TfMibLPL9xvdfdNBgUkEvJYbNzHdVAtx3CqxX1ZAAibDVRiZNnCPBxPcUdfD9AZygcz.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "nft",
+  "expectSentence": "You received a compressed NFT from JUPc…1LPG",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/4yrxycDFGpRoooD38ZQ65s2WLVmNAvNY3Jc6mgaXgnY6g3AvnQY7puNH6E9zJVs4z6NNnTFRHvvFoTBgtgNQRrt9.json",
+  "viewer": "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ",
+  "from": "raven",
+  "expectKind": "nft",
+  "expectSentence": "You received a compressed NFT from HPkP…yh1K",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/3M8CiyMf3XtGS2H2cnJeX1NyS7PfTBwCedrhbvGPTdMazg9SopAk3tBSbSZpTXVz4BHtMFmyRDwkhkMx4jqbWbW9.json",
+  "viewer": null,
+  "from": "bubblegum",
+  "expectKind": "nft",
+  "expectSentence": "You sent a compressed NFT to G1gZ…9n4M",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/4J9d9VcXdu2uAtBU7B7psCYPiB1jGvJTfpuDdMXoX3awK2qzPRdXKPM35t2rFMFhG3nhVFQobqQhhTzAzzP7w1Wh.json",
+  "viewer": null,
+  "from": "bubblegum",
+  "expectKind": "nft",
+  "expectSentence": "A compressed NFT was minted to 9FuZ…UCZs",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/28jEeGG8coLKMJyosgQJff9sMy24bEdG3acNmqJ7T5jWLHvftxBsrDWHJZd8yrwv41MjjC87Yrqxucmuu7Q3kGmz.json",
+  "viewer": null,
+  "from": "bubblegum",
+  "expectKind": "nft",
+  "expectSentence": "A compressed NFT moved from A9WF…UoHz to HHYS…6PQC",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/21xjEeTnY85tiWAkkWxQM9iUfz5zhPGmhPi3hCDdv4bJuS9Q3BhQ2NYEvwRShGJfvx83xkTfcMphyCRGY1LR2hnn.json",
+  "viewer": null,
+  "from": "magiceden",
+  "expectKind": "nft",
+  "expectSentence": "You listed an NFT on Magic Eden",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/25b4qz1narQkXvcujeMACawiY5jQRCZsDR6RcuvyJrrXYZHo2UjSfoXumWG4YcJrNS6FnLhoMDJHtVkotDWB4jiV.json",
+  "viewer": null,
+  "from": "magiceden",
+  "expectKind": "nft",
+  "expectSentence": "You listed an NFT on Magic Eden",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/2YPcaHSggYtsnahDDSE6FBeQn6boX473Et5RxbhUHK53WPdVWsfntmK4D434WHgQhdYrTM8FZXWbLgo6YU53wgri.json",
+  "viewer": null,
+  "from": "magiceden",
+  "expectKind": "nft",
+  "expectSentence": "You placed an NFT bid on Magic Eden",
+  "note": "Reviewed: Magic Eden BuyV2 without ExecuteSale places an offer; SOL moved is the offer deposit.",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/2fU5nPWyRNxN7czEsk9zxuHRjrieYXUg5LVANPFNs4rDoTKsSuRZGeF1o7aDYBiN94P1WMMqSEjcm1hXGpZDPpNu.json",
+  "viewer": null,
+  "from": "magiceden",
+  "expectKind": "nft",
+  "expectSentence": "You listed an NFT on Magic Eden",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/2h79UUNXVsKAKnDjsGP8i6V2QKA9ozBQtYmHJ33iipYLZB1C7ucNMbkG6hbpNMNinAfgsnF2LUaGp2dmE9iN3dnD.json",
+  "viewer": null,
+  "from": "magiceden",
+  "expectKind": "nft",
+  "expectSentence": "You bought an NFT for 0.003659 SOL on Magic Eden",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/2uLjufYPRewiBhuwdRPaqub76hFJAnmx7TPumH1sSahPYEh5SFgdK72mLQiZk4MR1hAbnVZCm3h1aC3AjmNBBdRw.json",
+  "viewer": null,
+  "from": "magiceden",
+  "expectKind": "nft",
+  "expectSentence": "You listed an NFT on Magic Eden",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/22aBLnq7thFUXSGyCKqzuH6FeDSYQbBaZVFgzBdjn83aKHFiHHfqppnmrXt7aF1w2RMw2DT6G7zvqTxL8zwciepR.json",
+  "viewer": null,
+  "from": "tensor",
+  "expectKind": "nft",
+  "expectSentence": "You placed an NFT bid on Tensor",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/25HiZqkR3wRiSukYL34CUYDwBcbHvwcNeNu5sG1dmrnDD1DXGNDjghDoSG9mDUCPyMq7ZNeNC4oJnA7EF4qR32iA.json",
+  "viewer": null,
+  "from": "tensor",
+  "expectKind": "nft",
+  "expectSentence": "You placed an NFT bid on Tensor",
+  "reviewed": true
+ },
+ {
+  "type": "nft",
+  "file": "rpc/276mGdrjHFzovSUnQVqhQrE9T3Mp79NJGJA9mystn4Kub49Jbz2Qt1smQctW1RMGTmZDAJPZPxAGbgpwXrsGat6W.json",
+  "viewer": null,
+  "from": "tensor",
+  "expectKind": "nft",
+  "expectSentence": "You placed an NFT bid on Tensor",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/2Nh2dLtdy1zsgtLWxVvDRfEBbQM1RXiuB1Z2KckTxyVfEziZiXVC9kdqHRz1AyPN44s38iW84DcuCLiHoekC58tD.json",
+  "viewer": null,
+  "from": "failed",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.0000075 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/2VN7E5CBo5G4NaUtwrooMjwyCSvVupCxxxtJFUJL5LmkbJziqG71qYjJ2FiTTecjncNKJwsh6KAUZCPCzNEjmzCZ.json",
+  "viewer": null,
+  "from": "failed",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.0000075 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/2eVZGsVfbWzHt1cMC7irtDkWE33AgT576kSL7BzWLK3cw1keLdMs8DD7RrgePfEokp9Jbd1vA3xxGwKgNvkGoXcV.json",
+  "viewer": null,
+  "from": "failed",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.0000075 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/3WJo2TDFVePcDnvD7XhrNr54EWvb3MYQRwwsH6JZneb3VM8ygVvkNwWA5jPyEFxxkeAZwp8TjDbis989LzrLrmag.json",
+  "viewer": null,
+  "from": "failed",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.0000075 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/3eo8cUNyLLo9MtmckXJSbmfidMFFuYHwaRpaR1yQfQoLNxGLcarkTGihWjTNsXjStiWbxuNHPaeUvNNfpb1XTfD5.json",
+  "viewer": null,
+  "from": "failed",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.0000075 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/45Lm5ZJ48YVJGPV64CdzVfLckJmCmDyLUpgrViriH37gUQZkLceE3JxvnRgRHminsjZZf7TKb1Xvd2khBgsa4Yvd.json",
+  "viewer": null,
+  "from": "failed",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.0000075 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/2ygHN9TqzcV63fCpHeKGcdzUZu3wRJ8TjwNnazDVDQC9m6YfxsRY24biw9yZdN4P1KLxgnxuzNBq24Dzb1YKwnkA.json",
+  "viewer": null,
+  "from": "failedpump",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.000006361 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/4cqBfEJFtwzM8CYkkmj4r1zvYCkNwy7kMRREiER7ciUrWXfJ8AxqzYJihYwGFKTS9PK2cD8Jergh3kFYjJaiCzSk.json",
+  "viewer": null,
+  "from": "failedpump",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.000007991 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/58NRJpjefHLkjrM6d1jfnyUc8vhrQ64vHAX5WHgscEdy7WjnkY3o6wdcm4bw3TxwCsC3XGrHyUMvtbeZ3aHwrG3j.json",
+  "viewer": null,
+  "from": "failedpump",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.000006747 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/5GvjMvFsGg8MkApJSgHAG3YLDkZE6PzEtXJ75FzqkArQ7XdiNRPwGPrUmyDLpcGv6W4wQVirhzCjwxicBHN9gNBP.json",
+  "viewer": null,
+  "from": "failedpump",
+  "expectKind": "failed",
+  "expectSentence": "Your transaction failed, so nothing moved except the 0.000005021 SOL fee",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/29zR8FfA3hMWMoiDENHAr46NwLsM8JKKFH6vSAhTLUsUgbVTCpNaRn7pSS29VAKBNgN1KJqV5wqvHvHb5iMdKsrR.json",
+  "viewer": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+  "from": "hotwallet",
+  "expectKind": "unknown",
+  "expectSentence": "This wallet was included in someone else's transaction with an app we don't recognize yet. Nothing in its balances changed",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/2bmGRg6aLeTKrbrS7nZuRhyx8PE2AAgNF3pxgSTuMHnGD7nQJzQQEwD4hm7gGYni8ENpsyJDeESbrFgBJMumD7M6.json",
+  "viewer": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+  "from": "hotwallet",
+  "expectKind": "unknown",
+  "expectSentence": "This wallet was included in someone else's transaction with an app we don't recognize yet. Nothing in its balances changed",
+  "reviewed": true
+ },
+ {
+  "type": "failed_unknown",
+  "file": "rpc/3D7VczyQA98gyK2sxx8SFKscEFFmkoK87rpX7MWiyZcZssgC8eR1FjPg3dDJ4WGv6EBHXq2jDYhT39MhgmpCFqC8.json",
+  "viewer": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+  "from": "hotwallet",
+  "expectKind": "unknown",
+  "expectSentence": "This wallet was included in someone else's transaction with an app we don't recognize yet. Nothing in its balances changed",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/3D7VczyQA98gyK2sxx8SFKscEFFmkoK87rpX7MWiyZcZssgC8eR1FjPg3dDJ4WGv6EBHXq2jDYhT39MhgmpCFqC8.json",
+  "viewer": null,
+  "from": "hotwallet",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 501,399,999.99 tokens (TELL…vuWc) to an app",
+  "note": "Reviewed: tokens locked into a Streamflow vesting stream (program not on our verified list). 'Sent to an app' + Best guess is the honest reading.",
+  "reviewed": true
+ },
+ {
+  "type": "transfer",
+  "file": "rpc/4BLPDxzwD6ujr1TtqtAehR9zYnnqFy8hJC1ubFTzEaDWsAqycX96zVsLE3s3ufcFyfA2x7BdyW1xsMSSatgpEi3y.json",
+  "viewer": null,
+  "from": "hotwallet",
+  "expectKind": "transfer",
+  "expectSentence": "You sent 0.002936 SOL to an app",
+  "note": "Reviewed: SOL paid into an unverified program. Best guess is expected.",
+  "reviewed": true
+ }
+]
