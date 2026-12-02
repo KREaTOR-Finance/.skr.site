@@ -10,6 +10,7 @@ import { PROGRAMS, SKR_STAKING, STAKE_IX, BUBBLEGUM, HELIUS_SOURCE_NAMES, progra
 import { tokenInfo, SOL_MINT, SKR_MINT } from "./tokens.js";
 import { base58Decode, toHex } from "./base58.js";
 import { decimalToRaw } from "./format.js";
+import { BURN_WALLET, officialBurnRaw, burnAmountFact } from "./burn.js";
 
 const SOL_DUST = 3_000_000n; // 0.003 SOL: rent deposits, tips, fees. Ignored as a trade leg when tokens moved.
 const TOKEN_ACCOUNT_RENT = 2_039_280n;
@@ -689,6 +690,37 @@ function closeAccounts(tx) {
   return allInstructions(tx).filter((ix) => ix._parsed?.type === "closeAccount" || (ix.programId?.startsWith("Token") && ixBytes(ix)[0] === 9 && ixBytes(ix).length === 1)).length;
 }
 
+
+// The official Solana Mobile SKR buy-and-burn wallet (see burn.js for sources). Two kinds of transaction:
+// the daily burn (the wallet burns SKR it holds) and the buy that feeds it (SKR arrives by swap).
+function explainBuyBurn(tx, card) {
+  const burnRaw = officialBurnRaw(allInstructions(tx));
+  if (burnRaw !== null) {
+    card.kind = "burn";
+    card.you = false;
+    card.sentence = { key: "bb.burned", facts: { amount: burnAmountFact(burnRaw) } };
+    card.evidence.push(`SPL Token burn of the SKR mint, signed by the official buy-and-burn wallet ${BURN_WALLET}`);
+    card.steps.push({ key: "bb.step_burn", facts: { amount: burnAmountFact(burnRaw) } }, { key: "bb.step_how", facts: {} });
+    return card;
+  }
+  const into = (tx.tokenTransfers || []).filter((t) => t.mint === SKR_MINT && t.toUserAccount === BURN_WALLET && t.fromUserAccount && t.fromUserAccount !== BURN_WALLET);
+  const paidFor = (tx.tokenTransfers || []).some((t) => t.mint !== SKR_MINT && t.fromUserAccount && t.fromUserAccount !== BURN_WALLET);
+  if (!into.length || !paidFor) return null;
+  const raw = into.reduce((a, t) => a + transferRaw(t), 0n);
+  const venue = swapVenue(tx);
+  card.kind = "burn";
+  card.you = false;
+  const amount = burnAmountFact(raw);
+  if (venue) card.sentence = { key: "bb.bought", facts: { amount } };
+  else {
+    card.sentence = { key: "bb.bought_guess", facts: { amount } };
+    card.bestGuess = { key: "bg.bb_unverified_venue", facts: {}, part: "action" };
+  }
+  card.evidence.push(`SKR arrived in the official buy-and-burn wallet ${BURN_WALLET} by a swap${venue ? " (" + venue.how + ")" : ""}`);
+  card.steps.push({ key: "bb.step_bought", facts: { amount, venue: venueFact(venue ? venue.name : "an app we couldn't verify") } }, { key: "bb.step_how", facts: {} });
+  return card;
+}
+
 // ---------- entry point ----------
 export function explainTransaction(tx, { viewer } = {}) {
   viewer = viewer || pickPerspective(tx);
@@ -696,6 +728,9 @@ export function explainTransaction(tx, { viewer } = {}) {
   card.solscanUrl = `https://solscan.io/tx/${tx.signature}`;
 
   if (tx.transactionError) return finish(explainFailed(tx, card, viewer));
+
+  const bb = explainBuyBurn(tx, card);
+  if (bb) return finish(bb);
 
   const ids = programsUsed(tx);
   if (ids.includes(SKR_STAKING.program)) {

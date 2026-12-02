@@ -15,7 +15,7 @@ export function sourceLabel() {
   return hasHeliusKey() ? "helius" : "public";
 }
 
-async function rpc(method, params) {
+export async function rpc(method, params) {
   const res = await requestJson("POST", rpcUrl(), { jsonrpc: "2.0", id: 1, method, params });
   if (res.error) throw new Error(res.error.message || "RPC error");
   return res.result;

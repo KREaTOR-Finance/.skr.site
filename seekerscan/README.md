@@ -23,6 +23,8 @@ Paste a **wallet**, a **transaction signature** or a **.skr name**. The single s
 | Jupiter verified token list (snapshot in `src/data/verified-tokens.json`) | token symbols |
 | AllDomains (`@onsol/tldparser`) | `.skr` lookups in both directions |
 
+| `src/burn.js` | the official SKR buy-and-burn wallet `AFuZE1beQGWVBHMHUPJf2BSmhj7W5fotjGWeKpi8W3Sf`, named in [Solana Mobile's announcement](https://solanamobile.com/blog/skr-buy-and-burns-are-live). Burns are counted from the chain (`scripts/collect-burns.js`) |
+
 Anything that relies on something else, such as a metadata-only token symbol or an unverified program, is labeled **Best guess**.
 
 ## Network and key
@@ -93,3 +95,19 @@ SEEKERSCAN_STORE_FILE=... SEEKERSCAN_STORE_PASSWORD=... scripts/build-apk.sh
 
 Android: a minimal Kotlin WebView app (`android/`), using AGP 8.9.1, Kotlin 2.2.20 and Gradle 8.11.1.
 minSdk is 26 and targetSdk is 35. The signing keystore lives outside the repo.
+
+## SKR metrics: Buy & Burn (0.3.0)
+
+The metrics screen (flame icon in the header, or the "SKR metrics" chip on the home page) shows the official
+[SKR Buy and Burn Program](https://solanamobile.com/blog/skr-buy-and-burns-are-live): total burned, share of the
+10 billion initial supply, the last burn, the live token supply and a list of recent burns, each with a plain sentence and
+a "View on Solscan" link.
+
+- It is a wallet, not a custom program. It buys SKR on the open market (Jupiter swaps and RFQ fills), then signs an SPL Token
+  `burnChecked` from its own SKR account with the memo "Solana Mobile burn".
+- Burn history through the snapshot date is bundled (`src/data/skr-burns.json`, rebuilt by `HELIUS_API_KEY=... node scripts/collect-burns.js`);
+  newer burns are read live through the app's network layer and added to it. If the network is down the app says so and shows the saved count.
+- A burn only counts when the **signer/authority is the official wallet and the mint is SKR**, so look-alike burns by other wallets are never labeled as the program.
+- **Best guess:** the USDC spent on buys is measured from the account that pays for each fill (`ATXjoLy5...5631`). Solana Mobile has not published it. The
+  figures fit the official first monthly order ($24,573 = 28 daily buys of $877.61).
+- The parser explains both sides: the daily burn and the swap that fed it.

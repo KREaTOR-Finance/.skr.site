@@ -35,6 +35,7 @@ export const PROGRAMS = {
   JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4: { name: "Jupiter", role: "swap", aggregator: true, source: "Jupiter developer docs (dev.jup.ag)" },
   DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH: { name: "DFlow", role: "swap", aggregator: true, source: "Helius parsed-data catalog (helius.dev/parsed-data/dflow/program-v4)" },
   proVF4pMXVaYqmy4NjniPh4pqKNfMmsihgd4wdkCX3u: { name: "OKX DEX", role: "swap", aggregator: true, source: "OKX DEX smart-contract docs (web3.okx.com)" },
+  "61DFfeTKM7trxYcPQCM78bJ794ddZprZpAwAnLiwTpYH": { name: "Jupiter", role: "swap", source: "Jupiter developer docs, Order Engine (developers.jup.ag/docs/swap/routing/rfq/v1/settlement)" },
   T1TANpTeScyeqVzzgNViGDNrkQ6qHz9KrSBS4aNXvGT: { name: "Titan", role: "swap", aggregator: true, source: "Titan developer docs (titan-exchange.gitbook.io)" },
   "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8": { name: "Raydium", role: "swap", source: EXPLORER },
   CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK: { name: "Raydium", role: "swap", source: "Raydium docs, program addresses (docs.raydium.io)" },

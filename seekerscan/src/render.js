@@ -2,6 +2,7 @@
 import en from "./i18n/en.js";
 import { formatRaw, shortAddress } from "./format.js";
 import { SKR_STAKING } from "./programs.js";
+import { BURN_WALLET } from "./burn.js";
 
 const LOCALES = { en };
 let current = "en";
@@ -14,6 +15,7 @@ export function t(key) {
 
 const WELL_KNOWN = {
   [SKR_STAKING.vault]: "the SKR staking vault",
+  [BURN_WALLET]: "the Seeker buy-and-burn wallet",
 };
 
 export function factText(f, ctx = {}) {
