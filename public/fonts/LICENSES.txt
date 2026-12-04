@@ -1,0 +1,5 @@
+Bundled fonts are licensed under the SIL Open Font License 1.1 and are free to bundle and ship.
+- Inter (variable, latin subset)          (c) The Inter Project Authors             https://github.com/rsms/inter
+- JetBrains Mono (variable, latin subset) (c) The JetBrains Mono Project Authors    https://github.com/JetBrains/JetBrainsMono
+Full license text: https://openfontlicense.org  (also in the npm packages @fontsource-variable/inter and @fontsource-variable/jetbrains-mono).
+No commercial typefaces (Diatype, PP Mori, Monument, Berkeley Mono) are used.
