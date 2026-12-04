@@ -20,7 +20,17 @@ function cooldownLabel(endsAt: number | null): string | null {
   return `${hours}h cooldown`;
 }
 
-function saveCardPng(name: string, total: string, wallet: string) {
+async function saveCardPng(name: string, total: string, wallet: string) {
+  try {
+    await Promise.all([
+      document.fonts.load("700 28px Inter"),
+      document.fonts.load("600 18px Inter"),
+      document.fonts.load("700 96px \"JetBrains Mono\""),
+      document.fonts.load("500 22px \"JetBrains Mono\""),
+    ]);
+  } catch {
+    // Fall back to the system stack if the font files cannot load.
+  }
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
   canvas.height = 630;
@@ -45,11 +55,12 @@ function saveCardPng(name: string, total: string, wallet: string) {
   ctx.font = "600 18px Inter, system-ui, sans-serif";
   ctx.fillText("SEEKER ID", 88, 168);
   ctx.fillStyle = "#f0f0f0";
-  ctx.font = "700 96px Inter, system-ui, sans-serif";
+  ctx.font = "700 96px \"JetBrains Mono\", ui-monospace, monospace";
   ctx.fillText(total, 88, 320);
   ctx.fillStyle = "#888888";
   ctx.font = "500 22px Inter, system-ui, sans-serif";
   ctx.fillText("SKR", 88, 360);
+  ctx.font = "500 22px \"JetBrains Mono\", ui-monospace, monospace";
   ctx.fillText(wallet, 88, 520);
   canvas.toBlob((blob) => {
     if (!blob) return;
@@ -117,14 +128,14 @@ export default function SeekerIdCard({
       <h1>{domain}</h1>
       <p className="mono seeker-id-wallet">{shortenWallet(owner)}</p>
       <div className="seeker-id-total">
-        <strong>{formatSkr(profile.total)}</strong>
+        <strong className="num">{formatSkr(profile.total)}</strong>
         <span>SKR</span>
       </div>
       <div className="wallet-box seeker-id-tiles">
         {skrStatRows(profile).map((row) => (
           <div key={row.label} className="seeker-id-stat">
             <strong>{row.label}</strong>
-            <span className={row.label === "Guardian" ? "mono" : undefined}>
+            <span className="num">
               {row.label === "Unstaking" && cooldown ? `${formatSkr(profile.unstaking)} · ${cooldown}` : row.value}
             </span>
           </div>
