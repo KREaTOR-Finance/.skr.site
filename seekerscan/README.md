@@ -8,7 +8,7 @@ Paste a **wallet**, a **transaction signature** or a **.skr name**. The single s
 - **Wallet:** a header with the .skr name and SOL / SKR balances, then cards newest first, grouped by day.
 - **Signature:** a single card.
 - **Card:** one plain sentence, then a row with the time, the fee and a status dot. Below that, a collapsed
-  "What happened" step list and a "View on Solscan" link. Amounts use JetBrains Mono.
+  "What happened" step list and a "View on Solscan" link. Amounts, addresses and fees use JetBrains Mono.
 - **Best guess:** a small chrome tag, plus a dotted underline on the uncertain part. Tap either one to see why.
 
 ## Where explanations come from (verified sources only)
@@ -111,3 +111,13 @@ a "View on Solscan" link.
 - **Best guess:** the USDC spent on buys is measured from the account that pays for each fill (`ATXjoLy5...5631`). Solana Mobile has not published it. The
   figures fit the official first monthly order ($24,573 = 28 daily buys of $877.61).
 - The parser explains both sides: the daily burn and the swap that fed it.
+
+## Type system (0.4.0)
+
+One typeface pair on every screen, bundled in the app (SIL OFL 1.1, no network font loads; the CSP stays `font-src 'self'`):
+
+- **Inter** (variable) for headings, body and UI. Headings are 700/800 with slightly tight tracking, never italic.
+- **JetBrains Mono** (variable) for every number, amount, address, signature and fee.
+- The metrics numbers (Total burned, Last burn, Burns so far, SKR supply, Spent on buys) and the wallet balances use a flip-digit counter
+  (`web/flipnum.js`, transform/opacity only). It animates when a value first loads or changes, honors `prefers-reduced-motion`
+  (plain digits) and leaves a single readable text node for screen readers. Transaction cards and body text never animate.

@@ -1,6 +1,6 @@
 {
   "name": "seekerscan",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "SeekerScan: read-only Solana explorer for Seeker, plain-language transactions.",
@@ -16,9 +16,8 @@
     "@solana/web3.js": "^1.98.4"
   },
   "devDependencies": {
-    "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/outfit": "^5.3.0",
-    "@fontsource/syne": "^5.3.0",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "buffer": "^6.0.3",
     "esbuild": "^0.25.0"
   }

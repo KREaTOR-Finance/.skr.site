@@ -8,6 +8,7 @@ import { getBalances, getWalletHistory, getTransaction, getAssetSymbols, sourceL
 import { resolveSkr, reverseSkr } from "../src/names.js";
 import { loadBurnMetrics } from "../src/burnMetrics.js";
 import { BURN_WALLET, BURN_SOURCES, burnSentence, solscanTx, solscanAccount } from "../src/burn.js";
+import { flipNum, mountFlips } from "./flipnum.js";
 import { hasHeliusKey, hasNative, saveHeliusKey, clearHeliusKey } from "../src/net.js";
 
 const $ = (s) => document.querySelector(s);
@@ -159,7 +160,7 @@ async function walletView(address, knownName) {
       let html = `<section class="panel wallet">
         <h1 class="${name ? "display" : "mono"}">${esc(name || shortAddress(address))}</h1>
         <div class="addr"><span class="mono">${esc(shortAddress(address))}</span><button id="copyAddr">Copy address</button></div>
-        <div class="bal"><div><small>SOL</small><b>${esc(formatRaw(bal.lamports, 9))}</b></div><div><small>SKR</small><b>${esc(formatRaw(bal.skrRaw, 6, { maxFraction: 2 }))}</b></div></div>
+        <div class="bal"><div><small>SOL</small><b class="mono">${flipNum("bal-sol:" + address, formatRaw(bal.lamports, 9))}</b></div><div><small>SKR</small><b class="mono">${flipNum("bal-skr:" + address, formatRaw(bal.skrRaw, 6, { maxFraction: 2 }))}</b></div></div>
       </section>`;
       if (hist.source === "public") html += `<p class="note">Public network mode: showing recent activity that names this wallet directly. Incoming token transfers may be missing until a Helius key is added.</p>`;
       if (!list.length) html += `<div class="state">No transactions found for this wallet.</div>`;
@@ -174,6 +175,7 @@ async function walletView(address, knownName) {
       }
       if (next) html += `<button class="more" id="more">Load older</button>`;
       main.innerHTML = html;
+      mountFlips(main);
       wireCards(main);
       $("#copyAddr")?.addEventListener("click", () => copy(address));
       $("#more")?.addEventListener("click", async (e) => {
@@ -272,12 +274,12 @@ async function metricsView() {
   <section class="panel bb">
     <div class="bbhead"><div class="type" aria-hidden="true">${icon("burn")}</div><div><h2>Buy &amp; Burn</h2><span class="official">Official Solana Mobile program</span></div></div>
     <p class="bbwhy">Every day, Solana Mobile uses part of its validator and Seed Vault Wallet revenue to buy SKR on the open market and burn it. <a href="${esc(BURN_SOURCES.announcement)}" target="_blank" rel="noopener">Source: Solana Mobile</a></p>
-    <div class="bigstat"><small>Total burned</small><b class="mono">${esc(skrText(m.total))}</b><span>${esc(m.percent)} of the 10 billion SKR initial supply</span></div>
+    <div class="bigstat"><small>Total burned</small><b class="mono">${flipNum("burn-total", skrText(m.total))}</b><span>${esc(m.percent)} of the 10 billion SKR initial supply</span></div>
     <div class="bal">
-      <div><small>Last burn</small><b>${esc(skrText(last.raw, 0))}</b><em>${esc(when(last.time))} · ${esc(ago(last.time))}</em></div>
-      <div><small>Burns so far</small><b>${m.count}</b><em>since ${esc(when(m.first.time).replace(/, .*$/, ""))}, one a day</em></div>
-      ${m.supplyRaw ? `<div><small>SKR supply now</small><b>${esc(formatRaw(m.supplyRaw, 6, { maxFraction: 0 }))}</b><em>read from the token itself</em></div>` : ""}
-      <div><small>Spent on buys</small><b>${esc(formatRaw(m.spent.usdcRaw, 6, { maxFraction: 0 }))} USDC</b><em>through ${esc(when(m.spent.asOf).replace(/, .*$/, ""))}, ${m.spent.buys} buys</em></div>
+      <div><small>Last burn</small><b class="mono">${flipNum("burn-last", skrText(last.raw, 0))}</b><em>${esc(when(last.time))} · ${esc(ago(last.time))}</em></div>
+      <div><small>Burns so far</small><b class="mono">${flipNum("burn-count", String(m.count))}</b><em>since ${esc(when(m.first.time).replace(/, .*$/, ""))}, one a day</em></div>
+      ${m.supplyRaw ? `<div><small>SKR supply now</small><b class="mono">${flipNum("burn-supply", formatRaw(m.supplyRaw, 6, { maxFraction: 0 }))}</b><em>read from the token itself</em></div>` : ""}
+      <div><small>Spent on buys</small><b class="mono">${flipNum("burn-spent", formatRaw(m.spent.usdcRaw, 6, { maxFraction: 0 }) + " USDC")}</b><em>through ${esc(when(m.spent.asOf).replace(/, .*$/, ""))}, ${m.spent.buys} buys</em></div>
     </div>
     <button class="bg-tag" data-why aria-expanded="false">${esc(t("ui.bestGuess"))}: USDC spent</button>
     <div class="bg-why" hidden>We added up the USDC that left the wallet that pays for each purchase (${esc(shortAddress(m.spent.funder))}). Solana Mobile hasn't published that wallet, so we can't confirm it's theirs. The numbers fit the official first monthly order of $24,573 (28 daily buys of $877.61), and the amount is saved in the app, not read live.</div>
@@ -288,6 +290,7 @@ async function metricsView() {
     <p class="note">Buy &amp; burn is separate from staking, and staking rewards are unchanged. <a href="${esc(BURN_SOURCES.dashboard)}" target="_blank" rel="noopener">Solana Mobile's own dashboard</a></p>
   </section>
   <p class="note">More SKR metrics (staking, buys and sells, prices, volume) are coming.</p>`;
+  mountFlips(main);
   wireCards(main);
 }
 

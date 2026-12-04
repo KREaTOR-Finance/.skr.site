@@ -18,15 +18,14 @@ await esbuild.build({
 });
 for (const f of ["index.html", "app.css", "logo.jpg"]) fs.copyFileSync(`web/${f}`, `${out}/${f}`);
 const fonts = [
-  ["@fontsource/syne/files/syne-latin-800-normal.woff2"],
-  ["@fontsource/outfit/files/outfit-latin-400-normal.woff2"],
-  ["@fontsource/outfit/files/outfit-latin-500-normal.woff2"],
-  ["@fontsource/outfit/files/outfit-latin-600-normal.woff2"],
-  ["@fontsource/outfit/files/outfit-latin-700-normal.woff2"],
-  ["@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"],
-  ["@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2"],
+  ["@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"],
+  ["@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"],
 ];
 for (const [f] of fonts) fs.copyFileSync(`node_modules/${f}`, `${out}/fonts/${path.basename(f)}`);
+fs.writeFileSync(
+  `${out}/fonts/LICENSES.txt`,
+  "Inter (c) The Inter Project Authors and JetBrains Mono (c) The JetBrains Mono Project Authors.\nBoth are licensed under the SIL Open Font License 1.1: https://openfontlicense.org\n",
+);
 const assets = "android/app/src/main/assets/www";
 if (fs.existsSync("android/app")) {
   fs.rmSync(assets, { recursive: true, force: true });
