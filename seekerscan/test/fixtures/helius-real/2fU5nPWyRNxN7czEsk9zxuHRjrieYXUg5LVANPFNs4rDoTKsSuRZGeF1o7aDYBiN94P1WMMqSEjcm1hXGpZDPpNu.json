@@ -1,0 +1,187 @@
+{
+ "description": "9taD9QshRxnMzsPcnYpcamu66pwQurfyQ29tbkZVdrS6 listed Alpha Gardener #54 for 5.5119 SOL on MAGIC_EDEN.",
+ "type": "NFT_LISTING",
+ "source": "MAGIC_EDEN",
+ "fee": 10001,
+ "feePayer": "9taD9QshRxnMzsPcnYpcamu66pwQurfyQ29tbkZVdrS6",
+ "signature": "2fU5nPWyRNxN7czEsk9zxuHRjrieYXUg5LVANPFNs4rDoTKsSuRZGeF1o7aDYBiN94P1WMMqSEjcm1hXGpZDPpNu",
+ "slot": 476274736,
+ "timestamp": 1796151475,
+ "tokenTransfers": [],
+ "nativeTransfers": [],
+ "accountData": [
+  {
+   "account": "9taD9QshRxnMzsPcnYpcamu66pwQurfyQ29tbkZVdrS6",
+   "nativeBalanceChange": -10001,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "NTYeYJ1wr4bpM5xo6zx5En44SvJFAd35zTxxNoERYqd",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "4hgmty4ZwGWYhKejVccN6uzzbEjQD85dWGnCQNXpBqnK",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "4VWRGhEYQMgy8RJKMimT2hoFkmYfy8GWLtYT36fUhAbp",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "47T5GhfVhkQfLNDdnBxCqEBCE3mupWSN9dMmvQQGo6VM",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "HoWK2SCPNHou48iCGunjnpTHpYAhtpwPxAuqy7pXcEQW",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "ComputeBudget111111111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "M2mx93ekt1fmXSVkTrUL9xVFHkmME8HTUi5Cyc5aF7K",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "44zU6DyVWFWKzq4mRuGuP3JTBwztDB7iUR8KWimSWfL2",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "G72He5K7XGmaNYZP8kGhJAnxrV2rcPbQ4QD78SJFcLRq",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "1BWutmTvYPwDtmw9abTkS4Ssr8no61spGAvW1X6NDix",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "E8cU1WiRWjanGxmn96ewBgk9vPTcL6AEZ1t6F6fkgUWe",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "autMW8SgBkVYeBgqYiTuJZnkvDZMVU2MHJh9Jh7CSQ2",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "auth9SigNpDKz4sJJ1DfCTuZrZNSAgh9sFD3rboVmgg",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "eBJLFYPxJmMGKuFwpDWkzxZeUrad92kZRC5BJLpzyT9",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "Sysvar1nstructions1111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "11111111111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "SysvarRent111111111111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  }
+ ],
+ "transactionError": null,
+ "instructions": [
+  {
+   "accounts": [],
+   "data": "EJiF7M",
+   "programId": "ComputeBudget111111111111111111111111111111",
+   "innerInstructions": []
+  },
+  {
+   "accounts": [],
+   "data": "3ExsepDFFTsu",
+   "programId": "ComputeBudget111111111111111111111111111111",
+   "innerInstructions": []
+  },
+  {
+   "accounts": [
+    "9taD9QshRxnMzsPcnYpcamu66pwQurfyQ29tbkZVdrS6",
+    "NTYeYJ1wr4bpM5xo6zx5En44SvJFAd35zTxxNoERYqd",
+    "1BWutmTvYPwDtmw9abTkS4Ssr8no61spGAvW1X6NDix",
+    "4hgmty4ZwGWYhKejVccN6uzzbEjQD85dWGnCQNXpBqnK",
+    "44zU6DyVWFWKzq4mRuGuP3JTBwztDB7iUR8KWimSWfL2",
+    "4VWRGhEYQMgy8RJKMimT2hoFkmYfy8GWLtYT36fUhAbp",
+    "E8cU1WiRWjanGxmn96ewBgk9vPTcL6AEZ1t6F6fkgUWe",
+    "47T5GhfVhkQfLNDdnBxCqEBCE3mupWSN9dMmvQQGo6VM",
+    "47T5GhfVhkQfLNDdnBxCqEBCE3mupWSN9dMmvQQGo6VM",
+    "autMW8SgBkVYeBgqYiTuJZnkvDZMVU2MHJh9Jh7CSQ2",
+    "4hgmty4ZwGWYhKejVccN6uzzbEjQD85dWGnCQNXpBqnK",
+    "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
+    "G72He5K7XGmaNYZP8kGhJAnxrV2rcPbQ4QD78SJFcLRq",
+    "auth9SigNpDKz4sJJ1DfCTuZrZNSAgh9sFD3rboVmgg",
+    "eBJLFYPxJmMGKuFwpDWkzxZeUrad92kZRC5BJLpzyT9",
+    "Sysvar1nstructions1111111111111111111111111",
+    "HoWK2SCPNHou48iCGunjnpTHpYAhtpwPxAuqy7pXcEQW",
+    "HoWK2SCPNHou48iCGunjnpTHpYAhtpwPxAuqy7pXcEQW",
+    "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "11111111111111111111111111111111",
+    "SysvarRent111111111111111111111111111111111"
+   ],
+   "data": "6JitzK5qCqmWfTQtjaRTRXycLJcjJGMdY",
+   "programId": "M2mx93ekt1fmXSVkTrUL9xVFHkmME8HTUi5Cyc5aF7K",
+   "innerInstructions": []
+  }
+ ],
+ "lighthouseData": null,
+ "events": {
+  "nft": {
+   "description": "9taD9QshRxnMzsPcnYpcamu66pwQurfyQ29tbkZVdrS6 listed Alpha Gardener #54 for 5.5119 SOL on MAGIC_EDEN.",
+   "type": "NFT_LISTING",
+   "source": "MAGIC_EDEN",
+   "amount": 5511900000,
+   "fee": 10001,
+   "feePayer": "9taD9QshRxnMzsPcnYpcamu66pwQurfyQ29tbkZVdrS6",
+   "signature": "2fU5nPWyRNxN7czEsk9zxuHRjrieYXUg5LVANPFNs4rDoTKsSuRZGeF1o7aDYBiN94P1WMMqSEjcm1hXGpZDPpNu",
+   "slot": 476274736,
+   "timestamp": 1796151475,
+   "saleType": "INSTANT_SALE",
+   "buyer": "",
+   "seller": "9taD9QshRxnMzsPcnYpcamu66pwQurfyQ29tbkZVdrS6",
+   "staker": "",
+   "nfts": [
+    {
+     "mint": "44zU6DyVWFWKzq4mRuGuP3JTBwztDB7iUR8KWimSWfL2",
+     "tokenStandard": "ProgrammableNonFungible"
+    }
+   ]
+  }
+ }
+}

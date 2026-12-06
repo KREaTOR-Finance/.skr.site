@@ -1,0 +1,86 @@
+{
+ "description": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ transferred 1.839777 SOL to CttaeoMeQqz5VZd1w1nqJr3EJSpdE5pnFWq9dHaGppWJ.",
+ "type": "TRANSFER",
+ "source": "SYSTEM_PROGRAM",
+ "fee": 205000,
+ "feePayer": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+ "signature": "3p5aDjdEt1GKbtJdd8L68xihSBYLWVBrDyj5RVKtgZnzP7HuEPjn6F3ZrEdMCX8gkxS9vqMAEGmZqifHv4KB2MJW",
+ "slot": 476278280,
+ "timestamp": 1796152237,
+ "tokenTransfers": [],
+ "nativeTransfers": [
+  {
+   "fromUserAccount": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+   "toUserAccount": "CttaeoMeQqz5VZd1w1nqJr3EJSpdE5pnFWq9dHaGppWJ",
+   "amount": 1839777000
+  }
+ ],
+ "accountData": [
+  {
+   "account": "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+   "nativeBalanceChange": -1839982000,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "9UxPDokygcDqdc7p2BWpGGYAE6SzvrxY9cH5ELNgzhMc",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "CttaeoMeQqz5VZd1w1nqJr3EJSpdE5pnFWq9dHaGppWJ",
+   "nativeBalanceChange": 1839777000,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "11111111111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "SysvarRecentB1ockHashes11111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "ComputeBudget111111111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  }
+ ],
+ "transactionError": null,
+ "instructions": [
+  {
+   "accounts": [
+    "9UxPDokygcDqdc7p2BWpGGYAE6SzvrxY9cH5ELNgzhMc",
+    "SysvarRecentB1ockHashes11111111111111111111",
+    "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ"
+   ],
+   "data": "6vx8P",
+   "programId": "11111111111111111111111111111111",
+   "innerInstructions": []
+  },
+  {
+   "accounts": [],
+   "data": "Fj2Eoy",
+   "programId": "ComputeBudget111111111111111111111111111111",
+   "innerInstructions": []
+  },
+  {
+   "accounts": [],
+   "data": "3QCwqmHZ4mdq",
+   "programId": "ComputeBudget111111111111111111111111111111",
+   "innerInstructions": []
+  },
+  {
+   "accounts": [
+    "5njZuDSS2WTFkvWWsgv8Q4TfQBuCASKJAztc5yF2qLWZ",
+    "CttaeoMeQqz5VZd1w1nqJr3EJSpdE5pnFWq9dHaGppWJ"
+   ],
+   "data": "3Bxs4fnoYkx3YCDd",
+   "programId": "11111111111111111111111111111111",
+   "innerInstructions": []
+  }
+ ],
+ "lighthouseData": null,
+ "events": {}
+}

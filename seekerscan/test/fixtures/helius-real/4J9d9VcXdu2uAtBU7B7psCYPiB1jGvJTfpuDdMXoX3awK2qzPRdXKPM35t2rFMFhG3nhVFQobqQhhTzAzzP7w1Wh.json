@@ -1,0 +1,191 @@
+{
+ "description": "DHV45VXX4pEjTRzXQz2SVHC3EScM9j7u2ncvDwdZLB4J minted a compressed nft.",
+ "type": "COMPRESSED_NFT_MINT",
+ "source": "BUBBLEGUM",
+ "fee": 15000,
+ "feePayer": "DHV45VXX4pEjTRzXQz2SVHC3EScM9j7u2ncvDwdZLB4J",
+ "signature": "4J9d9VcXdu2uAtBU7B7psCYPiB1jGvJTfpuDdMXoX3awK2qzPRdXKPM35t2rFMFhG3nhVFQobqQhhTzAzzP7w1Wh",
+ "slot": 476275034,
+ "timestamp": 1796151540,
+ "tokenTransfers": [],
+ "nativeTransfers": [
+  {
+   "fromUserAccount": "DHV45VXX4pEjTRzXQz2SVHC3EScM9j7u2ncvDwdZLB4J",
+   "toUserAccount": "BWJyHevXoa6rN2uL3pLyLaTbkePFEHHYJC6uNLEWEJU5",
+   "amount": 90000
+  }
+ ],
+ "accountData": [
+  {
+   "account": "DHV45VXX4pEjTRzXQz2SVHC3EScM9j7u2ncvDwdZLB4J",
+   "nativeBalanceChange": -105000,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "63RzBCrpRHfPBeQ8dYgqsL8RxXdu5GF4PM4dqCbW1jnh",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "7XiV75smh1q7Bfa2GxGUE6RCsw4NaUKhjR1cMKU4qrzy",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "BWJyHevXoa6rN2uL3pLyLaTbkePFEHHYJC6uNLEWEJU5",
+   "nativeBalanceChange": 90000,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "H5H5kzhFPW6qpNG111D9DeEvSr6MLGeLGS92PURXVp2a",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "H8BpcCQazvFxVZRqCzPpHupEzCzPUhLNzDRdyuAejhjj",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "BGUMAp9Gq7iTEuizy4pqaxsTyUCBK68MDfK752saRPUY",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "9FuZuSY56ajEEDsnDdBs3RkrwWZjv4uX56uxGC22UCZs",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "5QhttAVZrpwUpYbd8VLiN86Sqkdy1xkN1Hqi59hjdE78",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "CbNY3JiXdXNE9tPNEk1aRZVEkWdj2v7kfJLNQwZZgpXk",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "mnoopTCrg4p8ry25e4bcWA9XZjbNjMTfgYVGGEdRsf3",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "mcmt6YrQEMKw8Mw43FmpRLmf7BqRnFMKmAcbxE3xkAW",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  },
+  {
+   "account": "11111111111111111111111111111111",
+   "nativeBalanceChange": 0,
+   "tokenBalanceChanges": []
+  }
+ ],
+ "transactionError": null,
+ "instructions": [
+  {
+   "accounts": [
+    "BWJyHevXoa6rN2uL3pLyLaTbkePFEHHYJC6uNLEWEJU5",
+    "DHV45VXX4pEjTRzXQz2SVHC3EScM9j7u2ncvDwdZLB4J",
+    "63RzBCrpRHfPBeQ8dYgqsL8RxXdu5GF4PM4dqCbW1jnh",
+    "63RzBCrpRHfPBeQ8dYgqsL8RxXdu5GF4PM4dqCbW1jnh",
+    "9FuZuSY56ajEEDsnDdBs3RkrwWZjv4uX56uxGC22UCZs",
+    "5QhttAVZrpwUpYbd8VLiN86Sqkdy1xkN1Hqi59hjdE78",
+    "H5H5kzhFPW6qpNG111D9DeEvSr6MLGeLGS92PURXVp2a",
+    "H8BpcCQazvFxVZRqCzPpHupEzCzPUhLNzDRdyuAejhjj",
+    "CbNY3JiXdXNE9tPNEk1aRZVEkWdj2v7kfJLNQwZZgpXk",
+    "mnoopTCrg4p8ry25e4bcWA9XZjbNjMTfgYVGGEdRsf3",
+    "mcmt6YrQEMKw8Mw43FmpRLmf7BqRnFMKmAcbxE3xkAW",
+    "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
+    "11111111111111111111111111111111",
+    "7XiV75smh1q7Bfa2GxGUE6RCsw4NaUKhjR1cMKU4qrzy"
+   ],
+   "data": "TEHGJCogud1kTjxfch6ZaTCAxWRh3Yg7XnK5ktED5baN9MyJGEDZze2WNTFn5S8du4DQDifBUWqt3oKjm8zPpgQ3okj52MFdnPzvRRhNCT65sdLkTP7yEScgCWkTAqLwiJoLbYDheztytXKbB4NQVRL69jEuS31RyuVp67wnYh5BmPBf9DupqNqNBQF9CPbNQ3YmnP5yBbpThNTJ4qjWh3bjx4DvYStfr1mQ7r7R9Qg1hRZ",
+   "programId": "BGUMAp9Gq7iTEuizy4pqaxsTyUCBK68MDfK752saRPUY",
+   "innerInstructions": [
+    {
+     "accounts": [
+      "H8BpcCQazvFxVZRqCzPpHupEzCzPUhLNzDRdyuAejhjj",
+      "CbNY3JiXdXNE9tPNEk1aRZVEkWdj2v7kfJLNQwZZgpXk"
+     ],
+     "data": "GwEaxjBD",
+     "programId": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+    },
+    {
+     "accounts": [],
+     "data": "VUDevK93hBBnbonXMBRisQNLpv2rq5ApebpdgnJw6DHWn5ysxc1Lra5M62NvCcKWta8raUEb7evDZGqSWnR6qgLdVsTjdtqNGEN2ibpbATJJva4mRaUpv53HTtecthXmtyFoqDNPcuaK4WjepYDBMJZjgUi7MtuFSGtzmpWecxEHUbsv25tHSeyY63aFpMziygWUZxz9u1Cd9mYHCb95jVH1vx4nksouAJZE18jQTV1MGFDjJpLiZt3qvFq3ZdkGSz9MopDXBCNuuMF7JU7ef6uN7BuMwQSbYocFjPFLMMNvCbb9PTmWG9QXqUJryc2T7Xkiv3uAR4XodGFVwUBeYwui7NMQiTX61mBtzro9JMnD3bGimp2UA",
+     "programId": "mnoopTCrg4p8ry25e4bcWA9XZjbNjMTfgYVGGEdRsf3"
+    },
+    {
+     "accounts": [
+      "H5H5kzhFPW6qpNG111D9DeEvSr6MLGeLGS92PURXVp2a",
+      "BWJyHevXoa6rN2uL3pLyLaTbkePFEHHYJC6uNLEWEJU5",
+      "mnoopTCrg4p8ry25e4bcWA9XZjbNjMTfgYVGGEdRsf3"
+     ],
+     "data": "8RkZ9BWdS73JKwXvX8723U9o8qEW4oxRhudX8juHQdcYpim4NGqwiGA",
+     "programId": "mcmt6YrQEMKw8Mw43FmpRLmf7BqRnFMKmAcbxE3xkAW"
+    },
+    {
+     "accounts": [],
+     "data": "11tnxGDPrqGMmHYQWmnUTdHY67JYg6G1PaD6Gzh7CkN6aMimsqhRNzfrDRAku74pV9vqLywrbDgHKBLP1zUDQEyhazkuoaGF1LcQPzYCXx9JbzgkGtEAvndFSybjQ1FFFZowtPkNZ156b2KKDco7Y7rokEj6ry8GicKpU9zBPDDRFDuknFHw7ZnSKm9hUGXwDS4EnPWzT71LBQ16HDdgqdzbQwSZiDmfULMJbBdkfMP2SvqWhhh654DgbFiK3jBx7M9gEyxFBDTMU9rQf3L7DtsZGiLyJsL9tayrcerCE3XiddewMUJf861gCnMG4veEuVjFV6ym3ErKR28enrq1uZPmGBCXqLnZdnQPeyLb7HTK8FotHU7ZMteKPaypHifM6WgYHd8RBHULQrPZ4DawPLocE3rb5YmiASdL68r2wexx4oNH8CF3ZwCUsQtHxgj7MUeyEnoMZpo3uGjuWpc1tTbfA4AUtzZ6GAbRcnLr3mkiVAYhPCyEFCMtBDk2bBMeis6RfEyrSS9ZWtDdiUeqQanZSSs9YEiqdjE4y3zBx8WtMQWfDaw1CMj8gEBcTt3bGr7PiH7v1AKCH4dWeV8HGGenohQZwDtpF5AHGPTo6Cy9u2onmMLvr57tjdw3GpzoFf4Dv7xZ4yZJ6QCR6FHxMXVfJFzMHx51uQRCVfNdPZQPYGk2ZyVJKenmYDScht5c7FFELP5ZJ3WanJa29r8XdV5aaPugUtuXvQZEYhBcMQc2saKp3uL1EXgKveeLRA4cKmun7ZhML2k4fiuY26vUbQ8d1PgMxM62znY3uNNSYmQwPj9HG6a4xFU9cDUxRRB3zdGaiJAyyFonzAH8C9ZdrLSkAP3xx7ghGWNRyzemdx6Fzd5CLR9J2ytoxa9n9zGNxAzThxyEJR1JpQw7qPsE1XnXDM8mLEaXyFU4M2eKAeuvwxx4uZejCh4Sb8DSWGQGcvW6wqZ91HaskLDU6Fx3zTRr9LFKBRGXizpjWWRXWRmoHxCTpqX6KKhVMdXbg52Q6zVrvuyWFpq1X5f4RVgnXfFW8oxQ7Cpr9S3ANfQpS3xVoHhm6AuQYofBFAwBo2APGZdC8k4UbZwd",
+     "programId": "mnoopTCrg4p8ry25e4bcWA9XZjbNjMTfgYVGGEdRsf3"
+    },
+    {
+     "accounts": [
+      "DHV45VXX4pEjTRzXQz2SVHC3EScM9j7u2ncvDwdZLB4J",
+      "BWJyHevXoa6rN2uL3pLyLaTbkePFEHHYJC6uNLEWEJU5"
+     ],
+     "data": "3Bxs4R1EvdNFpWTq",
+     "programId": "11111111111111111111111111111111"
+    }
+   ]
+  }
+ ],
+ "lighthouseData": null,
+ "events": {
+  "compressed": [
+   {
+    "type": "COMPRESSED_NFT_MINT",
+    "treeId": "H5H5kzhFPW6qpNG111D9DeEvSr6MLGeLGS92PURXVp2a",
+    "leafIndex": 877564,
+    "seq": 1210418,
+    "assetId": "GfJqsyz6VhyLyEDCwvU4q996s9jFjf9rHjPGDtjnRvrK",
+    "instructionIndex": 0,
+    "innerInstructionIndex": null,
+    "newLeafOwner": "9FuZuSY56ajEEDsnDdBs3RkrwWZjv4uX56uxGC22UCZs",
+    "oldLeafOwner": null,
+    "newLeafDelegate": null,
+    "oldLeafDelegate": "5QhttAVZrpwUpYbd8VLiN86Sqkdy1xkN1Hqi59hjdE78",
+    "treeDelegate": "63RzBCrpRHfPBeQ8dYgqsL8RxXdu5GF4PM4dqCbW1jnh",
+    "metadata": {
+     "name": "E. Palacios 26 L 581",
+     "symbol": "SOR",
+     "uri": "ipfs://QmcToSrKDKR9DTgJy1xQMvqmNVyavtBotuRFckJRcR6tok",
+     "sellerFeeBasisPoints": 500,
+     "primarySaleHappened": false,
+     "isMutable": true,
+     "tokenStandard": "NonFungible",
+     "collection": {
+      "key": "H8BpcCQazvFxVZRqCzPpHupEzCzPUhLNzDRdyuAejhjj",
+      "verified": false
+     },
+     "tokenProgramVersion": "Token2022",
+     "creators": [
+      {
+       "address": "7XiV75smh1q7Bfa2GxGUE6RCsw4NaUKhjR1cMKU4qrzy",
+       "verified": true,
+       "share": 100
+      }
+     ]
+    },
+    "updateArgs": null
+   }
+  ]
+ }
+}
