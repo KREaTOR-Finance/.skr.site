@@ -1,8 +1,8 @@
 {
- "asOf": 1796179484,
+ "asOf": 1796533805,
  "wallet": "AFuZE1beQGWVBHMHUPJf2BSmhj7W5fotjGWeKpi8W3Sf",
  "mint": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
- "mintSupplyRawAtSnapshot": "10759824991263782",
+ "mintSupplyRawAtSnapshot": "10768087767330636",
  "burns": [
   {
    "sig": "2qJhVdiJZChjZCv63jVCEv5B6Gq31Mtdpff9JUAbxRWhpXM3k67FjtDtnYm1FLWxvkqkes4v3Upkov9gerRqfrsT",
@@ -233,15 +233,35 @@
    "sig": "uGujZcby6SeccpSXnHfujHjUVZYeUUDdAdQ89se2KPR8N1NjdHFGXPd16sVqJy34VdYidrGMPzzwFfaXczUSUZ4",
    "time": 1796146214,
    "raw": "62345275803"
+  },
+  {
+   "sig": "5zk9FhR4JW8iZJPeaVq3UjiDHc2jiWbrxjn9V2V333HSa4B1f5GaJXeezRJ9mcsyjoJdWswEEqcC8oD6jDu4X23D",
+   "time": 1796232614,
+   "raw": "63841515864"
+  },
+  {
+   "sig": "3WfhdZx7eFwKA45fVEMSS5oNjxZrC6CTq2o3F43b9ZYEfR41wqokyyN3zxW8TraZ8QgnXS45EdSdkmHo8NptzTEt",
+   "time": 1796319014,
+   "raw": "67571994882"
+  },
+  {
+   "sig": "4LPYrgs5FK2HDbDvWqFZMRZSnhkeZWfYxMaEsQfdk71LH7Gn5VH8cWRzJeFY2MED4EYUj8LagReP1vH6E4BPDthC",
+   "time": 1796405414,
+   "raw": "70212635159"
+  },
+  {
+   "sig": "wuxGLRAcsvw6ZiPUeypWhrKNGfYXN9ZnLkU9nptgRxZA5oHiWV6q2Ld9koBtdHurTCVd8sLDDWxEbDW7EF24yxm",
+   "time": 1796491814,
+   "raw": "79851796369"
   }
  ],
- "burnsCount": 46,
- "burnedRawTotal": "2868455646590",
+ "burnsCount": 50,
+ "burnedRawTotal": "3149933588864",
  "burnsMissingMemo": 0,
  "buys": {
-  "count": 45,
-  "skrRawTotal": "2868454646590",
-  "usdcRawTotal": "34727398792",
+  "count": 49,
+  "skrRawTotal": "3149932588864",
+  "usdcRawTotal": "37116633056",
   "vaults": [
    "ATXjoLy5BMQa7RskxUnTKKUJxm61rLwt57Qsu4965631"
   ],
@@ -514,6 +534,30 @@
     "2VuhyPD8af5aRVBeK22fkaig34T4DdhgBigg8XC7L9KfLfU4rovi31S4QGG8VgysWgRMsmsDTQnqhNUAX9qJrQh8",
     1796143606,
     "62345275803",
+    "597308566"
+   ],
+   [
+    "V4hnwQ4bibpY8SMtaNR1971bRQVmUURnbMqtpy7WHrSJT3Y56H1mB51aKefq753KUmutDxPUSasEbwuXqYEQcLA",
+    1796230040,
+    "63841515864",
+    "597308566"
+   ],
+   [
+    "4NUsChXV7xc7DnqbgXpFBZrNQcMhQjgqXu896Ktt7HVamWvKYvFkcvkrAznSiEXzKdqUW5VLNKHtxcJyo2XyJfsx",
+    1796316463,
+    "67571994882",
+    "597308566"
+   ],
+   [
+    "5vRt2WREGY3dJnP1j989cyFksr6K8SqZNtMAzcjvFeqfFmeBX8MuMpDFzGP27uUV97wDsgw3S3iPxnonmJ8U9ssQ",
+    1796403011,
+    "70212635159",
+    "597308566"
+   ],
+   [
+    "3XwqyGX84N66CfusGNSGSVb7HmHfqbJpcJacBbgDW3i1rcGQEynpVRRzyYrtkrSmhrNYv2z3WRYer4rGpAWvHHPM",
+    1796489818,
+    "79851796369",
     "597308566"
    ]
   ]

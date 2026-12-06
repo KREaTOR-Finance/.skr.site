@@ -1,0 +1,25 @@
+/* skr.site shell around SeekerScan: nav tabs, footer, info pages, Passport. Brand kit: bg #0a0a0a,
+   teal #00c9a7, chrome #bebebe #e8e8e8 #2a2d2c, Inter for text, JetBrains Mono for numbers. */
+.ss{min-height:100dvh;background:#000}
+.ss .app{max-width:560px}
+.ss .ss-top{flex-wrap:wrap}
+.ss .brand{text-decoration:none}
+.ss .ss-tabs{margin-left:auto;display:flex;gap:4px;padding:3px;border-radius:13px;background:var(--card);border:1px solid var(--border)}
+.ss .ss-tab{font-size:13px;font-weight:600;color:var(--chrome);text-decoration:none;padding:7px 11px;border-radius:10px}
+.ss .ss-tab.on{background:rgba(0,201,167,.14);color:var(--teal)}
+.ss .ss-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px calc(var(--safe-b) + 18px);font-size:12px;color:var(--muted);border-top:1px solid rgba(255,255,255,.06)}
+.ss .ss-foot a{color:var(--chrome-light);text-decoration:none}
+.ss .info{padding:8px 4px 24px;line-height:1.6;color:#d8d8d8;font-size:15px}
+.ss .info h1{font-size:30px;word-break:normal;margin:18px 0 6px;color:#fff}
+.ss .info h2{font-size:18px;margin:26px 0 6px;color:#fff}
+.ss .info a{color:var(--teal)}
+.ss .info .updated{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--muted)}
+.ss .info ul{padding-left:20px}
+.ss .info li{margin:4px 0}
+.ss .ss-top{flex-wrap:nowrap;gap:8px}
+.ss .ss-top .brand{font-size:18px;flex:none}
+.ss .ss-top .brand img{width:26px;height:26px}
+.ss .ss-tabs{flex:none}
+.ss .ss-tab{padding:7px 9px;font-size:12.5px}
+.ss a.chip{display:inline-block;text-decoration:none}
+@media (max-width:340px){.ss .ss-top .brand span{display:none}}

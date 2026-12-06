@@ -63,21 +63,21 @@ test("an ordinary SKR transfer into the official wallet is not a purchase", () =
 });
 
 test("burn totals: bundled snapshot, newer live burns, no double counting", () => {
-  assert.equal(BURN_SNAPSHOT.burnsCount, 46);
-  assert.equal(BURN_SNAPSHOT.burns.length, 46);
-  assert.equal(BURN_SNAPSHOT.burnedRawTotal, "2868455646590");
+  assert.equal(BURN_SNAPSHOT.burnsCount, 50);
+  assert.equal(BURN_SNAPSHOT.burns.length, 50);
+  assert.equal(BURN_SNAPSHOT.burnedRawTotal, "3149933588864");
   assert.equal(BURN_SNAPSHOT.burnsMissingMemo, 0);
   const base = combineBurns(BURN_SNAPSHOT, []);
-  assert.equal(base.total, 2868455646590n);
-  assert.equal(base.all[0].sig, BURN);
+  assert.equal(base.total, 3149933588864n);
+  assert.equal(base.all[0].sig, BURN_SNAPSHOT.burns.at(-1).sig); // newest first
   const live = [{ sig: "NEW1", time: BURN_SNAPSHOT.burns.at(-1).time + 86400, raw: "1000000" }, { sig: BURN, time: 1, raw: "62345275803" }];
   const more = combineBurns(BURN_SNAPSHOT, live);
-  assert.equal(more.total, 2868455646590n + 1000000n);
+  assert.equal(more.total, 3149933588864n + 1000000n);
   assert.equal(more.liveCount, 1);
   assert.equal(more.all[0].sig, "NEW1");
 });
 
 test("share of the official 10B initial supply", () => {
-  assert.equal(percentOfInitial(2868455646590n), "0.0287%");
+  assert.equal(percentOfInitial(3149933588864n), "0.0315%");
   assert.equal(percentOfInitial(0n), "0.0000%");
 });

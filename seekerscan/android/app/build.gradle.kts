@@ -4,8 +4,8 @@ plugins {
 }
 
 // Release signing comes from environment variables so no key material ever lives in the repo.
-// The Helius API key is deliberately NOT read at build time: the APK is published publicly, and anything
-// baked into it can be extracted. Users paste their own free key in Settings at runtime instead.
+// The app is a thin shell around https://www.skr.site. It contains no API keys: the Helius key lives
+// only on the skr.site server (Vercel env var HELIUS_API_KEY) and never ships in the APK.
 fun env(name: String): String? = System.getenv(name)?.takeIf { it.isNotBlank() }
 
 android {
@@ -16,8 +16,8 @@ android {
         applicationId = "site.skr.seekerscan"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 100
+        versionName = "1.0.0"
     }
 
     val storeFilePath = env("SEEKERSCAN_STORE_FILE")
@@ -41,6 +41,10 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -59,5 +63,4 @@ kotlin {
 }
 
 dependencies {
-    implementation("androidx.webkit:webkit:1.12.1")
 }

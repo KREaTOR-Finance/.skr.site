@@ -1,0 +1,196 @@
+// SKR Passport: a 3D card (three.js) built only from facts read on-chain through skr.site's API:
+// the .skr name (AllDomains), the Seeker Genesis Token check, SKR liquid / staked / yield (SKR staking
+// program) and SOL balance. Drag to spin, tap to flip. Stamps and trophies are not shown until their
+// rules are agreed. Ported from the passport preview (KREaTOR-Finance/skr-passport-preview).
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { resolveSkr, reverseSkr, getWallet } from "../seekerscan/client.js";
+import { detectQuery } from "@/seekerscan/src/detect.js";
+import { formatRaw, shortAddress } from "@/seekerscan/src/format.js";
+
+const COLORS = [["Teal", "#00c9a7"], ["Chrome", "#cfd3d6"], ["Violet", "#9b7bff"], ["Solar", "#ffb547"], ["Coral", "#ff6b6b"], ["Ice", "#5ab8ff"]];
+const LS = "skrPassport.v1";
+const W = 1024, H = 640, CW = 1.6, CH = 1.0;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = (n, d = 0) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+
+export function mount(root) {
+  const $ = (s) => root.querySelector(s);
+  const state = Object.assign({ color: 0, last: "" }, JSON.parse(localStorage.getItem(LS) || "null") || {});
+  const save = () => localStorage.setItem(LS, JSON.stringify(state));
+  const accent = () => COLORS[state.color][1];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let data = null; // { name, address, seeker, liquid, staked, yieldEarned, sol }
+  const logo = new Image();
+  logo.src = "/brand/raven-s.jpg";
+
+  // ---------- 2D faces ----------
+  const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  function chromeText(ctx, txt, x, y, size, align = "left") {
+    ctx.save(); ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.font = `800 ${size}px Inter`;
+    if ("letterSpacing" in ctx) ctx.letterSpacing = -size * 0.02 + "px";
+    const w = ctx.measureText(txt).width, x0 = align === "left" ? x : align === "right" ? x - w : x - w / 2;
+    for (let i = 7; i >= 1; i--) { ctx.fillStyle = `rgb(0,${Math.round(150 - i * 13)},${Math.round(125 - i * 11)})`; ctx.fillText(txt, x + i * 0.9, y + i * 0.9); }
+    const g = ctx.createLinearGradient(x0, y - size * 0.5, x0 + w * 0.35, y + size * 0.55);
+    [[0, "#fbfbfb"], [0.3, "#bdbfc0"], [0.5, "#6d7170"], [0.7, "#e9ebeb"], [1, "#9aa0a0"]].forEach(([o, c]) => g.addColorStop(o, c));
+    ctx.fillStyle = g; ctx.fillText(txt, x, y); ctx.restore();
+  }
+  function fit(ctx, txt, max, start, weight = 800) { let fs = start; do { ctx.font = `${weight} ${fs}px Inter`; fs -= 2; } while (ctx.measureText(txt).width > max && fs > 22); return fs + 2; }
+  function cardBase(ctx) {
+    const a = accent();
+    ctx.clearRect(0, 0, W, H); rr(ctx, 0, 0, W, H, 44); ctx.save(); ctx.clip();
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#1a1d1c"); g.addColorStop(0.55, "#0d0f0f"); g.addColorStop(1, "#050606"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const rg = ctx.createRadialGradient(140, 60, 10, 140, 60, 620); rg.addColorStop(0, a + "55"); rg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = a + "1c"; ctx.lineWidth = 1.4;
+    for (let k = 0; k < 26; k++) { ctx.beginPath(); for (let x = 0; x <= W; x += 8) { const y = H * 0.5 + Math.sin(x / 90 + k * 0.35) * (70 + k * 6) + Math.cos(x / 37 + k) * 10; if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
+    ctx.restore(); rr(ctx, 16, 16, W - 32, H - 32, 34); ctx.lineWidth = 2.5; ctx.strokeStyle = a + "bb"; ctx.stroke();
+  }
+  function drawFront(ctx) {
+    cardBase(ctx); const a = accent(), d = data;
+    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 46, 40, 64, 64);
+    chromeText(ctx, "SKR PASSPORT", 122, 70, 30);
+    ctx.font = '500 17px "JetBrains Mono"'; ctx.fillStyle = "#9a9a9a"; ctx.textAlign = "left"; ctx.fillText(d ? "READ-ONLY · SOLANA SEEKER" : "SAMPLE CARD", 124, 100);
+    ctx.beginPath(); ctx.arc(190, 370, 124, 0, 7); ctx.fillStyle = a; ctx.shadowColor = a; ctx.shadowBlur = 30; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.save(); ctx.beginPath(); ctx.arc(190, 370, 114, 0, 7); ctx.clip(); ctx.fillStyle = "#0a0a0a"; ctx.fillRect(76, 256, 228, 228);
+    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 62, 242, 256, 256); ctx.restore();
+    const title = d ? (d.name || shortAddress(d.address)) : "you.skr";
+    const fs = fit(ctx, title, W - 350 - 60, 66); chromeText(ctx, title, 350, 330, fs);
+    ctx.font = '500 26px "JetBrains Mono"'; ctx.fillStyle = "#b9b9b9"; ctx.fillText(d ? shortAddress(d.address) : "Your wallet", 352, 396);
+    const chips = !d ? ["SEARCH YOUR .SKR"] : [d.seeker && "SEEKER VERIFIED", d.name && ".SKR HOLDER", d.liquid + d.staked > 0 && "SKR HOLDER", d.staked > 0 && "SKR STAKER"].filter(Boolean);
+    let x = 352; ctx.font = "700 18px Inter";
+    chips.slice(0, 3).forEach((c) => { const w = ctx.measureText(c).width + 30; rr(ctx, x, 446, w, 40, 20); ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fill(); ctx.strokeStyle = a + "88"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = "#e8e8e8"; ctx.fillText(c, x + 15, 467); x += w + 10; });
+    ctx.font = '500 19px "JetBrains Mono"'; ctx.fillStyle = "#7d7d7d"; ctx.fillText(d ? `READ FROM SOLANA · ${new Date().toISOString().slice(0, 10)}` : "SKR.SITE/PASSPORT", 54, 592);
+    ctx.strokeStyle = a + "99"; ctx.lineWidth = 3; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.arc(W - 80, H - 80, k * 12, -0.9, 0.9); ctx.stroke(); }
+  }
+  function drawBack(ctx) {
+    cardBase(ctx); const a = accent(), d = data;
+    ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(18, 40, W - 36, 86);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "800 34px Inter"; ctx.fillStyle = "#e8e8e8"; ctx.fillText("PASSPORT", 50, 84);
+    ctx.font = '500 17px "JetBrains Mono"'; ctx.fillStyle = "#9a9a9a"; ctx.fillText("ISSUER SKR.SITE · READ-ONLY", 292, 86);
+    ctx.textAlign = "right"; ctx.font = "600 26px Inter"; ctx.fillStyle = a; ctx.fillText(d?.name || "you.skr", W - 50, 84);
+    const rows = d ? [["SKR liquid", fmt(d.liquid, 2)], ["SKR staked", fmt(d.staked, 2)], ["Staking yield", fmt(d.yieldEarned, 2)], ["SOL", d.sol]] : [["SKR liquid", "—"], ["SKR staked", "—"], ["Staking yield", "—"], ["SOL", "—"]];
+    rows.forEach(([k, v], i) => {
+      const col = i % 2, row = Math.floor(i / 2), x = 50 + col * 470, y = 190 + row * 120;
+      ctx.textAlign = "left"; ctx.font = "600 20px Inter"; ctx.fillStyle = "#9a9a9a"; ctx.fillText(k.toUpperCase(), x, y);
+      ctx.font = '700 44px "JetBrains Mono"'; ctx.fillStyle = "#f0f0f0"; ctx.fillText(v, x, y + 50);
+    });
+    ctx.textAlign = "left"; ctx.font = "600 19px Inter"; ctx.fillStyle = "#bdbdbd"; ctx.fillText("Stamps and trophies arrive in a later update.", 50, 470);
+    ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(18, 516, W - 36, 96);
+    const nm = (d?.name || "YOU.SKR").toUpperCase().replace(/[^A-Z0-9]/g, "<");
+    const ad = (d?.address || "").toUpperCase().slice(0, 12) || "000000000000";
+    ctx.font = '500 25px "JetBrains Mono"'; ctx.fillStyle = "#8f8f8f";
+    ctx.fillText(("P<SKR<" + nm + "<".repeat(44)).slice(0, 44), 46, 548);
+    ctx.fillText((ad + "<<SKR<<READ<ONLY" + "<".repeat(44)).slice(0, 44), 46, 584);
+  }
+
+  // ---------- 3D ----------
+  const stage = $("#pp-stage");
+  const frontC = document.createElement("canvas"), backC = document.createElement("canvas");
+  [frontC, backC].forEach((c) => { c.width = W; c.height = H; });
+  const fctx = frontC.getContext("2d"), bctx = backC.getContext("2d");
+  let renderer = null, scene, camera, card, frontTex, backTex, edgeMat; const sheen = [];
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { renderer = null; }
+  if (renderer) {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    const el = renderer.domElement; el.tabIndex = 0; el.setAttribute("role", "img"); el.setAttribute("aria-label", "Your 3D passport card. Press Enter to flip, arrow keys to spin.");
+    scene = new THREE.Scene(); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50); camera.position.set(0, 0, 3.6);
+    const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(2, 3, 4); scene.add(key); scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+    frontTex = new THREE.CanvasTexture(frontC); backTex = new THREE.CanvasTexture(backC); [frontTex, backTex].forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; });
+    card = new THREE.Group(); scene.add(card);
+    const shape = new THREE.Shape(), r = 0.07, w = CW / 2, hh = CH / 2;
+    shape.moveTo(-w + r, -hh); shape.lineTo(w - r, -hh); shape.quadraticCurveTo(w, -hh, w, -hh + r); shape.lineTo(w, hh - r); shape.quadraticCurveTo(w, hh, w - r, hh); shape.lineTo(-w + r, hh); shape.quadraticCurveTo(-w, hh, -w, hh - r); shape.lineTo(-w, -hh + r); shape.quadraticCurveTo(-w, -hh, -w + r, -hh);
+    const eg = new THREE.ExtrudeGeometry(shape, { depth: 0.022, bevelEnabled: false, curveSegments: 10 }); eg.translate(0, 0, -0.011);
+    edgeMat = new THREE.MeshStandardMaterial({ color: accent(), metalness: 0.9, roughness: 0.25 }); card.add(new THREE.Mesh(eg, edgeMat));
+    const pg = new THREE.PlaneGeometry(CW, CH);
+    const face = (tex, z, ry) => {
+      const m = new THREE.Mesh(pg, new THREE.MeshPhysicalMaterial({ map: tex, transparent: true, alphaTest: 0.5, roughness: 0.38, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.15 })); m.position.z = z; m.rotation.y = ry; card.add(m);
+      const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uShift: { value: 0 }, uColor: { value: new THREE.Color(1, 1, 1) } },
+        vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+        fragmentShader: "uniform float uShift;uniform vec3 uColor;varying vec2 vUv;float sd(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}void main(){vec2 p=(vUv-.5)*vec2(1.6,1.);if(sd(p,vec2(.8,.5),.07)>0.)discard;float t=(vUv.x*.8+vUv.y*.6)-uShift;float b=exp(-pow(t*5.,2.))*.26+exp(-pow((t-.22)*13.,2.))*.13;vec3 c=mix(uColor,vec3(1.),.6);gl_FragColor=vec4(c*b,b);}" });
+      const s = new THREE.Mesh(pg, sm); s.position.z = z + (z > 0 ? 0.001 : -0.001); s.rotation.y = ry; card.add(s); sheen.push(sm);
+    };
+    face(frontTex, 0.0115, 0); face(backTex, -0.0115, Math.PI);
+    stage.prepend(el);
+  } else {
+    // No WebGL: show the flat front face so the card still works.
+    frontC.className = "pp-flat"; stage.prepend(frontC);
+  }
+
+  function redraw() {
+    drawFront(fctx); drawBack(bctx);
+    if (renderer) { frontTex.needsUpdate = true; backTex.needsUpdate = true; edgeMat.color.set(accent()); sheen.forEach((m) => m.uniforms.uColor.value.set(accent())); }
+    root.style.setProperty("--accent", accent());
+  }
+
+  let rotY = 0, velY = 0, rotX = 0, target = 0, dragging = false, settling = true, raf = 0, last = performance.now(), T = 0;
+  const nearest = (v) => Math.round(v / Math.PI) * Math.PI;
+  const flip = () => { target = nearest(rotY) + Math.PI; settling = true; velY = 0; };
+  if (renderer) {
+    const el = renderer.domElement; let sx, sy, lx, t0, moved;
+    el.addEventListener("pointerdown", (e) => { dragging = true; settling = false; sx = lx = e.clientX; sy = e.clientY; t0 = performance.now(); moved = 0; el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointermove", (e) => { if (!dragging) return; const dx = e.clientX - lx; lx = e.clientX; rotY += dx * 0.012; velY = dx * 0.012; rotX = THREE.MathUtils.clamp((e.clientY - sy) * 0.004, -0.45, 0.45); moved = Math.max(moved, Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy)); });
+    const up = () => { if (!dragging) return; dragging = false; if (moved < 8 && performance.now() - t0 < 350) flip(); else settling = "inertia"; };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } if (e.key === "ArrowLeft") { target = nearest(rotY) - Math.PI; settling = true; } if (e.key === "ArrowRight") { target = nearest(rotY) + Math.PI; settling = true; } });
+  }
+  function resize() {
+    if (!renderer) return; const w = stage.clientWidth, h = stage.clientHeight; if (!w) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    const k = 2 * Math.tan(THREE.MathUtils.degToRad(16)); // visible height per unit of distance (fov 32)
+    camera.position.z = Math.max(1.18 / k, 1.74 / (k * camera.aspect));
+    camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+  function loop(now) {
+    raf = requestAnimationFrame(loop); const dt = Math.min((now - last) / 1000, 0.05); last = now; T += dt;
+    if (!renderer || document.hidden) return;
+    if (settling === "inertia") { rotY += velY; velY *= 0.93; if (Math.abs(velY) < 0.004) { target = nearest(rotY); settling = true; } }
+    else if (settling === true) rotY += (target - rotY) * (reduce ? 1 : 0.12);
+    if (!dragging) rotX += (0 - rotX) * 0.1;
+    const idle = reduce ? 0 : 1;
+    card.rotation.set(rotX + Math.sin(T * 0.8) * 0.04 * idle, rotY + Math.sin(T * 0.5) * 0.06 * idle, Math.sin(T * 0.6) * 0.015 * idle);
+    card.position.y = Math.sin(T * 1.1) * 0.025 * idle;
+    sheen.forEach((m) => (m.uniforms.uShift.value = 0.65 + Math.sin(card.rotation.y) * 0.6 + card.rotation.x * 0.8 + Math.sin(T * 0.35) * 0.15));
+    renderer.render(scene, camera);
+  }
+  raf = requestAnimationFrame(loop);
+
+  // ---------- UI ----------
+  $("#pp-colors").innerHTML = COLORS.map(([n, c], i) => `<button type="button" data-c="${i}" aria-label="${n}" aria-pressed="${i === state.color}" style="--c:${c}"></button>`).join("");
+  $("#pp-colors").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; state.color = +b.dataset.c; save(); root.querySelectorAll("#pp-colors button").forEach((x) => x.setAttribute("aria-pressed", x === b)); redraw(); });
+  $("#pp-flip").addEventListener("click", flip);
+  const status = (html) => ($("#pp-status").innerHTML = html);
+
+  async function load(query) {
+    const d = detectQuery(query);
+    if (d.kind !== "wallet" && d.kind !== "skr") { status("Type a .skr name or a wallet address."); return; }
+    status('<span class="spin"></span> Reading Solana…');
+    try {
+      let address = d.address, name = null;
+      if (d.kind === "skr") { name = d.name.endsWith(".skr") ? d.name : `${d.name}.skr`; address = await resolveSkr(name); if (!address) { status(`${esc(name)} isn't registered yet, or it couldn't be found on AllDomains.`); return; } }
+      const [profile, w, rev] = await Promise.all([
+        fetch(`/api/skr-profile?wallet=${encodeURIComponent(address)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        getWallet(address).catch(() => null),
+        name ? Promise.resolve(name) : reverseSkr(address),
+      ]);
+      data = { name: rev, address, seeker: !!profile?.isSeeker, liquid: profile?.liquid || 0, staked: profile?.staked || 0, yieldEarned: profile?.yieldEarned || 0, sol: w?.balances ? formatRaw(w.balances.lamports, 9, { maxFraction: 3 }) : "—" };
+      state.last = rev || address; save();
+      $("#pp-q").value = state.last;
+      history.replaceState(null, "", `/passport?q=${encodeURIComponent(state.last)}`);
+      redraw(); target = nearest(rotY); settling = true;
+      status(`Read live from Solana just now. <a href="/#/w/${esc(address)}">See this wallet in plain words</a> · <a href="https://solscan.io/account/${esc(address)}" target="_blank" rel="noopener">View on Solscan</a>${profile ? "" : " · SKR staking numbers couldn't be read right now."}`);
+    } catch (e) {
+      status(esc(e.message || String(e)));
+    }
+  }
+  $("#pp-form").addEventListener("submit", (e) => { e.preventDefault(); $("#pp-q").blur(); load($("#pp-q").value.trim()); });
+
+  const start = new URLSearchParams(location.search).get("q") || state.last;
+  Promise.race([Promise.all([new Promise((r) => { logo.onload = r; logo.onerror = r; }), document.fonts.load('800 60px Inter'), document.fonts.load('500 20px "JetBrains Mono"')]), new Promise((r) => setTimeout(r, 2500))]).then(() => {
+    redraw();
+    if (start) { $("#pp-q").value = start; load(start); }
+  });
+
+  return () => { cancelAnimationFrame(raf); ro.disconnect(); renderer?.dispose(); };
+}
