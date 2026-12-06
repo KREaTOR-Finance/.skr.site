@@ -1,6 +1,21 @@
-# .skr Studio Gateway (Web)
+# SKR.site (Web + Android shell)
 
-Seeker-branded web client rebuilt from the Omma prototype into typed Next.js modules.
+skr.site is a read-only Solana Seeker companion: **SeekerScan** (every transaction in plain words),
+**SKR metrics** (including the official buy-and-burn) and the **Seeker Passport** (a 3D card made from on-chain facts).
+It never connects a wallet and never signs. The Android app in `seekerscan/android` is a thin WebView shell
+around https://www.skr.site and contains no keys.
+
+## Data and the Helius key
+
+- The browser and the app only call skr.site's own API routes: `/api/scan/wallet`, `/api/scan/tx`,
+  `/api/scan/resolve`, `/api/scan/names`, `/api/scan/symbols`, `/api/metrics/burn` (plus the existing `/api/skr-profile`).
+- Those routes call Helius **on the server**, with the key in the server-only env var `HELIUS_API_KEY`
+  (set it in Vercel → Project → Settings → Environment Variables). If it isn't set, the server falls back to a
+  Helius URL in `SOLANA_RPC_URLS`, then to the public Solana RPC. `/api/scan/health` says which source is live
+  without revealing the key.
+- Never put a Helius key in a `NEXT_PUBLIC_*` variable: those are copied into the browser bundle.
+- The parser and wording live in `seekerscan/src` and are shared with the round-one tests (`npm run test:seekerscan`).
+
 
 ## Run
 
@@ -50,7 +65,7 @@ ARWEAVE_JWK=<arweave_jwk_json>
 
 ## Public surfaces
 
-- `https://skr.site` opens the Studio.
+- `https://skr.site` opens SeekerScan; `/passport`, `/privacy`, `/terms` and `/support` are also served there.
 - `https://<name>.skr.site` resolves a published `.skr` page through wildcard routing.
 - `https://skr.site/reverse` provides a wallet-to-.skr lookup page.
 - `https://skr.site/api/reverse?wallet=<wallet>` returns the reverse lookup as JSON.

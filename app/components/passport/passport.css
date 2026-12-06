@@ -1,0 +1,11 @@
+.pp .pp-title{font-size:30px;line-height:1.05;margin:18px 4px 6px;word-break:normal}
+.pp .pp-lede{color:var(--muted);line-height:1.5;margin:0 4px 6px;font-size:15px}
+.pp .pp-stage{position:relative;width:100%;aspect-ratio:1.25/1;touch-action:pan-y;margin-top:4px}
+.pp .pp-stage canvas{width:100%;height:100%;display:block;cursor:grab;outline:none}
+.pp .pp-stage canvas.pp-flat{height:auto;border-radius:18px}
+.pp .pp-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 0}
+.pp .pp-colors{display:flex;gap:8px}
+.pp .pp-colors button{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.18)}
+.pp .pp-colors button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.pp #pp-status a{color:var(--teal)}
+.pp .spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--teal);animation:spin 1s linear infinite;vertical-align:-1px;margin-right:4px}

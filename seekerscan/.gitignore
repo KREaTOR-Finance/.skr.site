@@ -1,0 +1,7 @@
+node_modules/
+web-dist/
+test/fixtures/candidates/
+testset-results.json
+*.jks
+*.keystore
+.env*
