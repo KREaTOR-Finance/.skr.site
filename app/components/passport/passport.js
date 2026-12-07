@@ -1,15 +1,20 @@
 // SKR Passport: a 3D card (three.js) built only from facts read on-chain through skr.site's API:
 // the .skr name (AllDomains), the Seeker Genesis Token check, SKR liquid / staked / yield (SKR staking
-// program) and SOL balance. Drag to spin, tap to flip. Stamps and trophies are not shown until their
-// rules are agreed. Ported from the passport preview (KREaTOR-Finance/skr-passport-preview).
+// program) and SOL balance. Drag to spin, tap to flip. Stamps and trophies are earned only, from the
+// shared rules in app/lib/passportEarned.ts (also returned by /api/passport/view).
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { reverseSkr, getWallet } from "../seekerscan/client.js";
 import { detectQuery } from "@/seekerscan/src/detect.js";
 import { formatRaw, shortAddress } from "@/seekerscan/src/format.js";
 import { canvasFonts, loadCanvasFonts } from "./fonts.js";
+import { earnedFor } from "@/app/lib/passportEarned";
+import { disposeDeep, particles, runFx, mountShelf } from "./fx.js";
 
 const FONT = canvasFonts();
+const STAMP_R = 52;
+const stampSpot = (i) => ({ x: 110 + i * 132, y: 446 });
+const SEEN_LS = "skrPassport.trophies.seen";
 
 const COLORS = [["Teal", "#00c9a7"], ["Chrome", "#cfd3d6"], ["Violet", "#9b7bff"], ["Solar", "#ffb547"], ["Coral", "#ff6b6b"], ["Ice", "#5ab8ff"]];
 const LS = "skrPassport.v1";
@@ -31,7 +36,13 @@ export function mount(root, opts = {}) {
   const save = () => localStorage.setItem(LS, JSON.stringify({ color: state.color, last: locked ? state.last : (state.last || "") }));
   const accent = () => COLORS[state.color][1];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let data = opts.data ? { ...opts.data } : null; // { name, address, sgt, liquid, staked, yieldEarned, sol, picture }
+  let data = opts.data ? { ...opts.data } : null; // { name, address, sgt, liquid, staked, yieldEarned, sol, picture, earned }
+  if (data && !data.earned) data.earned = earnedFor(data);
+  let shownStamps = data?.earned?.length || 0;
+  let selTrophy = 0;
+  let pulse = 0;
+  const cardFx = [];
+  let backPivot = null, stampRun = null, shelfCtl = null, revealTimer = 0;
   const logo = new Image();
   logo.src = "/brand/raven-s.jpg";
   let picImg = null;
@@ -119,14 +130,45 @@ export function mount(root, opts = {}) {
       ctx.font = `700 44px ${FONT.mono}`; ctx.fillStyle = "#f0f0f0"; ctx.fillText(v, x, y + 50);
     });
     ctx.textAlign = "left";
-    const slots = 5, sw = 70, sg = 16, sx0 = 50, sy = 424;
-    for (let i = 0; i < slots; i++) {
-      rr(ctx, sx0 + i * (sw + sg), sy, sw, 50, 12);
-      ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.stroke();
+    const stamps = (d?.earned || []).slice(0, 4);
+    if (stamps.length) {
+      stamps.forEach((e, i) => {
+        const p = stampSpot(i);
+        if (i < shownStamps) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(e.rot);
+          ctx.globalAlpha = 0.88;
+          ctx.strokeStyle = e.ink; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, STAMP_R, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, STAMP_R - 10, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = e.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = `800 ${STAMP_R * 0.26}px ${FONT.display}`;
+          ctx.fillText(e.stamp[0].toUpperCase(), 0, -STAMP_R * 0.2);
+          ctx.fillText(e.stamp[1].toUpperCase(), 0, STAMP_R * 0.12);
+          ctx.font = `500 ${STAMP_R * 0.16}px ${FONT.mono}`;
+          ctx.fillText("ON-CHAIN", 0, STAMP_R * 0.45);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+          ctx.beginPath(); ctx.arc(p.x, p.y, STAMP_R, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+      });
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.font = `600 20px ${FONT.sans}`; ctx.fillStyle = "#bdbdbd";
+      ctx.fillText(`STAMPS ${Math.min(shownStamps, stamps.length)} · TROPHIES ${(d.earned || []).length}`, 668, 430);
+      ctx.font = `500 17px ${FONT.sans}`; ctx.fillStyle = "#8f8f8f";
+      ctx.fillText("Earned only · read from Solana", 668, 464);
+    } else {
+      const slots = 5, sw = 70, sg = 16, sx0 = 50, sy = 424;
+      for (let i = 0; i < slots; i++) {
+        rr(ctx, sx0 + i * (sw + sg), sy, sw, 50, 12);
+        ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.stroke();
+      }
+      ctx.font = `600 18px ${FONT.sans}`; ctx.fillStyle = "#bdbdbd";
+      ctx.fillText("Trophies are earned only · none yet", 50, 498);
     }
-    const noSkr = d && Number(d.liquid || 0) + Number(d.staked || 0) + Number(d.yieldEarned || 0) <= 0;
-    ctx.font = `600 18px ${FONT.sans}`; ctx.fillStyle = "#bdbdbd";
-    ctx.fillText(noSkr ? "Trophies are earned only · none yet · no SKR in this wallet" : "Trophies are earned only · none yet", 50, 498);
     ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(18, 520, W - 36, 92);
     const nm = (d?.name || "YOU.SKR").toUpperCase().replace(/[^A-Z0-9]/g, "<");
     const ad = (d?.address || "").toUpperCase().slice(0, 12) || "000000000000";
@@ -146,7 +188,7 @@ export function mount(root, opts = {}) {
   if (renderer) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     const el = renderer.domElement; el.tabIndex = 0; el.setAttribute("role", "img"); el.setAttribute("aria-label", "Your 3D passport card. Press Enter to flip, arrow keys to spin.");
-    scene = new THREE.Scene(); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene = new THREE.Scene(); const pm = new THREE.PMREMGenerator(renderer); const envMap = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environment = envMap;
     camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50); camera.position.set(0, 0, 3.6);
     const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(2, 3, 4); scene.add(key); scene.add(new THREE.AmbientLight(0xffffff, 0.25));
     frontTex = new THREE.CanvasTexture(frontC); backTex = new THREE.CanvasTexture(backC); [frontTex, backTex].forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; });
@@ -156,14 +198,18 @@ export function mount(root, opts = {}) {
     const eg = new THREE.ExtrudeGeometry(shape, { depth: 0.022, bevelEnabled: false, curveSegments: 10 }); eg.translate(0, 0, -0.011);
     edgeMat = new THREE.MeshStandardMaterial({ color: accent(), metalness: 0.9, roughness: 0.25 }); card.add(new THREE.Mesh(eg, edgeMat));
     const pg = new THREE.PlaneGeometry(CW, CH);
-    const face = (tex, z, ry) => {
-      const m = new THREE.Mesh(pg, new THREE.MeshPhysicalMaterial({ map: tex, transparent: true, alphaTest: 0.5, roughness: 0.38, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.15 })); m.position.z = z; m.rotation.y = ry; card.add(m);
+    backPivot = new THREE.Group(); backPivot.rotation.y = Math.PI; card.add(backPivot);
+    const face = (tex, parent) => {
+      const mat = new THREE.MeshPhysicalMaterial({ map: tex, transparent: true, alphaTest: 0.5, roughness: 0.38, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.15 });
+      const m = new THREE.Mesh(pg, mat); m.position.z = 0.0115; parent.add(m);
       const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uShift: { value: 0 }, uColor: { value: new THREE.Color(1, 1, 1) } },
         vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
         fragmentShader: "uniform float uShift;uniform vec3 uColor;varying vec2 vUv;float sd(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}void main(){vec2 p=(vUv-.5)*vec2(1.6,1.);if(sd(p,vec2(.8,.5),.07)>0.)discard;float t=(vUv.x*.8+vUv.y*.6)-uShift;float b=exp(-pow(t*5.,2.))*.26+exp(-pow((t-.22)*13.,2.))*.13;vec3 c=mix(uColor,vec3(1.),.6);gl_FragColor=vec4(c*b,b);}" });
-      const s = new THREE.Mesh(pg, sm); s.position.z = z + (z > 0 ? 0.001 : -0.001); s.rotation.y = ry; card.add(s); sheen.push(sm);
+      const sh = new THREE.Mesh(pg, sm); sh.position.z = 0.0125; parent.add(sh); sheen.push(sm);
+      return mat;
     };
-    face(frontTex, 0.0115, 0); face(backTex, -0.0115, Math.PI);
+    face(frontTex, card); face(backTex, backPivot);
+
     stage.prepend(el);
   } else {
     // No WebGL: show the flat front face so the card still works. Flip swaps in the back.
@@ -206,24 +252,160 @@ export function mount(root, opts = {}) {
     camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+  function stampDrop(i) {
+    if (!backPivot) return;
+    const p = stampSpot(i);
+    const lx = (p.x / W - 0.5) * CW;
+    const ly = (0.5 - p.y / H) * CH;
+    const col = new THREE.Color(accent());
+    const st = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: 0x4a504d, metalness: 0.8, roughness: 0.3 });
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.28, 24), mat);
+    handle.rotation.x = Math.PI / 2; handle.position.z = 0.2; st.add(handle);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), mat);
+    knob.position.z = 0.36; st.add(knob);
+    const footR = (STAMP_R / W) * CW * 1.05;
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(footR, footR, 0.06, 40), new THREE.MeshStandardMaterial({ color: col, metalness: 0.4, roughness: 0.35, emissive: col, emissiveIntensity: 0.3 }));
+    foot.rotation.x = Math.PI / 2; foot.position.z = 0.03; st.add(foot);
+    backPivot.add(st);
+    st.position.set(lx, ly, 1.6);
+    let hit = false;
+    cardFx.push({
+      t: 0, dur: 1.25,
+      up: (_dt, k) => {
+        st.position.z = k < 0.45 ? THREE.MathUtils.lerp(1.6, 0.024, (k / 0.45) ** 2) : k < 0.7 ? 0.024 : THREE.MathUtils.lerp(0.024, 1.8, ((k - 0.7) / 0.3) ** 1.5);
+        st.rotation.z = (1 - Math.min(k / 0.45, 1)) * 1.2;
+        st.scale.setScalar(k > 0.85 ? Math.max(0.01, 1 - (k - 0.85) / 0.15) : 1);
+        if (!hit && k >= 0.45) {
+          hit = true;
+          pulse = 1;
+          shownStamps = i + 1;
+          redraw();
+          const ring = new THREE.Mesh(new THREE.RingGeometry(footR * 0.9, footR * 1.1, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+          ring.position.set(lx, ly, 0.02);
+          backPivot.add(ring);
+          cardFx.push({ t: 0, dur: 0.7, up: (_d, kk) => { ring.scale.setScalar(1 + kk * 3); ring.material.opacity = 1 - kk; }, end: () => { backPivot.remove(ring); ring.geometry.dispose(); ring.material.dispose(); } });
+          particles(backPivot, cardFx, new THREE.Vector3(lx, ly, 0.05), col);
+        }
+      },
+      end: () => { backPivot.remove(st); disposeDeep(st); },
+    });
+  }
+
+  function startStampRun() {
+    const n = Math.min((data?.earned || []).length, 4);
+    if (!n) return;
+    shownStamps = reduce || !renderer ? n : 0;
+    redraw();
+    const showingFront = Math.cos(rotY) > 0;
+    if (showingFront) { target = nearest(rotY) + Math.PI; settling = true; velY = 0; }
+    if (reduce || !renderer) { shownStamps = n; redraw(); return; }
+    stampRun = { t: 0, count: n, next: 0, phase: "show" };
+  }
+
   function loop(now) {
     raf = requestAnimationFrame(loop); const dt = Math.min((now - last) / 1000, 0.05); last = now; T += dt;
-    if (!renderer || document.hidden) return;
-    if (settling === "inertia") { rotY += velY; velY *= 0.93; if (Math.abs(velY) < 0.004) { target = nearest(rotY); settling = true; } }
-    else if (settling === true) rotY += (target - rotY) * (reduce ? 1 : 0.12);
-    if (!dragging) rotX += (0 - rotX) * 0.1;
-    const idle = reduce ? 0 : 1;
-    card.rotation.set(rotX + Math.sin(T * 0.8) * 0.04 * idle, rotY + Math.sin(T * 0.5) * 0.06 * idle, Math.sin(T * 0.6) * 0.015 * idle);
-    card.position.y = Math.sin(T * 1.1) * 0.025 * idle;
-    sheen.forEach((m) => (m.uniforms.uShift.value = 0.65 + Math.sin(card.rotation.y) * 0.6 + card.rotation.x * 0.8 + Math.sin(T * 0.35) * 0.15));
-    renderer.render(scene, camera);
+    if (document.hidden) return;
+    if (renderer) {
+      if (settling === "inertia") { rotY += velY; velY *= 0.93; if (Math.abs(velY) < 0.004) { target = nearest(rotY); settling = true; } }
+      else if (settling === true) rotY += (target - rotY) * (reduce ? 1 : 0.12);
+      if (!dragging) rotX += (0 - rotX) * 0.1;
+      pulse *= 0.9;
+      const idle = reduce ? 0 : 1;
+      card.rotation.set(rotX + Math.sin(T * 0.8) * 0.04 * idle, rotY + Math.sin(T * 0.5) * 0.06 * idle, Math.sin(T * 0.6) * 0.015 * idle);
+      card.position.y = Math.sin(T * 1.1) * 0.025 * idle;
+      card.scale.setScalar(1 - pulse * 0.05);
+      sheen.forEach((m) => (m.uniforms.uShift.value = 0.65 + Math.sin(card.rotation.y) * 0.6 + card.rotation.x * 0.8 + Math.sin(T * 0.35) * 0.15));
+      if (stampRun) {
+        stampRun.t += dt;
+        if (stampRun.phase === "show" && stampRun.t > 0.8) { stampRun.phase = "drop"; stampRun.t = 0; }
+        if (stampRun.phase === "drop" && stampRun.t >= stampRun.next * 1.3) {
+          stampDrop(stampRun.next);
+          stampRun.next += 1;
+          if (stampRun.next >= stampRun.count) { stampRun.phase = "tail"; stampRun.t = 0; }
+        }
+        if (stampRun.phase === "tail" && stampRun.t > 2.2) {
+          stampRun = null;
+          target = nearest(rotY) + Math.PI; settling = true;
+        }
+      }
+      runFx(cardFx, dt);
+      renderer.render(scene, camera);
+    }
+    shelfCtl?.tick(dt);
   }
   raf = requestAnimationFrame(loop);
 
   // ---------- UI ----------
   $("#pp-colors").innerHTML = COLORS.map(([n, c], i) => `<button type="button" data-c="${i}" aria-label="${n}" aria-pressed="${i === state.color}" style="--c:${c}"></button>`).join("");
-  $("#pp-colors").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; state.color = +b.dataset.c; save(); root.querySelectorAll("#pp-colors button").forEach((x) => x.setAttribute("aria-pressed", x === b)); redraw(); });
+  $("#pp-colors").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; state.color = +b.dataset.c; save(); root.querySelectorAll("#pp-colors button").forEach((x) => x.setAttribute("aria-pressed", x === b)); redraw(); if (data?.earned?.length) shelfCtl?.setEarned(data.earned, accent()); });
   $("#pp-flip").addEventListener("click", flip);
+  $("#pp-stamps")?.addEventListener("click", () => startStampRun());
+
+  function readSeen(key) {
+    try { return JSON.parse(localStorage.getItem(SEEN_LS) || "{}")[key] || []; } catch { return []; }
+  }
+  function writeSeen(key, ids) {
+    try {
+      const all = JSON.parse(localStorage.getItem(SEEN_LS) || "{}");
+      all[key] = ids;
+      localStorage.setItem(SEEN_LS, JSON.stringify(all));
+    } catch { /* ignore quota / private mode */ }
+  }
+
+  function renderTrophies() {
+    const box = $("#pp-trophies");
+    const earned = data?.earned || [];
+    if (!box) return;
+    box.hidden = false;
+    const chips = $("#pp-trophy-chips");
+    const desc = $("#pp-trophy-desc");
+    const stampsBtn = $("#pp-stamps");
+    if (stampsBtn) stampsBtn.hidden = earned.length === 0;
+    if (!earned.length) {
+      if (chips) chips.innerHTML = "";
+      if (desc) desc.textContent = "Trophies are earned only. None yet for this wallet.";
+      shelfCtl?.setEarned([], accent());
+      return;
+    }
+    selTrophy = Math.min(selTrophy, earned.length - 1);
+    if (chips) {
+      chips.innerHTML = earned.map((e, i) => `<button type="button" class="chip" data-trophy="${i}" aria-pressed="${i === selTrophy}">${esc(e.label)}</button>`).join("");
+    }
+    if (desc) desc.textContent = earned[selTrophy].desc;
+    const stage = $("#pp-shelf");
+    if (stage && !shelfCtl && !forceFlat) {
+      shelfCtl = mountShelf(stage, { reduce, environment: scene?.environment });
+    }
+    shelfCtl?.setEarned(earned, accent());
+    shelfCtl?.setSel(selTrophy);
+  }
+
+  $("#pp-trophy-chips")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-trophy]");
+    if (!b || !data?.earned) return;
+    selTrophy = +b.dataset.trophy;
+    $("#pp-trophy-chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    const d = $("#pp-trophy-desc");
+    if (d) d.textContent = data.earned[selTrophy].desc;
+    shelfCtl?.setSel(selTrophy);
+  });
+
+  function playAwards() {
+    const earned = data?.earned || [];
+    renderTrophies();
+    startStampRun();
+    if (!earned.length || !shelfCtl) return;
+    const key = data.name || data.address;
+    const seen = readSeen(key);
+    const fresh = earned.filter((e) => !seen.includes(e.id)).map((e) => e.id);
+    if (fresh.length && !reduce) {
+      clearTimeout(revealTimer);
+      revealTimer = setTimeout(() => shelfCtl.reveal(fresh, accent()), 1200 + earned.length * 1300);
+    }
+    writeSeen(key, earned.map((e) => e.id));
+  }
+
   const status = (html) => ($("#pp-status").innerHTML = html);
   const retryBtn = '<button type="button" class="pp-retry">Try again</button>';
   function showPicTip(kind) {
@@ -231,10 +413,10 @@ export function mount(root, opts = {}) {
     if (!el) return;
     if (!kind || kind === "ok") { el.innerHTML = ""; return; }
     const text = kind === "unsupported"
-      ? "This picture link isn't supported, so you're seeing the SKR raven. Use a public https://, ipfs:// or ar:// image."
+      ? "This picture link isn't supported, so you're seeing the SKR raven. Use a public https://, ipfs:// or ar:// image. If you own this name, edit your picture below."
       : kind === "broken"
-        ? "The picture couldn't be loaded, so you're seeing the SKR raven. Check the Pic record on AllDomains."
-        : "No picture is set, so you're seeing the SKR raven. You can add one with a Pic record on AllDomains.";
+        ? "The picture couldn't be loaded, so you're seeing the SKR raven. If you own this name, edit your picture below."
+        : "No picture is set, so you're seeing the SKR raven. If you own this name, add one below with Edit this Passport.";
     el.innerHTML = `<p class="banner pp-pic-tip">${esc(text)}</p>`;
   }
   function friendlyFail(err) {
@@ -292,10 +474,10 @@ export function mount(root, opts = {}) {
         }
       }
       data = { name: rev, address, sgt: profile?.sgt === "yes", liquid: profile?.liquid || 0, staked: profile?.staked || 0, yieldEarned: profile?.yieldEarned || 0, sol: w?.balances ? formatRaw(w.balances.lamports, 9, { maxFraction: 3 }) : (data?.sol || "—"), picture, pictureStatus };
+      data.earned = earnedFor(data);
       picImg = null;
       if (picture) applyPicture(picture);
       showPicTip(pictureStatus || (picture ? "ok" : (rev ? "missing" : "ok")));
-      const nameEl = $("#pp-manage-name"); if (nameEl && rev) nameEl.textContent = rev;
       if (!locked) {
         state.last = rev || address; save();
         if ($("#pp-q")) $("#pp-q").value = state.last;
@@ -305,12 +487,13 @@ export function mount(root, opts = {}) {
         if (new URLSearchParams(location.search).get("tutorial") === "1") params.set("tutorial", "1");
         history.replaceState(null, "", `/passport?${params.toString()}`);
       }
-      redraw(); target = nearest(rotY); settling = true;
+      target = nearest(rotY); settling = true;
+      playAwards();
       const scan = locked ? "https://www.skr.site" : "";
       const activity = rev ? `${scan}/#/skr/${esc(rev)}` : `${scan}/#/w/${esc(address)}`;
       let extra = profile ? "" : " SKR staking numbers couldn't be read right now.";
-      if (profile && Number(profile.liquid || 0) + Number(profile.staked || 0) + Number(profile.yieldEarned || 0) <= 0) {
-        extra += " This wallet has no SKR yet. Trophies are earned only, so the shelf on the back is empty.";
+      if (!(data.earned && data.earned.length)) {
+        extra += " Trophies are earned only, so the shelf is empty for this wallet.";
       }
       status(locked
         ? `Read live from Solana just now.${extra}`
@@ -335,9 +518,10 @@ export function mount(root, opts = {}) {
       // The server already read everything for this name, so don't ask Solana again from the browser.
       if (data.picture) applyPicture(data.picture);
       showPicTip(data.pictureStatus || (data.picture ? "ok" : "missing"));
-      const empty = Number(data.liquid || 0) + Number(data.staked || 0) + Number(data.yieldEarned || 0) <= 0;
-      redraw(); target = nearest(rotY); settling = true;
-      status(`Read from Solana just now.${empty ? " No SKR in this wallet yet, so the trophy shelf on the back is empty." : ""}`);
+      if (!data.earned) data.earned = earnedFor(data);
+      target = nearest(rotY); settling = true;
+      playAwards();
+      status(`Read from Solana just now.${data.earned.length ? "" : " Trophies are earned only, so the shelf is empty for this wallet."}`);
     }
     else if (start) { if ($("#pp-q")) $("#pp-q").value = start; load(start); }
     else if (data) {
@@ -347,5 +531,5 @@ export function mount(root, opts = {}) {
     }
   });
 
-  return () => { cancelAnimationFrame(raf); ro.disconnect(); renderer?.dispose(); };
+  return () => { cancelAnimationFrame(raf); clearTimeout(revealTimer); ro.disconnect(); shelfCtl?.dispose(); renderer?.dispose(); };
 }

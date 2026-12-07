@@ -26,7 +26,7 @@ const ICONS: Record<string, React.ReactNode> = {
 export function SafetyLine({ base = "" }: { base?: string }) {
   return (
     <p className="ss-safety">
-      <b>Read-only.</b> Never asks for a seed phrase, private key or signature. No wallet connection needed.{" "}
+      <b>Read-only browsing.</b> Never asks for a seed phrase or private key. It signs only Passport record edits you approve, and never moves funds.{" "}
       <a href={`${base}/safety`}>Why it&apos;s safe</a>
     </p>
   );

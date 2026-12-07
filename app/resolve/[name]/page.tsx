@@ -5,6 +5,7 @@ import { resolveSkrDomain, wildcardKind } from "@/app/lib/resolver";
 import { loadSkrProfile } from "@/app/lib/skrProfile";
 import { getBalances } from "@/seekerscan/src/api.js";
 import { formatRaw } from "@/seekerscan/src/format.js";
+import { earnedFromProfile } from "@/app/lib/passportEarned";
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +88,16 @@ export default async function ResolvePage({ params }: { params: Promise<{ name: 
           sol,
           picture: result.picture,
           pictureStatus: result.pictureStatus ?? (result.picture ? "ok" : "missing"),
+          earned: earnedFromProfile({
+            name: result.domain,
+            address: result.owner,
+            sgt: profile.sgt,
+            liquid: profile.liquid,
+            staked: profile.staked,
+            yieldEarned: profile.yieldEarned,
+            sol,
+            picture: result.picture,
+          }).earned,
         }}
       />
     );

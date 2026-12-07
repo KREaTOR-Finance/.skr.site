@@ -7,13 +7,13 @@ export default function Page() {
   return (
     <InfoPage>
       <h1>Privacy Policy</h1>
-      <p className="updated">Last updated: December 6, 2026</p>
+      <p className="updated">Last updated: December 7, 2026</p>
       <p>This policy covers the website at skr.site, every <code>name.skr.site</code> address (each one shows that name&apos;s read-only Passport, built only from public on-chain facts), and the SKR.site Android app (package <code>site.skr.seekerscan</code>), which shows the same website. Both are run by Thomas Cash / KREaTOR (&quot;we&quot;). SKR.site does not host websites or other content that people upload.</p>
 
       <h2>The short version</h2>
       <ul>
         <li>No accounts, no sign-up, no email or phone number.</li>
-        <li>SKR.site never connects to your wallet and never asks you to sign anything.</li>
+        <li>Browsing never connects to your wallet. If you choose to edit your own Passport on skr.site or in the app, your wallet shares only its public address with us so we can check it owns the name and prepare the record update. Your wallet signs; we never see your keys.</li>
         <li>No ads, no advertising trackers, no selling or sharing of personal data.</li>
         <li>We don&apos;t keep a history of what you search.</li>
       </ul>
@@ -35,7 +35,7 @@ export default function Page() {
       <p>The Passport remembers the last name you looked up and the card color you picked, in your browser&apos;s or the app&apos;s local storage. It never leaves your device. Clearing site data, or the app&apos;s storage in Android settings, removes it.</p>
 
       <h2>The Android app</h2>
-      <p>The app asks for one Android permission: Internet access. It doesn&apos;t read your contacts, location, files, camera or wallet. It contains no keys or secrets.</p>
+      <p>The app asks for Internet access, network state (added by the official Mobile Wallet Adapter library) and, from version 2.0.1, vibrate for optional haptic feedback. Its short interface sounds are built in, so playing them needs no download and no extra permission. It doesn&apos;t read your contacts, location, files, camera or microphone. It only talks to your wallet when you choose to edit your own Passport, and it contains no keys or secrets. Sound and haptics can be switched off in the app&apos;s Settings.</p>
 
       <h2>Deleting your data</h2>
       <p>Because there are no accounts and we don&apos;t store searches, there is nothing on our side to delete. If you think we hold something about you, contact us and we&apos;ll look into it and remove it.</p>

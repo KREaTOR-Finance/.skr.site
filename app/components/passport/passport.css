@@ -53,3 +53,36 @@
 .pp #pp-q,.pp input{min-height:48px}
 .pp .pp-links a{display:inline-flex;align-items:center;min-height:44px}
 .pp #pp-status a,.pp .pp-notice a{padding:14px 0}
+
+.pp .pp-trophies{margin:14px 4px 0}
+.pp .pp-trophies-label{font-weight:700;font-size:14px;margin:0 0 2px}
+.pp .pp-shelf{position:relative;width:100%;height:160px}
+.pp .pp-shelf canvas{width:100%;height:100%;display:block}
+.pp .pp-trophy-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.pp .pp-trophy-chips .chip{min-height:40px}
+.pp .pp-tools .chip{min-height:40px;padding:8px 14px}
+.pp #pp-trophy-desc{margin:0 0 4px}
+.pp .pp-tool-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* Edit this Passport */
+.pp .pp-edit-start{margin-top:4px}
+.pp .pp-edit-wallets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.pp .pp-edit-wallet{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.pp .pp-edit-wallet img{border-radius:4px}
+.pp .pp-edit-cancel{margin-top:4px}
+.pp .pp-edit-form{display:grid;gap:12px}
+.pp .pp-edit-field{display:grid;gap:4px;font-size:13.5px;font-weight:600;color:var(--chrome-light)}
+.pp .pp-edit-field input{font-size:15px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;min-height:44px}
+.pp .pp-edit-field input.bad{border-color:#ff6b6b}
+.pp .pp-edit-err{color:#ff8a8a;font-style:normal;font-weight:500;font-size:12.5px}
+.pp .pp-edit-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.pp .pp-edit-review{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;margin:6px 0 10px}
+.pp .pp-edit-review h3{margin:0 0 6px;font-size:16px}
+.pp .pp-edit-writes{list-style:none;margin:0;padding:0}
+.pp .pp-edit-writes li{display:grid;gap:2px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;overflow-wrap:anywhere}
+.pp .pp-edit-writes .to{color:var(--teal)}
+.pp .pp-edit-writes .cleared{color:#ffb35c}
+.pp .pp-edit-writes .muted{opacity:.7;font-size:12.5px}
+.pp .pp-edit-cost{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0 6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.pp .pp-edit-cost dd{margin:0;text-align:right}
+.pp .pp-edit-checks{list-style:none;padding:10px 12px;margin:0 0 6px;border:1px solid color-mix(in srgb,var(--teal) 40%,transparent);border-radius:14px;font-size:13.5px;line-height:1.5;color:var(--chrome-light)}
+.pp .pp-edit-msg{margin-top:10px}
