@@ -66,7 +66,7 @@ ARWEAVE_JWK=<arweave_jwk_json>
 ## Public surfaces
 
 - `https://skr.site` opens SeekerScan; `/passport`, `/privacy`, `/terms` and `/support` are also served there.
-- `https://<name>.skr.site` resolves a published `.skr` page through wildcard routing.
+- `https://<name>.skr.site` shows that name's read-only Seeker Passport (wildcard routing is unchanged; the page is `/resolve/<name>`). SKR.site does not host holder-made websites.
 - `https://skr.site/reverse` provides a wallet-to-.skr lookup page.
 - `https://skr.site/api/reverse?wallet=<wallet>` returns the reverse lookup as JSON.
 
@@ -74,7 +74,7 @@ For production DNS, point `*.skr.site` to the deployed Next.js host and keep `sk
 
 Before the wildcard domain is ready, use Vercel's generated domain for testing:
 
-- Studio: `https://<project>.vercel.app`
+- Home (SeekerScan): `https://<project>.vercel.app`
 - Forward resolver: `https://<project>.vercel.app/resolve/<name>`
 - Find by wallet: `https://<project>.vercel.app/reverse`
 - Reverse API: `https://<project>.vercel.app/api/reverse?wallet=<wallet>`

@@ -81,8 +81,17 @@ export function publicProfileUrl(domain: string): string {
 export const STUDIO_ORIGIN = "https://skr.site";
 
 export function studioUrl(domain?: string): string {
+  // Kept for older links and tests. The product no longer offers a Studio or hosted pages;
+  // the UI does not use this helper.
   if (!domain) return STUDIO_ORIGIN;
   return `${STUDIO_ORIGIN}/?domain=${encodeURIComponent(domain)}`;
+}
+
+/** Claimed names get a Passport, whether or not they once published a URL record. */
+export function wildcardKind(result: { status: ResolverStatus; owner?: string }): "passport" | "unclaimed" | "error" {
+  if (result.owner) return "passport";
+  if (result.status === "error" || result.status === "invalid") return "error";
+  return "unclaimed";
 }
 
 async function readRecord(connection: Connection, domain: string, record: string): Promise<string | undefined> {
@@ -119,7 +128,7 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
         return {
           status: "empty",
           ...normalized,
-          message: "This .skr has not published a page yet.",
+          message: "This .skr isn't claimed yet.",
         };
       }
 

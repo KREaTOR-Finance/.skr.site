@@ -9,3 +9,7 @@
 .pp .pp-colors button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 .pp #pp-status a{color:var(--teal)}
 .pp .spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--teal);animation:spin 1s linear infinite;vertical-align:-1px;margin-right:4px}
+.pp .pp-links{display:flex;flex-wrap:wrap;gap:10px 16px;margin:14px 4px 0;font-size:14px;font-weight:600}
+.pp .pp-links a{color:var(--teal);text-decoration:none}
+.pp .pp-kicker{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;color:var(--teal);margin:8px 0 0}
+.pp .pp-notice{margin-top:18px}

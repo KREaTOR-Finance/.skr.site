@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractSkrLabelFromHost, normalizeSkrLabel } from "../app/lib/host";
-import { isSolanaPubkey, normalizeSkrDomain, publicProfileUrl, studioUrl } from "../app/lib/resolver";
+import { isSolanaPubkey, normalizeSkrDomain, publicProfileUrl, wildcardKind } from "../app/lib/resolver";
 
 describe("wildcard host parsing", () => {
   it("extracts a .skr label from wildcard hostnames", () => {
@@ -36,8 +36,11 @@ describe(".skr input normalization", () => {
     expect(publicProfileUrl("thomas.skr")).toBe("https://thomas.skr.site");
   });
 
-  it("points Build / Studio at the apex host", () => {
-    expect(studioUrl()).toBe("https://skr.site");
-    expect(studioUrl("moneysauce.skr")).toBe("https://skr.site/?domain=moneysauce.skr");
+  it("treats a claimed name as a Passport, even if it once had a published URL record", () => {
+    expect(wildcardKind({ status: "published", owner: "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa" })).toBe("passport");
+    expect(wildcardKind({ status: "empty", owner: "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa" })).toBe("passport");
+    expect(wildcardKind({ status: "empty" })).toBe("unclaimed");
+    expect(wildcardKind({ status: "invalid" })).toBe("error");
+    expect(wildcardKind({ status: "error" })).toBe("error");
   });
 });

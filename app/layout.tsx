@@ -7,24 +7,24 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: ".skr Studio",
-    template: "%s | .skr Studio",
+    default: "SKR.site",
+    template: "%s · SKR.site",
   },
-  description: "Seeker-native .skr pages for Solana creators",
-  applicationName: ".skr Studio",
+  description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only: never connects or signs.",
+  applicationName: "SKR.site",
   icons: {
     icon: "/icon.jpg",
   },
   openGraph: {
-    title: ".skr Studio",
-    description: "Seeker-native .skr pages for Solana creators",
-    images: [{ url: "/brand/skr-logo.jpg", width: 1152, height: 1728, alt: ".skr Studio chrome raven logo" }],
+    title: "SKR.site",
+    description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only: never connects or signs.",
+    images: [{ url: "/brand/raven-s.jpg", width: 512, height: 512, alt: "SKR.site raven logo" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: ".skr Studio",
-    description: "Seeker-native .skr pages for Solana creators",
-    images: ["/brand/skr-logo.jpg"],
+    title: "SKR.site",
+    description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only: never connects or signs.",
+    images: ["/brand/raven-s.jpg"],
   },
 };
 

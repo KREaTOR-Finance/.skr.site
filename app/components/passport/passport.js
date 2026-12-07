@@ -14,15 +14,27 @@ const W = 1024, H = 640, CW = 1.6, CH = 1.0;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = (n, d = 0) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
 
-export function mount(root) {
+export function mount(root, opts = {}) {
+  // opts.locked / opts.data / opts.query: used on name.skr.site so the card is this holder only.
   const $ = (s) => root.querySelector(s);
+  const locked = !!opts.locked;
   const state = Object.assign({ color: 0, last: "" }, JSON.parse(localStorage.getItem(LS) || "null") || {});
-  const save = () => localStorage.setItem(LS, JSON.stringify(state));
+  const save = () => localStorage.setItem(LS, JSON.stringify({ color: state.color, last: locked ? state.last : (state.last || "") }));
   const accent = () => COLORS[state.color][1];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let data = null; // { name, address, seeker, liquid, staked, yieldEarned, sol }
+  let data = opts.data ? { ...opts.data } : null; // { name, address, seeker, liquid, staked, yieldEarned, sol, picture }
   const logo = new Image();
   logo.src = "/brand/raven-s.jpg";
+  let picImg = null;
+  function applyPicture(url) {
+    if (!url || !/^https:\/\//i.test(String(url))) { picImg = null; return; }
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => { picImg = im; redraw(); };
+    im.onerror = () => { if (picImg === im) picImg = null; };
+    im.src = url;
+  }
+  if (data?.picture) applyPicture(data.picture);
 
   // ---------- 2D faces ----------
   const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
@@ -52,11 +64,15 @@ export function mount(root) {
     ctx.font = '500 17px "JetBrains Mono"'; ctx.fillStyle = "#9a9a9a"; ctx.textAlign = "left"; ctx.fillText(d ? "READ-ONLY · SOLANA SEEKER" : "SAMPLE CARD", 124, 100);
     ctx.beginPath(); ctx.arc(190, 370, 124, 0, 7); ctx.fillStyle = a; ctx.shadowColor = a; ctx.shadowBlur = 30; ctx.fill(); ctx.shadowBlur = 0;
     ctx.save(); ctx.beginPath(); ctx.arc(190, 370, 114, 0, 7); ctx.clip(); ctx.fillStyle = "#0a0a0a"; ctx.fillRect(76, 256, 228, 228);
-    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 62, 242, 256, 256); ctx.restore();
+    if (picImg && picImg.naturalWidth) {
+      const s = Math.min(picImg.naturalWidth, picImg.naturalHeight);
+      ctx.drawImage(picImg, (picImg.naturalWidth - s) / 2, (picImg.naturalHeight - s) / 2, s, s, 76, 256, 228, 228);
+    } else if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 62, 242, 256, 256);
+    ctx.restore();
     const title = d ? (d.name || shortAddress(d.address)) : "you.skr";
     const fs = fit(ctx, title, W - 350 - 60, 66); chromeText(ctx, title, 350, 330, fs);
     ctx.font = '500 26px "JetBrains Mono"'; ctx.fillStyle = "#b9b9b9"; ctx.fillText(d ? shortAddress(d.address) : "Your wallet", 352, 396);
-    const chips = !d ? ["SEARCH YOUR .SKR"] : [d.seeker && "SEEKER VERIFIED", d.name && ".SKR HOLDER", d.liquid + d.staked > 0 && "SKR HOLDER", d.staked > 0 && "SKR STAKER"].filter(Boolean);
+    const chips = !d ? ["SEARCH YOUR .SKR"] : [d.seeker && "SEEKER VERIFIED", d.name ? ".SKR HOLDER" : (d.liquid + d.staked > 0 && "SKR HOLDER"), d.staked > 0 && "SKR STAKER"].filter(Boolean);
     let x = 352; ctx.font = "700 18px Inter";
     chips.slice(0, 3).forEach((c) => { const w = ctx.measureText(c).width + 30; rr(ctx, x, 446, w, 40, 20); ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fill(); ctx.strokeStyle = a + "88"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = "#e8e8e8"; ctx.fillText(c, x + 15, 467); x += w + 10; });
     ctx.font = '500 19px "JetBrains Mono"'; ctx.fillStyle = "#7d7d7d"; ctx.fillText(d ? `READ FROM SOLANA · ${new Date().toISOString().slice(0, 10)}` : "SKR.SITE/PASSPORT", 54, 592);
@@ -174,22 +190,36 @@ export function mount(root) {
         getWallet(address).catch(() => null),
         name ? Promise.resolve(name) : reverseSkr(address),
       ]);
-      data = { name: rev, address, seeker: !!profile?.isSeeker, liquid: profile?.liquid || 0, staked: profile?.staked || 0, yieldEarned: profile?.yieldEarned || 0, sol: w?.balances ? formatRaw(w.balances.lamports, 9, { maxFraction: 3 }) : "—" };
-      state.last = rev || address; save();
-      $("#pp-q").value = state.last;
-      history.replaceState(null, "", `/passport?q=${encodeURIComponent(state.last)}`);
+      const picture = data?.picture || opts.data?.picture;
+      data = { name: rev, address, seeker: !!profile?.isSeeker, liquid: profile?.liquid || 0, staked: profile?.staked || 0, yieldEarned: profile?.yieldEarned || 0, sol: w?.balances ? formatRaw(w.balances.lamports, 9, { maxFraction: 3 }) : (data?.sol || "—"), picture };
+      if (picture && !picImg) applyPicture(picture);
+      if (!locked) {
+        state.last = rev || address; save();
+        if ($("#pp-q")) $("#pp-q").value = state.last;
+        history.replaceState(null, "", `/passport?q=${encodeURIComponent(state.last)}`);
+      }
       redraw(); target = nearest(rotY); settling = true;
-      status(`Read live from Solana just now. <a href="/#/w/${esc(address)}">See this wallet in plain words</a> · <a href="https://solscan.io/account/${esc(address)}" target="_blank" rel="noopener">View on Solscan</a>${profile ? "" : " · SKR staking numbers couldn't be read right now."}`);
+      const scan = locked ? "https://www.skr.site" : "";
+      const activity = rev ? `${scan}/#/skr/${esc(rev)}` : `${scan}/#/w/${esc(address)}`;
+      const extra = profile ? "" : " SKR staking numbers couldn't be read right now.";
+      status(locked
+        ? `Read live from Solana just now.${extra}`
+        : `Read live from Solana just now. <a href="${activity}">See their activity in SeekerScan</a> · <a href="https://solscan.io/account/${esc(address)}" target="_blank" rel="noopener">View on Solscan</a>${extra}`);
     } catch (e) {
       status(esc(e.message || String(e)));
     }
   }
-  $("#pp-form").addEventListener("submit", (e) => { e.preventDefault(); $("#pp-q").blur(); load($("#pp-q").value.trim()); });
+  $("#pp-form")?.addEventListener("submit", (e) => { e.preventDefault(); $("#pp-q")?.blur(); load($("#pp-q").value.trim()); });
 
-  const start = new URLSearchParams(location.search).get("q") || state.last;
+  const start = locked ? (opts.query || opts.data?.name || opts.data?.address) : (new URLSearchParams(location.search).get("q") || state.last);
   Promise.race([Promise.all([new Promise((r) => { logo.onload = r; logo.onerror = r; }), document.fonts.load('800 60px Inter'), document.fonts.load('500 20px "JetBrains Mono"')]), new Promise((r) => setTimeout(r, 2500))]).then(() => {
     redraw();
-    if (start) { $("#pp-q").value = start; load(start); }
+    if (start) { if ($("#pp-q")) $("#pp-q").value = start; load(start); }
+    else if (data) {
+      const scan = locked ? "https://www.skr.site" : "";
+      const activity = data.name ? `${scan}/#/skr/${esc(data.name)}` : `${scan}/#/w/${esc(data.address)}`;
+      status(`<a href="${activity}">See their activity in SeekerScan</a> · <a href="https://solscan.io/account/${esc(data.address)}" target="_blank" rel="noopener">View on Solscan</a>`);
+    }
   });
 
   return () => { cancelAnimationFrame(raf); ro.disconnect(); renderer?.dispose(); };

@@ -23,10 +23,10 @@ export default async function ReversePage({
       <SiteHeader />
 
       <section className="panel card-glow resolver-card">
-        <Image src="/brand/skr-logo.jpg" alt=".skr Studio chrome raven logo" width={78} height={78} className="hero-logo brand-logo" />
+        <Image src="/brand/skr-logo.jpg" alt="SKR.site raven logo" width={78} height={78} className="hero-logo brand-logo" />
         <span className="chip">Find a .skr</span>
-        <h1>Find a .skr profile</h1>
-        <p>Search by Solana wallet or by a .skr name to open the public profile.</p>
+        <h1>Find a .skr Passport</h1>
+        <p>Search by Solana wallet or by a .skr name to open that name&apos;s read-only Passport.</p>
 
         <form className="reverse-form" action="/reverse">
           <label className="field">
@@ -38,26 +38,11 @@ export default async function ReversePage({
 
         {nameResult && (
           <div className="resolver-result">
-            {nameResult.status === "published" ? (
+            {nameResult.owner ? (
               <>
-                <span className="chip">Profile found</span>
+                <span className="chip">Passport</span>
                 <h2>{nameResult.domain}</h2>
-                <p>This .skr has a published public page.</p>
-                <div className="wallet-box">
-                  <strong>Name</strong>
-                  <span>{nameResult.domain}</span>
-                  {nameResult.owner ? <small className="mono">{nameResult.owner}</small> : null}
-                </div>
-                <div className="row">
-                  <Link className="btn btn-primary" href={`/resolve/${nameResult.label}`}>Open profile</Link>
-                  <Link className="btn btn-ghost" href="/">Open Studio</Link>
-                </div>
-              </>
-            ) : nameResult.status === "empty" && nameResult.owner ? (
-              <>
-                <span className="chip">Seeker ID</span>
-                <h2>{nameResult.domain}</h2>
-                <p>Open the Seeker ID card for this name.</p>
+                <p>Open the read-only Seeker Passport for this name.</p>
                 <div className="wallet-box">
                   <strong>Name</strong>
                   <span>{nameResult.domain}</span>
@@ -65,17 +50,17 @@ export default async function ReversePage({
                   <span className="mono">{nameResult.owner}</span>
                 </div>
                 <div className="row">
-                  <Link className="btn btn-primary" href={`/resolve/${nameResult.label}`}>Open Seeker ID</Link>
-                  <Link className="btn btn-ghost" href="/reverse">Search again</Link>
+                  <a className="btn btn-primary" href={`https://${nameResult.label}.skr.site`}>Open Passport</a>
+                  <a className="btn btn-ghost" href={`https://www.skr.site/#/skr/${nameResult.domain}`}>See activity in SeekerScan</a>
                 </div>
               </>
             ) : (
               <>
-                <span className="chip">No profile yet</span>
+                <span className="chip">Not claimed</span>
                 <h2>{nameResult.domain}</h2>
-                <p>{nameResult.message ?? "We could not find a public profile for this name yet."}</p>
+                <p>{nameResult.message ?? "This .skr isn't claimed yet."}</p>
                 <div className="row">
-                  <Link className="btn btn-primary" href="/">Create a .skr page</Link>
+                  <a className="btn btn-primary" href={`https://www.skr.site/#/skr/${nameResult.domain}`}>Search in SeekerScan</a>
                   <Link className="btn btn-ghost" href="/reverse">Search again</Link>
                 </div>
               </>
@@ -89,15 +74,15 @@ export default async function ReversePage({
               <>
                 <span className="chip">Name found</span>
                 <h2>{result.domain}</h2>
-                <p>This wallet is connected to a .skr identity.</p>
+                <p>This wallet is connected to a .skr name. Open its read-only Passport.</p>
                 <div className="wallet-box">
                   <strong>Wallet</strong>
                   <span className="mono">{result.wallet}</span>
-                  {result.domains.length > 1 ? <small>{result.domains.length} .skr names found</small> : <small>Primary profile ready</small>}
+                  {result.domains.length > 1 ? <small>{result.domains.length} .skr names found</small> : <small>Primary name ready</small>}
                 </div>
                 <div className="row">
-                  {result.profileUrl ? <a className="btn btn-primary" href={result.profileUrl}>Open public page</a> : null}
-                  <Link className="btn btn-ghost" href="/">Open Studio</Link>
+                  {result.profileUrl ? <a className="btn btn-primary" href={result.profileUrl}>Open Passport</a> : null}
+                  {result.domain ? <a className="btn btn-ghost" href={`https://www.skr.site/#/skr/${result.domain}`}>See activity in SeekerScan</a> : null}
                 </div>
               </>
             ) : (
@@ -106,7 +91,7 @@ export default async function ReversePage({
                 <h2>No .skr name was found for this wallet yet</h2>
                 <p>{result.message}</p>
                 <div className="row">
-                  <Link className="btn btn-primary" href="/">Create a .skr page</Link>
+                  <a className="btn btn-primary" href="https://www.skr.site/#/">Search in SeekerScan</a>
                   <Link className="btn btn-ghost" href="/reverse">Try another wallet</Link>
                 </div>
               </>

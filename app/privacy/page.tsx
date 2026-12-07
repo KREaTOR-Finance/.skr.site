@@ -8,7 +8,7 @@ export default function Page() {
     <InfoPage>
       <h1>Privacy Policy</h1>
       <p className="updated">Last updated: December 5, 2026</p>
-      <p>This policy covers the website at skr.site and the SKR.site Android app (package <code>site.skr.seekerscan</code>), which shows the same website. Both are run by Thomas Cash / KREaTOR (&quot;we&quot;). Pages that .skr holders publish on their own <code>name.skr.site</code> address are their own content and are not covered here.</p>
+      <p>This policy covers the website at skr.site, every <code>name.skr.site</code> address (each one shows that name&apos;s read-only Passport, built only from public on-chain facts), and the SKR.site Android app (package <code>site.skr.seekerscan</code>), which shows the same website. Both are run by Thomas Cash / KREaTOR (&quot;we&quot;). SKR.site does not host websites or other content that people upload.</p>
 
       <h2>The short version</h2>
       <ul>
