@@ -19,7 +19,7 @@ export function localChainDate(d = new Date()) {
 }
 
 // Rough advance widths so layout matches the canvas without measureText. textLength clamps overflow.
-const est = { display: 0.74, sans: 0.55, mono: 0.6 }
+const est = { display: 0.95, sans: 0.55, mono: 0.6 }
 
 function CardBase({ accent, id }: { accent: string; id: string }) {
   const waves: string[] = []
@@ -61,8 +61,9 @@ function CardBase({ accent, id }: { accent: string; id: string }) {
 }
 
 function ChromeText({ id, txt, x, y, size, align = 'left', maxW }: { id: string; txt: string; x: number; y: number; size: number; align?: 'left' | 'right' | 'center'; maxW?: number }) {
+  // Widths are estimated (no text measuring in SVG here); with maxW the text is pinned to that width so it can't overflow.
   let w = txt.length * size * est.display
-  const clamp = maxW && w > maxW ? maxW : undefined
+  const clamp = maxW ? Math.min(w, maxW) : undefined
   if (clamp) w = clamp
   const x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2
   const anchor = align === 'left' ? 'start' : align === 'right' ? 'end' : 'middle'

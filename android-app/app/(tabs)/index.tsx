@@ -49,7 +49,7 @@ function VaultArt({ pct }: { pct: number | null }) {
       <Defs>
         <LinearGradient id="ch" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#e8e8e8" />
-          <Stop offset=".5" stopColor="#7d817f" />
+          <Stop offset={0.5} stopColor="#7d817f" />
           <Stop offset="1" stopColor="#bebebe" />
         </LinearGradient>
       </Defs>

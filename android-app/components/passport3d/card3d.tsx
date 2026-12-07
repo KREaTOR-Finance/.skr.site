@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber/native'
 import * as THREE from 'three'
-import { disposeDeep, particles, runFx, setupEnvironment, type Fx } from './fx'
+import { disposeDeep, particles, runFx, setupEnvironment, softenMetals, type Fx } from './fx'
 import { H, STAMP_R, W, stampSpot } from './faces'
 
 const CW = 1.6
@@ -69,6 +69,7 @@ function Scene({ front, backs, accent, ctl, run, reduce, onSnap, onImpact, onRun
     eg.translate(0, 0, -0.011)
     const edgeMat = new THREE.MeshStandardMaterial({ color: accent, metalness: 0.9, roughness: 0.25 })
     card.add(new THREE.Mesh(eg, edgeMat))
+    softenMetals(card)
     const pg = new THREE.PlaneGeometry(CW, CH)
     const sheen: THREE.ShaderMaterial[] = []
     const faceMats: THREE.MeshPhysicalMaterial[] = []
@@ -184,7 +185,7 @@ function Scene({ front, backs, accent, ctl, run, reduce, onSnap, onImpact, onRun
     const ly = (0.5 - p.y / H) * CH
     const col = new THREE.Color(accent)
     const st = new THREE.Group()
-    const mat = new THREE.MeshStandardMaterial({ color: 0x2a2d2c, metalness: 0.8, roughness: 0.3 })
+    const mat = new THREE.MeshStandardMaterial({ color: 0x4a504d, metalness: 0.8, roughness: 0.3 })
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.28, 24), mat)
     handle.rotation.x = Math.PI / 2
     handle.position.z = 0.2
@@ -197,6 +198,7 @@ function Scene({ front, backs, accent, ctl, run, reduce, onSnap, onImpact, onRun
     foot.rotation.x = Math.PI / 2
     foot.position.z = 0.03
     st.add(foot)
+    softenMetals(st)
     built.backPivot.add(st)
     st.position.set(lx, ly, 1.6)
     let hit = false
@@ -234,22 +236,24 @@ function Scene({ front, backs, accent, ctl, run, reduce, onSnap, onImpact, onRun
     const dt = Math.min(delta, 0.05)
     T.current += dt
     const c = ctl.current
+    // Tuned per 60 Hz frame like the web; scaled by dt so 90/120 Hz screens spin at the same speed.
+    const f = dt * 60
     if (c.settling === 'inertia') {
-      c.rotY += c.velY
-      c.velY *= 0.93
+      c.rotY += c.velY * f
+      c.velY *= Math.pow(0.93, f)
       if (Math.abs(c.velY) < 0.004) {
         c.target = nearest(c.rotY)
         c.settling = true
       }
     } else if (c.settling === true) {
-      c.rotY += (c.target - c.rotY) * (reduce ? 1 : 0.12)
+      c.rotY += (c.target - c.rotY) * (reduce ? 1 : 1 - Math.pow(0.88, f))
       if (!c.snapped && Math.abs(c.target - c.rotY) < 0.02) {
         c.snapped = true
         onSnap()
       }
     }
-    if (!c.dragging) c.rotX += (0 - c.rotX) * 0.1
-    pulse.current *= 0.9
+    if (!c.dragging) c.rotX += (0 - c.rotX) * (1 - Math.pow(0.9, f))
+    pulse.current *= Math.pow(0.9, f)
     const idle = reduce ? 0 : 1
     const t = T.current
     built.card.rotation.set(c.rotX + Math.sin(t * 0.8) * 0.04 * idle, c.rotY + Math.sin(t * 0.5) * 0.06 * idle, Math.sin(t * 0.6) * 0.015 * idle)
@@ -318,6 +322,7 @@ export function Card3D(props: {
           key.position.set(2, 3, 4)
           scene.add(key)
           scene.add(new THREE.AmbientLight(0xffffff, env ? 0.25 : 1.1))
+          softenMetals(scene)
           onReady()
         } catch {
           onFail()

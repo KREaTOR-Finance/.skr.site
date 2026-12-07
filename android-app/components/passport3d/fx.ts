@@ -1,6 +1,5 @@
 // Shared three.js helpers ported from the web passport and the passport preview.
 import * as THREE from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 export interface Fx { t: number; dur: number; up: (dt: number, k: number) => void; end: () => void }
 
@@ -17,20 +16,36 @@ export function runFx(fx: Fx[], dt: number) {
   }
 }
 
-/** Room environment lighting like the web, only when the GPU can render float targets; else brighter plain lights. */
-export function setupEnvironment(gl: THREE.WebGLRenderer, scene: THREE.Scene): boolean {
-  try {
-    const ctx = gl.getContext()
-    const ok = !!(ctx.getExtension('EXT_color_buffer_float') || ctx.getExtension('EXT_color_buffer_half_float'))
-    if (!ok) return false
-    const pm = new THREE.PMREMGenerator(gl)
-    const room = new RoomEnvironment()
-    scene.environment = pm.fromScene(room as any, 0.04).texture
-    pm.dispose()
-    return true
-  } catch {
-    return false
-  }
+let envAvailable = false
+
+/**
+ * Without an environment map, metal surfaces have nothing to reflect and render near-black.
+ * Cap metalness so stamps, trophies and edges stay readable under plain lights.
+ */
+export function softenMetals(root: THREE.Object3D) {
+  if (envAvailable) return
+  root.traverse((o) => {
+    const mats = (o as THREE.Mesh).material
+    if (!mats) return
+    for (const m of Array.isArray(mats) ? mats : [mats]) {
+      const sm = m as THREE.MeshStandardMaterial
+      if (typeof sm.metalness === 'number' && sm.metalness > 0.35) {
+        sm.metalness = 0.35
+        sm.roughness = Math.max(sm.roughness, 0.4)
+        sm.needsUpdate = true
+      }
+    }
+  })
+}
+
+/**
+ * The web uses a PMREM RoomEnvironment. On phones (expo-gl) its half-float render targets came out black
+ * even where the extension is reported, so native uses plain lights instead: a sky/ground fill plus the key light.
+ */
+export function setupEnvironment(_gl: THREE.WebGLRenderer, scene: THREE.Scene): boolean {
+  envAvailable = false
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2a26, 0.9))
+  return false
 }
 
 export function particles(parent: THREE.Object3D, fx: Fx[], origin: THREE.Vector3, color: THREE.Color, n = 60) {

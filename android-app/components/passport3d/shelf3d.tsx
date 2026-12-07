@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber/native'
 import * as THREE from 'three'
-import { disposeDeep, makeTrophy, particles, runFx, setupEnvironment, type Fx } from './fx'
+import { disposeDeep, makeTrophy, particles, runFx, setupEnvironment, softenMetals, type Fx } from './fx'
 import type { Earned } from './earned'
 
 const raven = require('@/assets/images/raven-s.jpg')
@@ -36,6 +36,7 @@ function Shelf({ earned, accent, sel, reveal, reduce, onReveal }: { earned: Earn
     })
     built.items = earned.map((e, i) => {
       const m = makeTrophy(e.kind, new THREE.Color(accent), e.kind === 'coin' ? coin.current : null)
+      softenMetals(m)
       m.position.x = (i - (earned.length - 1) / 2) * 0.66
       built.root.add(m)
       return m
@@ -125,7 +126,7 @@ function Shelf({ earned, accent, sel, reveal, reduce, onReveal }: { earned: Earn
       if (busy.current.has(i)) return
       m.rotation.y = (reduce ? 0 : T.current * 0.6) + i
       const s = i === sel ? 1.15 : 0.9
-      m.scale.setScalar(m.scale.x + (s - m.scale.x) * 0.15)
+      m.scale.setScalar(m.scale.x + (s - m.scale.x) * (1 - Math.pow(0.85, dt * 60)))
       m.position.y = i === sel ? Math.sin(T.current * 2) * 0.03 + 0.03 : 0
     })
     runFx(fx.current, dt)
