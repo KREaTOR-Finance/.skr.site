@@ -158,7 +158,7 @@ export default function Edit() {
             </Panel>
             <Panel style={{ borderColor: C.teal + '66' }}>
               <T size={13.5}>✓ Only the AllDomains records listed above change for {name}.skr.</T>
-              <T size={13.5}>✓ No funds or tokens move. The transaction contains only AllDomains record instructions and a compute budget; this app checked every instruction.</T>
+              <T size={13.5}>✓ Nothing is sent to anyone. Apart from the record deposit and network fee above, no SOL or tokens leave your wallet. The transaction contains only AllDomains record instructions and a compute budget; this app checked every instruction.</T>
               <T size={13.5}>✓ It passed a dry run on Solana mainnet just now.</T>
               <T size={13.5}>✓ Your wallet signs; SKR.site never sees your keys.</T>
             </Panel>

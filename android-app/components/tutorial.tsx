@@ -19,7 +19,7 @@ const STEPS = [
   },
   {
     title: 'Editing is yours alone',
-    body: 'Only the wallet that owns a name can edit its picture and socials. You connect with Seed Vault, see a plain summary of what changes and the exact SOL deposit and fee, then approve in your wallet. Only AllDomains record updates for your own name can be signed. No funds or tokens move, and SKR.site never holds keys.',
+    body: 'Only the wallet that owns a name can edit its picture and socials. You connect with Seed Vault, see a plain summary of what changes and the exact SOL deposit and fee, then approve in your wallet. Only AllDomains record updates for your own name can be signed. Nothing is sent to anyone: only a small record deposit (kept in the record on Solana) and the network fee, and SKR.site never holds keys.',
   },
   {
     title: 'Browsing is read-only',
