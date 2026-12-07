@@ -79,6 +79,8 @@ export interface PrepareResult {
   walletLamports: number;
   computeUnits: number;
   lastValidBlockHeight: number;
+  /** Slot the dry run was read at. Passed to the wallet as minContextSlot so it never signs against an older view. */
+  contextSlot: number;
 }
 
 export async function preparePassportEdit(input: PrepareInput): Promise<PrepareResult> {
@@ -119,6 +121,7 @@ export async function preparePassportEdit(input: PrepareInput): Promise<PrepareR
     }
 
     const { instructions, creates } = recordInstructions(ownerKey, label, changes, current, (r) => RECORD_SPACE[r]);
+    const contextSlot = await connection.getSlot("confirmed");
     const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
     const build = (units: number) =>
       new VersionedTransaction(
@@ -179,6 +182,7 @@ export async function preparePassportEdit(input: PrepareInput): Promise<PrepareR
       walletLamports: walletBefore,
       computeUnits: units,
       lastValidBlockHeight,
+      contextSlot,
     };
   });
 }

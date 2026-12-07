@@ -26,6 +26,7 @@ export interface PrepareResult {
   walletLamports: number;
   computeUnits: number;
   lastValidBlockHeight: number;
+  contextSlot?: number;
 }
 
 /** Records whose value differs from what's on chain now. An empty value clears the record. */

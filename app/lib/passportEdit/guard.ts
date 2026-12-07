@@ -113,6 +113,10 @@ export function guardPassportEdit(input: VersionedTransaction | VersionedMessage
       if (data.length !== 57) fail("Bad record create data.");
       if (accts.length !== 7) fail("Bad record create accounts.");
       const [payer, recOwner, rec, sys1, par, parOwner, sys2] = accts;
+      const [payerI, recOwnerI, , sys1I, parI, parOwnerI, sys2I] = ix.accountKeyIndexes;
+      for (const i of [payerI, recOwnerI, parOwnerI]) if (!message.isAccountSigner(i)) fail("Create needs your wallet's signature on every owner account.");
+      // Read-only program and parent accounts, as in AllDomains' own mainnet transactions.
+      for (const i of [sys1I, parI, sys2I]) if (message.isAccountWritable(i)) fail("Create marks a read-only account as writable.");
       const target = byAccount.get(rec.toBase58()) ?? fail("Create targets an account that isn't one of this name's records.");
       if (!payer.equals(ownerKey) || !recOwner.equals(ownerKey) || !parOwner.equals(ownerKey)) fail("Create must be paid and owned by your wallet.");
       if (!sys1.equals(SYSTEM_PROGRAM) || !sys2.equals(SYSTEM_PROGRAM) || !par.equals(parent)) fail("Bad record create accounts.");
@@ -129,6 +133,9 @@ export function guardPassportEdit(input: VersionedTransaction | VersionedMessage
     if (same(disc, UPDATE_DISCRIMINATOR)) {
       if (accts.length !== 4) fail("Bad record update accounts.");
       const [signer, rec, sys, par] = accts;
+      const [signerI, , sysI, parI] = ix.accountKeyIndexes;
+      if (!message.isAccountSigner(signerI)) fail("Update needs your wallet's signature.");
+      for (const i of [sysI, parI]) if (message.isAccountWritable(i)) fail("Update marks a read-only account as writable.");
       const target = byAccount.get(rec.toBase58()) ?? fail("Update targets an account that isn't one of this name's records.");
       if (!signer.equals(ownerKey) || !sys.equals(SYSTEM_PROGRAM) || !par.equals(parent)) fail("Bad record update accounts.");
       if (data.length < 52 || data.readUInt32LE(8) !== 32 || !same(data.subarray(12, 44), target.hashed)) fail("Update name hash doesn't match the record.");

@@ -122,7 +122,9 @@ export default function EditPassport({ domain }: { domain?: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const walletRef = useRef<EditWallet | null>(null);
-  walletRef.current = wallet;
+  useEffect(() => {
+    walletRef.current = wallet;
+  }, [wallet]);
 
   // On /passport the name comes from the search box.
   useEffect(() => {
@@ -222,7 +224,7 @@ export default function EditPassport({ domain }: { domain?: string }) {
       const sig = await wallet.signAndSend(tx.serialize(), async (signed) => {
         const out = await postJson<{ signature: string }>("/api/passport/edit/send", { name: display, wallet: wallet.address, transaction: signed });
         return out.signature;
-      });
+      }, p.contextSlot);
       setStage({ k: "sent", sig });
       for (let i = 0; i < 30; i++) {
         await new Promise((r) => setTimeout(r, 2000));
