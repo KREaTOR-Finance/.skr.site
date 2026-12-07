@@ -2,6 +2,7 @@
 // Flow: fill in -> skr.site builds an unsigned transaction and dry-runs it on mainnet -> this app
 // re-checks it against the allowlist and shows a plain summary -> you approve in your wallet.
 import React, { useCallback, useEffect, useState } from 'react'
+import { cue } from '@/lib/feedback'
 import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Buffer } from 'buffer'
@@ -70,8 +71,10 @@ export default function Edit() {
       const report = guardPassportEdit(tx, owner, name)
       const same = report.writes.length === p.writes.length && report.writes.every((w) => p.writes.some((x) => x.record === w.record && x.to === w.value && x.create === w.create))
       if (!same) throw new Error("The transaction didn't match the summary, so it was refused. Nothing was signed.")
+      cue('toggle')
       setStage({ k: 'review', p })
     } catch (e) {
+      cue('error')
       setErr((e as Error)?.name === 'GuardError' ? `Refused by the safety check: ${(e as Error).message}` : friendly(e))
     } finally {
       setBusy(false)
@@ -84,20 +87,23 @@ export default function Edit() {
     try {
       const sig = await signAndSendEdit(p.transaction, owner, name)
       await store.setWallet(owner)
+      cue('success')
       setStage({ k: 'sent', sig, p })
       for (let i = 0; i < 30; i++) {
         await new Promise((r) => setTimeout(r, 2000))
         try {
           const s = await api.editStatus(sig)
-          if (s.failed) return setStage({ k: 'failed', sig, msg: 'Solana rejected the transaction. Your records did not change (only the network fee may have been charged).' })
-          if (s.confirmed) return setStage({ k: 'done', sig })
+          if (s.failed) return (cue('error'), setStage({ k: 'failed', sig, msg: 'Solana rejected the transaction. Your records did not change (only the network fee may have been charged).' }))
+          if (s.confirmed) return (cue('success'), setStage({ k: 'done', sig }))
         } catch {
           // keep polling
         }
       }
+      cue('error')
       setStage({ k: 'failed', sig, msg: "We couldn't confirm it yet. Check it on Solscan; if it went through, your Passport will show the change shortly." })
     } catch (e) {
       const m = walletMessage(e)
+      cue('error')
       setStage({ k: 'review', p })
       setErr(/blockhash|expired/i.test(String((e as Error)?.message)) ? 'That took too long and the transaction expired. Tap Back and review again. Nothing was signed.' : m)
     }
@@ -163,7 +169,7 @@ export default function Edit() {
               <T size={13.5}>✓ Your wallet signs; SKR.site never sees your keys.</T>
             </Panel>
             {err ? <T color={C.warn} style={{ marginBottom: 10 }}>{err}</T> : null}
-            <Btn title={stage.k === 'signing' ? 'Waiting for your wallet…' : 'Approve in wallet'} busy={stage.k === 'signing'} onPress={() => sign(stage.p)} />
+            <Btn title={stage.k === 'signing' ? 'Waiting for your wallet…' : 'Approve in wallet'} busy={stage.k === 'signing'} cue="confirm" onPress={() => sign(stage.p)} />
             <Btn kind="ghost" title="Back" disabled={stage.k === 'signing'} onPress={() => { setErr(null); setStage({ k: 'form' }) }} style={{ marginTop: 10 }} />
           </>
         ) : null}

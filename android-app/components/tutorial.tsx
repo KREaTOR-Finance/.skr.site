@@ -15,7 +15,7 @@ const STEPS = [
   },
   {
     title: 'Your Passport',
-    body: 'Search a .skr name to see its Passport. Drag the card to spin it, tap to flip. The chips are earned from on-chain facts, like SGT holder for a Seeker Genesis Token. Socials and the picture come from the name\'s AllDomains records.',
+    body: 'Search a .skr name to see its 3D Passport. Drag the card to spin it, tap to flip. Stamps land on the back and trophies fill the shelf, earned only from on-chain facts like holding a Seeker Genesis Token or staking SKR. Socials and the picture come from the name\'s AllDomains records. Sound and haptics can be switched off in Settings.',
   },
   {
     title: 'Editing is yours alone',

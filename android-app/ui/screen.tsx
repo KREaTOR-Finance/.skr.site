@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { C } from '@/lib/theme'
 import { Display, Footer, T } from './kit'
 
-export function Screen({ title, lede, children, onRefresh, refreshing, scrollRef, header }: PropsWithChildren<{ title?: string; lede?: string; onRefresh?: () => void; refreshing?: boolean; scrollRef?: any; header?: React.ReactNode }>) {
+export function Screen({ title, lede, children, onRefresh, refreshing, scrollRef, header, onScroll }: PropsWithChildren<{ title?: string; lede?: string; onRefresh?: () => void; refreshing?: boolean; scrollRef?: any; header?: React.ReactNode; onScroll?: (y: number) => void }>) {
   const insets = useSafeAreaInsets()
   return (
     <ScrollView
@@ -12,6 +12,8 @@ export function Screen({ title, lede, children, onRefresh, refreshing, scrollRef
       style={{ flex: 1, backgroundColor: C.bg }}
       contentContainerStyle={{ paddingTop: insets.top + 14, paddingHorizontal: 16, paddingBottom: 24 }}
       keyboardShouldPersistTaps="handled"
+      onScroll={onScroll ? (e) => onScroll(e.nativeEvent.contentOffset.y) : undefined}
+      scrollEventThrottle={onScroll ? 100 : undefined}
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={C.teal} colors={[C.teal]} progressBackgroundColor={C.panel} /> : undefined}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>

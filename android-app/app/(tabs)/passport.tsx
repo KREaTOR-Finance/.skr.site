@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Pressable, View } from 'react-native'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Pressable, View, useWindowDimensions } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { api, friendly, type PassportView } from '@/lib/api'
 import { sol, solscanAcct } from '@/lib/format'
 import { store } from '@/lib/store'
 import { C } from '@/lib/theme'
+import { cue } from '@/lib/feedback'
 import { connectWallet, walletMessage } from '@/lib/wallet'
 import { Btn, Chip, ErrorState, H2, LinkText, Note, Panel, SearchBar, Skeleton, T } from '@/ui/kit'
 import { Screen } from '@/ui/screen'
@@ -33,6 +34,20 @@ export default function Passport() {
   const [myWallet, setMyWallet] = useState<string | null>(null)
   const [editMsg, setEditMsg] = useState<string | null>(null)
   const [connecting, setConnecting] = useState(false)
+  const [replay, setReplay] = useState(0)
+  const [picStatus, setPicStatus] = useState<'ok' | 'broken' | 'none'>('ok')
+  const [focused, setFocused] = useState(true)
+  const [cardVisible, setCardVisible] = useState(true)
+  const cardBox = useRef({ y: 0, h: 0 })
+  const winH = useWindowDimensions().height
+  const onScroll = useCallback(
+    (y: number) => {
+      const b = cardBox.current
+      const v = b.y < y + winH && b.y + b.h > y
+      setCardVisible((p) => (p === v ? p : v))
+    },
+    [winH],
+  )
 
   const load = useCallback(async (label: string) => {
     setErr(null)
@@ -100,6 +115,8 @@ export default function Passport() {
   useFocusEffect(
     useCallback(() => {
       store.wallet().then(setMyWallet)
+      setFocused(true)
+      return () => setFocused(false)
     }, []),
   )
 
@@ -114,9 +131,15 @@ export default function Passport() {
       const address = await connectWallet()
       await store.setWallet(address)
       setMyWallet(address)
-      if (address === owner) openEditor()
-      else setEditMsg(`This wallet (${address.slice(0, 4)}…${address.slice(-4)}) doesn't own ${view?.domain}. Only the wallet that holds the name can edit it. Nothing was signed.`)
+      if (address === owner) {
+        cue('success')
+        openEditor()
+      } else {
+        cue('error')
+        setEditMsg(`This wallet (${address.slice(0, 4)}…${address.slice(-4)}) doesn't own ${view?.domain}. Only the wallet that holds the name can edit it. Nothing was signed.`)
+      }
     } catch (e) {
+      cue('error')
       setEditMsg(walletMessage(e))
     } finally {
       setConnecting(false)
@@ -137,7 +160,7 @@ export default function Passport() {
     : null
 
   return (
-    <Screen title="Seeker Passport" lede="A card made only from what Solana says about a .skr name. Drag it to spin, tap it to flip." header={<Tutorial />} onRefresh={name ? () => load(name) : undefined} refreshing={false}>
+    <Screen title="Seeker Passport" lede="A card made only from what Solana says about a .skr name. Drag it to spin, tap it to flip." header={<Tutorial />} onRefresh={name ? () => load(name) : undefined} refreshing={false} onScroll={onScroll}>
       <SearchBar value={q} onChange={setQ} onSubmit={() => submit(q)} placeholder="Your name.skr or wallet" busy={loading} />
       {err ? <ErrorState message={err} onRetry={name ? () => load(name) : undefined} /> : null}
       {!name && !err && !loading ? (
@@ -166,17 +189,23 @@ export default function Passport() {
       ) : null}
       {view && facts ? (
         <>
-          <PassportCard d={facts} color={color} flipSignal={flip} />
+          <View onLayout={(e) => { cardBox.current = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height } }}>
+            <PassportCard d={facts} color={color} flipSignal={flip} replaySignal={replay} active={focused && cardVisible} onPicStatus={setPicStatus} />
+          </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', gap: 8 }} accessibilityLabel="Card color, preview only">
               {CARD_COLORS.map(([n, c], i) => (
-                <Pressable key={n} accessibilityRole="button" accessibilityLabel={n} accessibilityState={{ selected: i === color }} onPress={() => { setColor(i); store.setColor(i) }} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: c, borderWidth: 2, borderColor: i === color ? '#fff' : 'transparent' }} />
+                <Pressable key={n} accessibilityRole="button" accessibilityLabel={n} accessibilityState={{ selected: i === color }} onPress={() => { cue('toggle'); setColor(i); store.setColor(i) }} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: c, borderWidth: 2, borderColor: i === color ? '#fff' : 'transparent' }} />
               ))}
             </View>
-            <Chip label="Flip card" onPress={() => setFlip((f) => f + 1)} />
+            <View style={{ flexDirection: 'row' }}>
+              <Chip label="Stamps" cue={null} onPress={() => setReplay((r) => r + 1)} />
+              <Chip label="Flip card" cue={null} onPress={() => setFlip((f) => f + 1)} />
+            </View>
           </View>
           <Note>Color is a preview on this device only.</Note>
           {view.pictureStatus === 'unsupported' ? <Note>This picture link isn&apos;t supported, so you&apos;re seeing the SKR raven. Use a public https://, ipfs:// or ar:// image.</Note> : null}
+          {view.pictureStatus === 'ok' && picStatus === 'broken' ? <Note>The picture couldn&apos;t be loaded, so you&apos;re seeing the SKR raven. Check the Pic record on AllDomains.</Note> : null}
           {view.pictureStatus === 'missing' ? <Note>No picture is set, so you&apos;re seeing the SKR raven.</Note> : null}
           {view.profile?.unavailable ? <Note>Balances couldn&apos;t be read just now; pull down to refresh.</Note> : null}
 

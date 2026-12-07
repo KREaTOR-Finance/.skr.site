@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { loadFeedbackPrefs, warmFeedback } from '@/lib/feedback'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import * as SplashScreen from 'expo-splash-screen'
@@ -19,6 +20,9 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync().catch(() => {})
   }, [loaded, error])
+  useEffect(() => {
+    loadFeedbackPrefs().then(() => setTimeout(warmFeedback, 1500))
+  }, [])
   if (!loaded && !error) return null
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
@@ -38,6 +42,7 @@ export default function RootLayout() {
               <Stack.Screen name="safety" options={{ title: 'Safety' }} />
               <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
               <Stack.Screen name="terms" options={{ title: 'Terms' }} />
+              <Stack.Screen name="settings" options={{ title: 'Settings' }} />
               <Stack.Screen name="edit" options={{ title: 'Edit Passport', presentation: 'modal' }} />
             </Stack>
             <StatusBar style="light" />

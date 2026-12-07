@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 // Only non-secret things are kept on the device: the last name you looked up, the card color,
 // whether you've seen the tutorial, and the public address of the wallet you last connected.
-const K = { last: 'skr.last', color: 'skr.color', tutorial: 'skr.tutorial.v2', wallet: 'skr.wallet.public' }
+const K = { last: 'skr.last', color: 'skr.color', tutorial: 'skr.tutorial.v2', wallet: 'skr.wallet.public', trophies: 'skr.trophies.seen' }
 
 async function get(k: string) {
   try {
@@ -29,4 +29,22 @@ export const store = {
   setTutorialSeen: () => set(K.tutorial, '1'),
   wallet: () => get(K.wallet),
   setWallet: (v: string | null) => set(K.wallet, v),
+  // Which earned trophies were already celebrated, per name, so the reveal plays once.
+  seenTrophies: async (name: string): Promise<string[]> => {
+    try {
+      return JSON.parse((await get(K.trophies)) || '{}')[name] || []
+    } catch {
+      return []
+    }
+  },
+  setSeenTrophies: async (name: string, ids: string[]) => {
+    let all: Record<string, string[]> = {}
+    try {
+      all = JSON.parse((await get(K.trophies)) || '{}')
+    } catch {}
+    all[name] = ids
+    const keys = Object.keys(all)
+    if (keys.length > 200) delete all[keys[0]]
+    await set(K.trophies, JSON.stringify(all))
+  },
 }

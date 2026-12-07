@@ -1,6 +1,7 @@
 import React, { PropsWithChildren, useEffect, useState } from 'react'
 import { ActivityIndicator, Animated, Linking, Pressable, StyleSheet, Text, TextInput, TextProps, View, ViewStyle } from 'react-native'
 import { router } from 'expo-router'
+import { cue, type Cue } from '@/lib/feedback'
 import { C, F, SITE } from '@/lib/theme'
 
 export function open(url: string) {
@@ -53,22 +54,23 @@ export function Tag({ text, color = C.warn }: { text: string; color?: string }) 
   )
 }
 
-export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress?: () => void }) {
+export function Chip({ label, on, onPress, cue: c = 'tap' }: { label: string; on?: boolean; onPress?: () => void; cue?: Cue | null }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }} style={({ pressed }) => [s.chip, on && s.chipOn, pressed && { opacity: 0.7 }]}>
+    <Pressable android_disableSound onPress={onPress ? () => { if (c) cue(c); onPress() } : undefined} accessibilityRole="button" accessibilityState={{ selected: !!on }} style={({ pressed }) => [s.chip, on && s.chipOn, pressed && { opacity: 0.7 }]}>
       <Text style={{ color: on ? C.bg : C.text, fontFamily: F.sansMed, fontSize: 13 }}>{label}</Text>
     </Pressable>
   )
 }
 
-export function Btn({ title, onPress, kind = 'primary', disabled, busy, style }: { title: string; onPress?: () => void; kind?: 'primary' | 'ghost' | 'danger'; disabled?: boolean; busy?: boolean; style?: ViewStyle }) {
+export function Btn({ title, onPress, kind = 'primary', disabled, busy, style, cue: c = 'tap' }: { title: string; onPress?: () => void; kind?: 'primary' | 'ghost' | 'danger'; disabled?: boolean; busy?: boolean; style?: ViewStyle; cue?: Cue | null }) {
   const bg = kind === 'primary' ? C.teal : 'transparent'
   const fg = kind === 'primary' ? C.bg : kind === 'danger' ? C.bad : C.text
   return (
     <Pressable
       accessibilityRole="button"
+      android_disableSound
       disabled={disabled || busy}
-      onPress={onPress}
+      onPress={onPress ? () => { if (c) cue(c); onPress() } : undefined}
       style={({ pressed }) => [s.btn, { backgroundColor: bg, borderColor: kind === 'primary' ? C.teal : C.line, opacity: disabled ? 0.45 : pressed ? 0.75 : 1 }, style]}
     >
       {busy ? <ActivityIndicator color={fg} /> : <Text style={{ color: fg, fontFamily: F.sansBold, fontSize: 15 }}>{title}</Text>}
@@ -78,7 +80,7 @@ export function Btn({ title, onPress, kind = 'primary', disabled, busy, style }:
 
 export function LinkText({ children, url, onPress, size = 13.5 }: PropsWithChildren<{ url?: string; onPress?: () => void; size?: number }>) {
   return (
-    <Text accessibilityRole="link" onPress={onPress ?? (url ? () => open(url) : undefined)} style={{ color: C.teal, fontFamily: F.sansMed, fontSize: size }}>
+    <Text accessibilityRole="link" onPress={onPress || url ? () => { cue('tap'); if (onPress) onPress(); else if (url) open(url) } : undefined} style={{ color: C.teal, fontFamily: F.sansMed, fontSize: size }}>
       {children}
     </Text>
   )
@@ -100,7 +102,7 @@ export function SearchBar({ value, onChange, onSubmit, placeholder, busy }: { va
         style={s.input}
         accessibilityLabel={placeholder}
       />
-      <Pressable onPress={onSubmit} disabled={busy} style={({ pressed }) => [s.go, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel="Search">
+      <Pressable android_disableSound onPress={() => { cue('tap'); onSubmit() }} disabled={busy} style={({ pressed }) => [s.go, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel="Search">
         {busy ? <ActivityIndicator color={C.bg} size="small" /> : <Text style={{ color: C.bg, fontFamily: F.sansBold, fontSize: 14 }}>Go</Text>}
       </Pressable>
     </View>
@@ -125,6 +127,9 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  useEffect(() => {
+    cue('error')
+  }, [message])
   return (
     <Panel>
       <T>{message}</T>
@@ -153,6 +158,7 @@ export function Footer() {
         <LinkText size={12.5} onPress={() => router.push('/safety')}>Safety</LinkText>
         <LinkText size={12.5} onPress={() => router.push('/privacy')}>Privacy</LinkText>
         <LinkText size={12.5} onPress={() => router.push('/terms')}>Terms</LinkText>
+        <LinkText size={12.5} onPress={() => router.push('/settings')}>Settings</LinkText>
         <LinkText size={12.5} url={`${SITE}/quantum`}>Quantum</LinkText>
         <LinkText size={12.5} url={`${SITE}/support`}>Support</LinkText>
       </View>

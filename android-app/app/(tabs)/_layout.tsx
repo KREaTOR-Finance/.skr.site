@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'
 import { C, F } from '@/lib/theme'
+import { cue } from '@/lib/feedback'
 
 function Icon({ name, color }: { name: string; color: string }) {
   const p = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
@@ -30,6 +31,7 @@ function Icon({ name, color }: { name: string; color: string }) {
 export default function TabsLayout() {
   return (
     <Tabs
+      screenListeners={{ tabPress: () => cue('tab') }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: C.teal,
