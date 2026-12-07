@@ -32,13 +32,32 @@ export function mount(root, opts = {}) {
   const logo = new Image();
   logo.src = "/brand/raven-s.jpg";
   let picImg = null;
+  function gatewayPicture(url) {
+    const value = String(url || "").trim();
+    if (!value) return "";
+    if (/^(https?:\/\/|data:|javascript:|blob:)/i.test(value) && !/^https:\/\//i.test(value)) return "";
+    if (/^https:\/\//i.test(value)) return value;
+    const ipfs = value.match(/^ipfs:\/\/(?:ipfs\/)?([A-Za-z0-9._\-\/]+)$/i);
+    if (ipfs) return "https://ipfs.io/ipfs/" + ipfs[1].replace(/^\/+/, "");
+    if (/^Qm[1-9A-HJ-NP-Za-km-z]{44,}$/.test(value) || /^bafy[a-z0-9]+$/i.test(value)) return "https://ipfs.io/ipfs/" + value;
+    const ar = value.match(/^ar(?:weave|wv)?:\/\/([A-Za-z0-9_-]+)$/i);
+    if (ar) return "https://arweave.net/" + ar[1];
+    return "";
+  }
   function applyPicture(url) {
-    if (!url || !/^https:\/\//i.test(String(url))) { picImg = null; return; }
+    const src = gatewayPicture(url);
+    if (!src) { picImg = null; return; }
     const im = new Image();
     im.crossOrigin = "anonymous";
-    im.onload = () => { picImg = im; redraw(); };
-    im.onerror = () => { if (picImg === im) picImg = null; showPicTip("broken"); redraw(); };
-    im.src = url;
+    const timer = setTimeout(() => {
+      im.onload = im.onerror = null;
+      if (picImg === im) picImg = null;
+      showPicTip("broken");
+      redraw();
+    }, 8000);
+    im.onload = () => { clearTimeout(timer); picImg = im; redraw(); };
+    im.onerror = () => { clearTimeout(timer); if (picImg === im) picImg = null; showPicTip("broken"); redraw(); };
+    im.src = src;
   }
   if (data?.picture) applyPicture(data.picture);
 
@@ -209,10 +228,10 @@ export function mount(root, opts = {}) {
     if (!el) return;
     if (!kind || kind === "ok") { el.innerHTML = ""; return; }
     const text = kind === "unsupported"
-      ? "This name has a Pic record, but it isn't a public https:// image, so you're seeing the SKR raven. Set the Pic record to an https:// image URL on AllDomains."
+      ? "This name has a Pic record, but it isn't a public https, ipfs://, or ar:// image, so you're seeing the SKR raven. Set the Pic record to one of those on AllDomains."
       : kind === "broken"
-        ? "This name has a picture link, but the image couldn't be loaded, so you're seeing the SKR raven. Check the Pic record on AllDomains and use a public https:// image URL."
-        : "No profile picture is set, so you're seeing the SKR raven. If this is your name, set a Pic record on AllDomains.";
+        ? "This name has a picture link, but the image couldn't be loaded, so you're seeing the SKR raven. Check the Pic record on AllDomains and use a public https://, ipfs://, or ar:// image."
+        : "No profile picture is set, so you're seeing the SKR raven. If this is your name, set a Pic record on AllDomains to a public https://, ipfs://, or ar:// image.";
     el.innerHTML = `<p class="banner pp-pic-tip">${esc(text)}</p>`;
   }
   function friendlyFail(err) {

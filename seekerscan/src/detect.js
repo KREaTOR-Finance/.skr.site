@@ -4,6 +4,7 @@ import { base58Decode, isBase58 } from "./base58.js";
 export function detectQuery(raw) {
   const q = String(raw || "").trim().replace(/^https?:\/\/(www\.)?solscan\.io\/(tx|account)\//, "").replace(/[?#].*$/, "");
   if (!q) return { kind: "empty" };
+  // 63 is the DNS label max (RFC 1035) and the shared .skr limit used by host routing.
   if (/^[a-z0-9-]{1,63}(\.skr)$/i.test(q)) return { kind: "skr", name: q.toLowerCase() };
   if (/^[a-z0-9-]{1,63}\.skr\.site$/i.test(q)) return { kind: "skr", name: q.toLowerCase().replace(/\.site$/, "") };
   if (isBase58(q)) {

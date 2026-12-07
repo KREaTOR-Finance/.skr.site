@@ -1,6 +1,6 @@
 import { Connection, PublicKey } from "@solana/web3.js";
-import { getDomainKey, NameRecordHeader, TldParser } from "@onsol/tldparser";
-import { normalizeSkrLabel } from "./host";
+import { findNameHouse, findNftRecord, findTldHouse, getDomainKey, getMintOwner, NameRecordHeader, NftRecord, TldParser } from "@onsol/tldparser";
+import { normalizeSkrLabel, SKR_LABEL_MAX } from "./host";
 
 const DEFAULT_RPC_URL = "https://api.mainnet-beta.solana.com";
 const RECORDS_TO_READ = ["url", "Url", "template", "IPFS", "ARWV", "pic", "Pic"] as const;
@@ -21,6 +21,7 @@ export interface ForwardResolution {
   pictureStatus?: PictureStatus;
   expiresAt?: number | null;
   renewalWindow?: boolean;
+  wrapped?: boolean;
   message?: string;
 }
 
@@ -86,12 +87,97 @@ export function publicProfileUrl(domain: string): string {
 export const NAME_GRACE_MS = 45 * 24 * 60 * 60 * 1000;
 const NAME_OWNER_OFFSET = 8 + 32; // discriminator + parentName
 
-/** Safe picture for the Passport: only a public https:// image is drawn. */
+export const IPFS_GATEWAY = "https://ipfs.io/ipfs/";
+export const ARWEAVE_GATEWAY = "https://arweave.net/";
+
+function ipfsCid(value: string): string | undefined {
+  const proto = value.match(/^ipfs:\/\/(?:ipfs\/)?([A-Za-z0-9._\-\/]+)$/i);
+  if (proto) return proto[1].replace(/^\/+/, "");
+  if (/^Qm[1-9A-HJ-NP-Za-km-z]{44,}$/.test(value) || /^bafy[a-z0-9]+$/i.test(value)) return value;
+  return undefined;
+}
+
+function arweaveId(value: string): string | undefined {
+  const proto = value.match(/^ar(?:weave|wv)?:\/\/([A-Za-z0-9_-]+)$/i);
+  return proto?.[1];
+}
+
+/** Safe Passport picture: https, ipfs://, and ar:// (via public gateways). http and data URIs are rejected. */
 export function publicHttpsImage(url?: string | null): { picture?: string; pictureStatus: PictureStatus } {
   const value = (url ?? "").trim();
   if (!value) return { pictureStatus: "missing" };
+  if (/^(https?:\/\/|data:|javascript:|blob:)/i.test(value) && !/^https:\/\//i.test(value)) {
+    return { pictureStatus: "unsupported" };
+  }
   if (/^https:\/\//i.test(value)) return { picture: value, pictureStatus: "ok" };
+  const ipfs = ipfsCid(value);
+  if (ipfs) return { picture: `${IPFS_GATEWAY}${ipfs}`, pictureStatus: "ok" };
+  const ar = arweaveId(value);
+  if (ar) return { picture: `${ARWEAVE_GATEWAY}${ar}`, pictureStatus: "ok" };
   return { pictureStatus: "unsupported" };
+}
+
+/** PDA that owns a .skr name account while the name is wrapped as an AllDomains NFT. */
+export function skrNftRecordPda(nameAccount: PublicKey): PublicKey {
+  const [tldHouse] = findTldHouse(".skr");
+  const [nameHouse] = findNameHouse(tldHouse);
+  const [nftRecord] = findNftRecord(nameAccount, nameHouse);
+  return nftRecord;
+}
+
+export function isWrappedNameOwner(rawOwner: string, nameAccount: PublicKey): boolean {
+  return rawOwner === skrNftRecordPda(nameAccount).toBase58();
+}
+
+async function dasAssetOwner(mint: string): Promise<string | undefined> {
+  const key = (process.env.HELIUS_API_KEY || "").trim();
+  const fromList = (process.env.SOLANA_RPC_URLS || "")
+    .split(",")
+    .map((u) => u.trim())
+    .find((u) => u.includes("helius-rpc.com"));
+  const url = fromList || (key ? `https://mainnet.helius-rpc.com/?api-key=${key}` : "");
+  if (!url) return undefined;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getAsset", params: { id: mint } }),
+    });
+    if (!res.ok) return undefined;
+    const data = await res.json() as { result?: { ownership?: { owner?: string } } };
+    const owner = data?.result?.ownership?.owner;
+    return owner || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** If the name account owner is the wrap PDA, resolve the NFT holder wallet. */
+export async function resolveWrappedHolder(
+  connection: Connection,
+  nameAccount: PublicKey,
+  rawOwner: string,
+): Promise<{ owner?: string; wrapped: boolean }> {
+  if (!isWrappedNameOwner(rawOwner, nameAccount)) {
+    return { owner: rawOwner, wrapped: false };
+  }
+  try {
+    const holder = await getMintOwner(connection, skrNftRecordPda(nameAccount));
+    if (holder) return { owner: holder.toBase58(), wrapped: true };
+  } catch {
+    // Fall through to DAS.
+  }
+  try {
+    const rec = await NftRecord.fromAccountAddress(connection, skrNftRecordPda(nameAccount));
+    const mint = rec?.nftMintAccount?.toBase58();
+    if (mint) {
+      const dasOwner = await dasAssetOwner(mint);
+      if (dasOwner) return { owner: dasOwner, wrapped: true };
+    }
+  } catch {
+    // Still wrapped; holder unknown.
+  }
+  return { wrapped: true };
 }
 
 export function classifyNameAccount(input: {
@@ -150,7 +236,7 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
       status: "invalid",
       label: input,
       domain: input,
-      message: "That isn't a valid .skr name. Names use letters, numbers and hyphens, and can be up to 64 characters.",
+      message: `That isn't a valid .skr name. Names use letters, numbers and hyphens, and can be up to ${SKR_LABEL_MAX} characters.`,
     };
   }
 
@@ -169,9 +255,9 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
       // Read the owner from the account bytes so a library expiry quirk cannot hide a live holder.
       // The Passport always follows the wallet that currently owns the name on AllDomains.
       const header = NameRecordHeader.fromAccountInfo(accountInfo);
-      const owner = rawOwnerFromAccountData(Buffer.from(accountInfo.data));
+      const rawOwner = rawOwnerFromAccountData(Buffer.from(accountInfo.data));
       const expiresAtMs = header.expiresAt instanceof Date ? header.expiresAt.getTime() : 0;
-      const life = classifyNameAccount({ accountExists: true, owner, expiresAtMs });
+      const life = classifyNameAccount({ accountExists: true, owner: rawOwner, expiresAtMs });
       if (life.kind === "expired") {
         return {
           status: "expired",
@@ -180,7 +266,7 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
           message: "This .skr has expired. If it was yours, renew it on AllDomains.",
         };
       }
-      if (life.kind !== "passport" || !owner) {
+      if (life.kind !== "passport" || !rawOwner) {
         return {
           status: "empty",
           ...normalized,
@@ -188,6 +274,18 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
           message: "This .skr isn't claimed yet.",
         };
       }
+
+      const wrap = await resolveWrappedHolder(connection, domainKey.pubkey, rawOwner);
+      if (wrap.wrapped && !wrap.owner) {
+        return {
+          status: "error",
+          ...normalized,
+          wrapped: true,
+          expiresAt: expiresAtMs || null,
+          message: "This name is wrapped as an NFT, but we couldn't read who holds it right now. Try again, or unwrap it on AllDomains.",
+        };
+      }
+      const owner = wrap.owner || rawOwner;
 
       const pairs = await Promise.all(RECORDS_TO_READ.map(async (record) => [record, await readRecord(connection, normalized.domain, record)] as const));
       const records = Object.fromEntries(pairs);
@@ -207,6 +305,7 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
         pictureStatus: image.pictureStatus,
         expiresAt: expiresAtMs || null,
         renewalWindow: life.renewalWindow,
+        wrapped: wrap.wrapped,
       };
     });
   } catch {

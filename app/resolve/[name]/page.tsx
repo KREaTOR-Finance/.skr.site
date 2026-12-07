@@ -87,6 +87,35 @@ export default async function ResolvePage({
         />
       );
     }
+    if (edge === "wrapped") {
+      return (
+        <WildcardPassport
+          facts={{
+            name: "demo.skr",
+            address: "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa",
+            seeker: false,
+            liquid: 0,
+            staked: 0,
+            yieldEarned: 0,
+            sol: "—",
+            pictureStatus: "missing",
+            wrapped: true,
+          }}
+        />
+      );
+    }
+    if (edge === "wrapped-unknown") {
+      return (
+        <WildcardNotice
+          domain="demo.skr"
+          title="This wrapped name needs a second look"
+          body="This name is wrapped as an NFT, but we couldn't read who holds it right now. Records can't be edited while it's wrapped. Try again in a moment, or unwrap it on AllDomains."
+          searchName="demo.skr"
+          allDomainsLabel="Unwrap on AllDomains"
+          retry
+        />
+      );
+    }
   }
 
   const { name } = await params;
@@ -126,6 +155,7 @@ export default async function ResolvePage({
           picture: result.picture,
           pictureStatus: result.pictureStatus ?? (result.picture ? "ok" : "missing"),
           renewalWindow: result.renewalWindow,
+          wrapped: result.wrapped,
         }}
       />
     );
@@ -155,12 +185,25 @@ export default async function ResolvePage({
     );
   }
 
+  if (result.wrapped && !result.owner) {
+    return (
+      <WildcardNotice
+        domain={result.domain}
+        title="This wrapped name needs a second look"
+        body="This name is wrapped as an NFT, but we couldn't read who holds it right now. Records can't be edited while it's wrapped. Try again in a moment, or unwrap it on AllDomains."
+        searchName={result.domain}
+        allDomainsLabel="Unwrap on AllDomains"
+        retry
+      />
+    );
+  }
+
   if (result.status === "invalid") {
     return (
       <WildcardNotice
         domain={result.domain}
         title="That isn't a valid .skr name"
-        body={result.message ?? "Names use letters, numbers and hyphens, and can be up to 64 characters. Check the spelling and try again, or search on SKR.site."}
+        body={result.message ?? "Names use letters, numbers and hyphens, and can be up to 63 characters. Check the spelling and try again, or search on SKR.site."}
       />
     );
   }

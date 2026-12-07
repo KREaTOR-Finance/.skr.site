@@ -18,12 +18,12 @@ const STEPS = [
   {
     kicker: "3 of 4",
     title: "Make changes",
-    body: "The one change you can make today is the profile picture. On AllDomains, open the wallet that owns this name, go to your profile, tap Records under the name, and set the Pic record to a public https:// image URL. Come back and refresh — it usually shows up within a few seconds. Color and badge choices aren't available yet; they'll come later. SKR.site stays read-only: we never sign for you.",
+    body: "The one change you can make today is the profile picture. On AllDomains, open the wallet that owns this name, go to your profile, tap Records under the name, and set the Pic record to a public https:// image URL, or an ipfs:// or ar:// link. Come back and refresh — it usually shows up within a few seconds. Color and badge choices aren't available yet; they'll come later. SKR.site stays read-only: we never sign for you.",
   },
   {
     kicker: "4 of 4",
     title: "If something looks off",
-    body: "If a name isn't claimed or has expired, you'll get a clear card and a next step. If a name was transferred, this Passport follows whoever owns it on AllDomains today. No picture, or one that isn't a public https:// link, shows the SKR raven plus a short tip. A wallet with no SKR shows 0 balances and an empty trophy shelf — trophies are earned only. If Solana is slow or down, you'll get a retry message, not a raw error.",
+    body: "If a name isn't claimed or has expired, you'll get a clear card and a next step. If a name was transferred, this Passport follows whoever owns it on AllDomains today. No picture, or one that isn't a public https, ipfs://, or ar:// link, shows the SKR raven plus a short tip. A wallet with no SKR shows 0 balances and an empty trophy shelf — trophies are earned only. If Solana is slow or down, you'll get a retry message, not a raw error.",
   },
 ] as const;
 

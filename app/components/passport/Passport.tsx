@@ -38,7 +38,10 @@ export default function Passport() {
           <p className="pp-lede">A card made only from what Solana says about a wallet: its .skr name, the Seeker check and its SKR. Drag it to spin, tap it to flip.</p>
           <div className="pp-stage" id="pp-stage" />
           <div className="pp-tools">
-            <div className="pp-colors" id="pp-colors" role="group" aria-label="Card color" />
+            <div className="pp-color-wrap">
+              <div className="pp-colors" id="pp-colors" role="group" aria-label="Card color preview" />
+              <p className="pp-color-label">Preview only, not saved</p>
+            </div>
             <button type="button" className="chip" id="pp-flip">Flip card</button>
           </div>
           <p className="note" id="pp-gl-tip" hidden>This device isn&apos;t showing the 3D card, so you&apos;re seeing a flat version. Flip the card to see the back. You can still read every fact.</p>

@@ -43,3 +43,7 @@
   .pp .pp-tut-scrim{align-items:center;padding:24px}
   .pp .pp-tut{border-radius:20px}
 }
+
+.pp .pp-color-wrap{display:flex;flex-direction:column;gap:4px}
+.pp .pp-color-label{margin:0;font-size:11px;color:var(--muted);line-height:1.3}
+.pp .pp-wrap-note{margin:0 0 12px}
