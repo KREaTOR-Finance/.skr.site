@@ -102,3 +102,5 @@
 .ss .search input,.ss .search input[type=text],.ss .search input[type=search]{min-height:48px}
 .ss .settings input{min-height:44px}
 .ss .info p a,.ss .info li a{padding:12px 0}
+.ss .ss-foot .ss-credit{flex-basis:100%;margin:0;font-size:12px;color:#8f8f8f;line-height:1.4}
+.ss .ss-foot .ss-credit a{min-height:44px;padding:0 2px;color:#bdbdbd;text-decoration:underline;text-underline-offset:2px}

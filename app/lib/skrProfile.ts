@@ -54,6 +54,16 @@ function deriveUserStakePda(user: PublicKey, guardian: PublicKey, config: Public
   return pda;
 }
 
+/** The wallet's UserStake account with the (only) Solana Mobile guardian pool. */
+export function userStakePosition(walletAddress: string): string {
+  return deriveUserStakePda(
+    new PublicKey(walletAddress),
+    new PublicKey(SKR_DEFAULT_GUARDIAN),
+    new PublicKey(SKR_STAKE_CONFIG),
+    new PublicKey(SKR_STAKING_PROGRAM_ID),
+  ).toBase58();
+}
+
 async function readLiquid(connection: Connection, wallet: PublicKey, mint: PublicKey): Promise<number> {
   for (const programId of [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID]) {
     const ata = getAssociatedTokenAddressSync(mint, wallet, false, programId);

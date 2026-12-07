@@ -1,0 +1,111 @@
+/* Seeker Ecosystem live sections. SKR.site brand: teal #00c9a7 on #0a0a0a, chrome accents,
+   Syne for headings, Outfit for text, JetBrains Mono for numbers. */
+.ss .eco-sec{margin-top:14px}
+.ss .eco-sec .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ss .eco-sec .sec-head h2{margin:0}
+.ss .eco-sec .as-of{font-size:11.5px;color:#a3a3a3;text-align:right}
+.ss .eco-sec .note{margin:0 0 10px}
+.ss .eco-sec .sub-h{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--chrome);margin:18px 0 6px}
+.ss .eco-sec .state{padding:12px 4px;color:#c9c9c9}
+.ss .eco-jump{display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;padding:2px;scrollbar-width:none}
+.ss .eco-jump a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--chrome-light);font-size:13.5px;font-weight:600;text-decoration:none}
+.ss .eco-jump a:active{background:rgba(0,201,167,.14);color:var(--teal)}
+
+/* accuracy labels */
+.ss .acc{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 6px;border-radius:6px;font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;border:1px solid}
+.ss .acc-exact{color:var(--teal);border-color:rgba(0,201,167,.45)}
+.ss .acc-estimated{color:#e8c46b;border-color:rgba(232,196,107,.45)}
+.ss .acc-unavailable{color:#a3a3a3;border-color:rgba(163,163,163,.4)}
+.ss .src-line{margin:14px 0 0 !important;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:12.5px !important;line-height:1.55 !important;color:#a3a3a3 !important}
+.ss .src-line a{color:var(--teal);overflow-wrap:anywhere}
+.ss .src-line b{color:#e8c46b;font-weight:600}
+
+/* Vault */
+.ss .vault-top{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
+.ss .vault-art{width:112px;height:112px;flex:none;filter:drop-shadow(0 0 18px rgba(0,201,167,.18))}
+.ss .va-wave{animation:va-drift 9s linear infinite}
+.ss .va-wave2{animation-duration:14s;animation-direction:reverse}
+.ss .va-orbit{transform-origin:50px 50px;animation:va-spin 40s linear infinite}
+@keyframes va-drift{from{transform:translateX(0)}to{transform:translateX(60px)}}
+@keyframes va-spin{to{transform:rotate(360deg)}}
+.ss .vault-total{min-width:0}
+.ss .vault-total small{display:block;color:#a3a3a3;font-size:12.5px}
+.ss .vault-total b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em;color:#fff;line-height:1.15}
+.ss .vault-total b span{font-size:15px;color:var(--chrome)}
+.ss .vault-total .sub{display:block;font-size:12.5px;color:#c9c9c9;margin-top:4px}
+.ss .stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ss .stat-grid>div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(190,190,190,.12);min-width:0}
+.ss .stat-grid small{display:block;font-size:11.5px;color:#a3a3a3;line-height:1.3}
+.ss .stat-grid b{display:block;font-size:18px;font-weight:600;color:#fff;margin:3px 0 2px;white-space:nowrap}
+.ss .stat-grid .mini{font-size:11px;color:#a3a3a3}
+.ss .bands{list-style:none;margin:6px 0 4px;padding:0}
+.ss .bands li{display:grid;grid-template-columns:118px 1fr 64px;align-items:center;gap:8px;min-height:30px;font-size:13px;color:#dcdcdc}
+.ss .b-bar{height:8px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.ss .b-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--chrome),var(--teal))}
+.ss .b-n{text-align:right;font-size:12.5px}
+
+/* rows shared by queue, leaderboard, guardians, releases */
+.ss .queue,.ss .lb,.ss .flow,.ss .g-list,.ss .rel{list-style:none;margin:8px 0 0;padding:0}
+.ss .queue>li,.ss .flow>li,.ss .g-list>li,.ss .rel>li{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.ss .q-main,.ss .fl-main{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.ss .q-main b,.ss .fl-main b{font-weight:600;white-space:nowrap;color:#fff;font-size:14.5px}
+.ss .q-sub,.ss .fl-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:12.5px;color:#c9c9c9;margin-top:2px}
+.ss .who{display:inline-flex;align-items:center;min-height:36px;color:var(--chrome-light);font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
+.ss .who.mono{font-weight:500;font-size:13px}
+.ss a.who[href*=".skr.site"]{color:var(--teal)}
+.ss .rcpt{display:inline-flex;align-items:center;min-height:44px;color:var(--teal);font-weight:600;font-size:12.5px;text-decoration:none;margin-left:auto}
+.ss .ok{color:var(--teal)}
+.ss .no{color:#ff8a8a}
+
+/* Flow */
+.ss .fl-chips{margin:8px 0 0}
+.ss .fl-chips .chip{cursor:pointer}
+.ss .fl-chips .chip.on{color:#04110e;background:var(--teal);border-color:var(--teal)}
+.ss .fl-kind{font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--chrome)}
+.ss .fl-stake .fl-kind{color:var(--teal)}
+.ss .fl-withdraw .fl-kind{color:#ff8a8a}
+.ss .fl-unstake .fl-kind{color:#e8c46b}
+.ss .flow>li.pinned{border:1px solid rgba(0,201,167,.4);border-radius:14px;padding:10px 12px;background:rgba(0,201,167,.07)}
+
+/* Top stakers */
+.ss .eco-search{position:static;margin:4px 0 8px}
+.ss .find-res{padding:10px 12px;margin:0 0 6px;border-radius:14px;background:rgba(0,201,167,.07);border:1px solid rgba(0,201,167,.28)}
+.ss .lb>li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;min-height:44px;border-top:1px solid rgba(255,255,255,.06)}
+.ss .lb .who{max-width:100%}
+.ss .lb-rank{color:#a3a3a3;font-size:12.5px;text-align:right}
+.ss .lb b{font-weight:600;color:#fff;font-size:14px}
+
+/* Guardians */
+.ss .g-how{margin:4px 0 0 !important;font-size:12.5px !important;color:#a3a3a3 !important;line-height:1.45 !important}
+.ss .verdict{font-family:var(--font-mono);font-size:12.5px;margin-left:auto;white-space:nowrap}
+.ss .votes{list-style:none;margin:4px 0 0;padding:0}
+.ss .votes li{display:grid;grid-template-columns:minmax(0,1fr) 62px 52px auto;align-items:center;gap:6px;font-size:13px;color:#dcdcdc}
+.ss .votes .rcpt{font-size:12px}
+
+@media (max-width:360px){
+  .ss .bands li{grid-template-columns:96px 1fr 56px}
+  .ss .vault-art{width:92px;height:92px}
+  .ss .vault-total b{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ss .va-wave,.ss .va-orbit{animation:none}
+}
+
+/* Staking panel on the Passport and name.skr.site */
+.stk{margin-top:14px}
+.stk .stk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.stk .stk-grid>div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(190,190,190,.12);min-width:0}
+.stk small{display:block;font-size:11.5px;color:#a3a3a3}
+.stk b{display:block;font-family:var(--font-mono);font-size:17px;font-weight:600;color:#fff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk .acc{display:inline-block;margin-top:4px;padding:1px 6px;border-radius:6px;font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;border:1px solid}
+.stk .acc-exact{color:#00c9a7;border-color:rgba(0,201,167,.45)}
+.stk .acc-estimated{color:#e8c46b;border-color:rgba(232,196,107,.45)}
+.stk .acc-unavailable{color:#a3a3a3;border-color:rgba(163,163,163,.4)}
+.stk .stk-exit{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(232,196,107,.08);border:1px solid rgba(232,196,107,.35);font-size:13.5px;color:#f0e2bd}
+.stk .stk-src{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#a3a3a3}
+.stk .stk-src a{color:#00c9a7;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.ss .eco p a.inline{color:var(--teal);font-weight:600}
+.ss .eco .eco-sec ul,.ss .eco .eco-sec ol{padding-left:0;list-style:none}
+.ss .eco .eco-sec li{margin:0}
+.ss .fl-sub .rcpt,.ss .q-sub .rcpt{min-height:36px}
+.ss .src-line a,.ss .eco p a.inline{padding:12px 0}
