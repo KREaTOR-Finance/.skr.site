@@ -1,8 +1,14 @@
 const ROOT_HOSTS = new Set(["skr.site", "www.skr.site", "localhost", "127.0.0.1"]);
 
+/** DNS label max (RFC 1035). A longer label cannot be a valid name.skr.site host.
+ *  AllDomains does not document a different .skr limit; hashed names have no
+ *  shorter cap in @onsol/tldparser, so we use the DNS/hosting limit everywhere. */
+export const SKR_LABEL_MAX = 63;
+export const SKR_LABEL_RE = new RegExp(`^[a-z0-9-]{1,${SKR_LABEL_MAX}}$`);
+
 export function normalizeSkrLabel(value: string): string | null {
   const lower = value.trim().toLowerCase().replace(/\.skr$/, "");
-  if (!/^[a-z0-9-]{1,64}$/.test(lower)) return null;
+  if (!SKR_LABEL_RE.test(lower)) return null;
   return lower;
 }
 

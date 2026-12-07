@@ -4,7 +4,7 @@
 // rules are agreed. Ported from the passport preview (KREaTOR-Finance/skr-passport-preview).
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { resolveSkr, reverseSkr, getWallet } from "../seekerscan/client.js";
+import { reverseSkr, getWallet } from "../seekerscan/client.js";
 import { detectQuery } from "@/seekerscan/src/detect.js";
 import { formatRaw, shortAddress } from "@/seekerscan/src/format.js";
 
@@ -13,6 +13,12 @@ const LS = "skrPassport.v1";
 const W = 1024, H = 640, CW = 1.6, CH = 1.0;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = (n, d = 0) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+export function localChainDate(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
 
 export function mount(root, opts = {}) {
   // opts.locked / opts.data / opts.query: used on name.skr.site so the card is this holder only.
@@ -26,13 +32,32 @@ export function mount(root, opts = {}) {
   const logo = new Image();
   logo.src = "/brand/raven-s.jpg";
   let picImg = null;
+  function gatewayPicture(url) {
+    const value = String(url || "").trim();
+    if (!value) return "";
+    if (/^(https?:\/\/|data:|javascript:|blob:)/i.test(value) && !/^https:\/\//i.test(value)) return "";
+    if (/^https:\/\//i.test(value)) return value;
+    const ipfs = value.match(/^ipfs:\/\/(?:ipfs\/)?([A-Za-z0-9._\-\/]+)$/i);
+    if (ipfs) return "https://ipfs.io/ipfs/" + ipfs[1].replace(/^\/+/, "");
+    if (/^Qm[1-9A-HJ-NP-Za-km-z]{44,}$/.test(value) || /^bafy[a-z0-9]+$/i.test(value)) return "https://ipfs.io/ipfs/" + value;
+    const ar = value.match(/^ar(?:weave|wv)?:\/\/([A-Za-z0-9_-]+)$/i);
+    if (ar) return "https://arweave.net/" + ar[1];
+    return "";
+  }
   function applyPicture(url) {
-    if (!url || !/^https:\/\//i.test(String(url))) { picImg = null; return; }
+    const src = gatewayPicture(url);
+    if (!src) { picImg = null; return; }
     const im = new Image();
     im.crossOrigin = "anonymous";
-    im.onload = () => { picImg = im; redraw(); };
-    im.onerror = () => { if (picImg === im) picImg = null; };
-    im.src = url;
+    const timer = setTimeout(() => {
+      im.onload = im.onerror = null;
+      if (picImg === im) picImg = null;
+      showPicTip("broken");
+      redraw();
+    }, 8000);
+    im.onload = () => { clearTimeout(timer); picImg = im; redraw(); };
+    im.onerror = () => { clearTimeout(timer); if (picImg === im) picImg = null; showPicTip("broken"); redraw(); };
+    im.src = src;
   }
   if (data?.picture) applyPicture(data.picture);
 
@@ -75,7 +100,7 @@ export function mount(root, opts = {}) {
     const chips = !d ? ["SEARCH YOUR .SKR"] : [d.seeker && "SEEKER VERIFIED", d.name ? ".SKR HOLDER" : (d.liquid + d.staked > 0 && "SKR HOLDER"), d.staked > 0 && "SKR STAKER"].filter(Boolean);
     let x = 352; ctx.font = "700 18px Inter";
     chips.slice(0, 3).forEach((c) => { const w = ctx.measureText(c).width + 30; rr(ctx, x, 446, w, 40, 20); ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fill(); ctx.strokeStyle = a + "88"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = "#e8e8e8"; ctx.fillText(c, x + 15, 467); x += w + 10; });
-    ctx.font = '500 19px "JetBrains Mono"'; ctx.fillStyle = "#7d7d7d"; ctx.fillText(d ? `READ FROM SOLANA · ${new Date().toISOString().slice(0, 10)}` : "SKR.SITE/PASSPORT", 54, 592);
+    ctx.font = '500 19px "JetBrains Mono"'; ctx.fillStyle = "#7d7d7d"; ctx.fillText(d ? `READ FROM SOLANA · ${localChainDate()}` : "SKR.SITE/PASSPORT", 54, 592);
     ctx.strokeStyle = a + "99"; ctx.lineWidth = 3; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.arc(W - 80, H - 80, k * 12, -0.9, 0.9); ctx.stroke(); }
   }
   function drawBack(ctx) {
@@ -83,20 +108,28 @@ export function mount(root, opts = {}) {
     ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(18, 40, W - 36, 86);
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "800 34px Inter"; ctx.fillStyle = "#e8e8e8"; ctx.fillText("PASSPORT", 50, 84);
     ctx.font = '500 17px "JetBrains Mono"'; ctx.fillStyle = "#9a9a9a"; ctx.fillText("ISSUER SKR.SITE · READ-ONLY", 292, 86);
-    ctx.textAlign = "right"; ctx.font = "600 26px Inter"; ctx.fillStyle = a; ctx.fillText(d?.name || "you.skr", W - 50, 84);
+    ctx.textAlign = "right"; ctx.font = "600 26px Inter"; ctx.fillStyle = a; ctx.fillText(d?.name || (d?.address ? shortAddress(d.address) : "you.skr"), W - 50, 84);
     const rows = d ? [["SKR liquid", fmt(d.liquid, 2)], ["SKR staked", fmt(d.staked, 2)], ["Staking yield", fmt(d.yieldEarned, 2)], ["SOL", d.sol]] : [["SKR liquid", "—"], ["SKR staked", "—"], ["Staking yield", "—"], ["SOL", "—"]];
     rows.forEach(([k, v], i) => {
       const col = i % 2, row = Math.floor(i / 2), x = 50 + col * 470, y = 190 + row * 120;
       ctx.textAlign = "left"; ctx.font = "600 20px Inter"; ctx.fillStyle = "#9a9a9a"; ctx.fillText(k.toUpperCase(), x, y);
       ctx.font = '700 44px "JetBrains Mono"'; ctx.fillStyle = "#f0f0f0"; ctx.fillText(v, x, y + 50);
     });
-    ctx.textAlign = "left"; ctx.font = "600 19px Inter"; ctx.fillStyle = "#bdbdbd"; ctx.fillText("Stamps and trophies arrive in a later update.", 50, 470);
-    ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(18, 516, W - 36, 96);
+    ctx.textAlign = "left";
+    const slots = 5, sw = 70, sg = 16, sx0 = 50, sy = 424;
+    for (let i = 0; i < slots; i++) {
+      rr(ctx, sx0 + i * (sw + sg), sy, sw, 50, 12);
+      ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    const noSkr = d && Number(d.liquid || 0) + Number(d.staked || 0) + Number(d.yieldEarned || 0) <= 0;
+    ctx.font = "600 18px Inter"; ctx.fillStyle = "#bdbdbd";
+    ctx.fillText(noSkr ? "Trophies are earned only · none yet · no SKR in this wallet" : "Trophies are earned only · none yet", 50, 498);
+    ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(18, 520, W - 36, 92);
     const nm = (d?.name || "YOU.SKR").toUpperCase().replace(/[^A-Z0-9]/g, "<");
     const ad = (d?.address || "").toUpperCase().slice(0, 12) || "000000000000";
     ctx.font = '500 25px "JetBrains Mono"'; ctx.fillStyle = "#8f8f8f";
-    ctx.fillText(("P<SKR<" + nm + "<".repeat(44)).slice(0, 44), 46, 548);
-    ctx.fillText((ad + "<<SKR<<READ<ONLY" + "<".repeat(44)).slice(0, 44), 46, 584);
+    ctx.fillText(("P<SKR<" + nm + "<".repeat(44)).slice(0, 44), 46, 552);
+    ctx.fillText((ad + "<<SKR<<READ<ONLY" + "<".repeat(44)).slice(0, 44), 46, 588);
   }
 
   // ---------- 3D ----------
@@ -105,7 +138,8 @@ export function mount(root, opts = {}) {
   [frontC, backC].forEach((c) => { c.width = W; c.height = H; });
   const fctx = frontC.getContext("2d"), bctx = backC.getContext("2d");
   let renderer = null, scene, camera, card, frontTex, backTex, edgeMat; const sheen = [];
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { renderer = null; }
+  const forceFlat = opts.flat === true || (typeof location !== "undefined" && new URLSearchParams(location.search).get("flat") === "1");
+  try { if (!forceFlat) renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { renderer = null; }
   if (renderer) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     const el = renderer.domElement; el.tabIndex = 0; el.setAttribute("role", "img"); el.setAttribute("aria-label", "Your 3D passport card. Press Enter to flip, arrow keys to spin.");
@@ -129,8 +163,10 @@ export function mount(root, opts = {}) {
     face(frontTex, 0.0115, 0); face(backTex, -0.0115, Math.PI);
     stage.prepend(el);
   } else {
-    // No WebGL: show the flat front face so the card still works.
-    frontC.className = "pp-flat"; stage.prepend(frontC);
+    // No WebGL: show the flat front face so the card still works. Flip swaps in the back.
+    frontC.className = "pp-flat"; backC.className = "pp-flat"; backC.hidden = true;
+    stage.prepend(backC); stage.prepend(frontC);
+    const tip = $("#pp-gl-tip"); if (tip) tip.hidden = false;
   }
 
   function redraw() {
@@ -141,7 +177,16 @@ export function mount(root, opts = {}) {
 
   let rotY = 0, velY = 0, rotX = 0, target = 0, dragging = false, settling = true, raf = 0, last = performance.now(), T = 0;
   const nearest = (v) => Math.round(v / Math.PI) * Math.PI;
-  const flip = () => { target = nearest(rotY) + Math.PI; settling = true; velY = 0; };
+  let flatBack = false;
+  const flip = () => {
+    if (!renderer) {
+      flatBack = !flatBack;
+      frontC.hidden = flatBack;
+      backC.hidden = !flatBack;
+      return;
+    }
+    target = nearest(rotY) + Math.PI; settling = true; velY = 0;
+  };
   if (renderer) {
     const el = renderer.domElement; let sx, sy, lx, t0, moved;
     el.addEventListener("pointerdown", (e) => { dragging = true; settling = false; sx = lx = e.clientX; sy = e.clientY; t0 = performance.now(); moved = 0; el.setPointerCapture(e.pointerId); });
@@ -177,39 +222,111 @@ export function mount(root, opts = {}) {
   $("#pp-colors").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; state.color = +b.dataset.c; save(); root.querySelectorAll("#pp-colors button").forEach((x) => x.setAttribute("aria-pressed", x === b)); redraw(); });
   $("#pp-flip").addEventListener("click", flip);
   const status = (html) => ($("#pp-status").innerHTML = html);
+  const retryBtn = '<button type="button" class="pp-retry">Try again</button>';
+  function showPicTip(kind) {
+    const el = $("#pp-pic-tip");
+    if (!el) return;
+    if (!kind || kind === "ok") { el.innerHTML = ""; return; }
+    const text = kind === "unsupported"
+      ? "This name has a Pic record, but it isn't a public https, ipfs://, or ar:// image, so you're seeing the SKR raven. Set the Pic record to one of those on AllDomains."
+      : kind === "broken"
+        ? "This name has a picture link, but the image couldn't be loaded, so you're seeing the SKR raven. Check the Pic record on AllDomains and use a public https://, ipfs://, or ar:// image."
+        : "No profile picture is set, so you're seeing the SKR raven. If this is your name, set a Pic record on AllDomains to a public https://, ipfs://, or ar:// image.";
+    el.innerHTML = `<p class="banner pp-pic-tip">${esc(text)}</p>`;
+  }
+  function friendlyFail(err) {
+    const msg = String(err?.message || err || "");
+    if (/too many requests|rate-limited|429/i.test(msg)) {
+      status(`Solana is busy right now (rate limited). Wait a few seconds and try again. ${retryBtn}`);
+      return;
+    }
+    status(`We couldn't read this from Solana just now. Please try again in a moment. ${retryBtn}`);
+  }
+  async function readDomain(name) {
+    const res = await fetch(`/api/skr-domain?name=${encodeURIComponent(name)}`, { headers: { accept: "application/json" } });
+    if (res.status === 429) throw new Error("rate-limited");
+    if (!res.ok) throw new Error("unavailable");
+    return res.json();
+  }
 
   async function load(query) {
     const d = detectQuery(query);
-    if (d.kind !== "wallet" && d.kind !== "skr") { status("Type a .skr name or a wallet address."); return; }
+    if (d.kind !== "wallet" && d.kind !== "skr") {
+      status("That isn't a valid .skr name or wallet. Names use letters, numbers and hyphens, and can be up to 63 characters.");
+      return;
+    }
     status('<span class="spin"></span> Reading Solana…');
     try {
-      let address = d.address, name = null;
-      if (d.kind === "skr") { name = d.name.endsWith(".skr") ? d.name : `${d.name}.skr`; address = await resolveSkr(name); if (!address) { status(`${esc(name)} isn't registered yet, or it couldn't be found on AllDomains.`); return; } }
+      let address = d.address, name = null, picture = data?.picture || opts.data?.picture, pictureStatus = opts.data?.pictureStatus;
+      if (d.kind === "skr") {
+        name = d.name.endsWith(".skr") ? d.name : `${d.name}.skr`;
+        const resolved = await readDomain(name);
+        if (resolved.status === "invalid") { status(esc(resolved.message || "That isn't a valid .skr name.")); return; }
+        if (resolved.status === "expired") {
+          status(`${esc(name)} has expired on AllDomains, so there isn't a current owner to show. If it was yours, <a href="https://alldomains.id" target="_blank" rel="noopener">renew it on AllDomains</a>.`);
+          return;
+        }
+        if (resolved.status === "error") throw new Error("unavailable");
+        if (!resolved.owner) {
+          status(`${esc(name)} isn't claimed yet. You can look it up in SeekerScan, or claim it on <a href="https://alldomains.id" target="_blank" rel="noopener">AllDomains</a>.`);
+          return;
+        }
+        address = resolved.owner;
+        picture = resolved.picture || picture;
+        pictureStatus = resolved.pictureStatus || (picture ? "ok" : "missing");
+      }
       const [profile, w, rev] = await Promise.all([
-        fetch(`/api/skr-profile?wallet=${encodeURIComponent(address)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        getWallet(address).catch(() => null),
+        fetch(`/api/skr-profile?wallet=${encodeURIComponent(address)}`).then((r) => {
+          if (r.status === 429) throw new Error("rate-limited");
+          return r.ok ? r.json() : null;
+        }).catch((e) => { if (/rate-limited/i.test(String(e?.message))) throw e; return null; }),
+        getWallet(address).catch((e) => { if (/too many requests|429/i.test(String(e?.message))) throw new Error("rate-limited"); return null; }),
         name ? Promise.resolve(name) : reverseSkr(address),
       ]);
-      const picture = data?.picture || opts.data?.picture;
-      data = { name: rev, address, seeker: !!profile?.isSeeker, liquid: profile?.liquid || 0, staked: profile?.staked || 0, yieldEarned: profile?.yieldEarned || 0, sol: w?.balances ? formatRaw(w.balances.lamports, 9, { maxFraction: 3 }) : (data?.sol || "—"), picture };
-      if (picture && !picImg) applyPicture(picture);
+      if (!picture && rev) {
+        try {
+          const resolved = await readDomain(rev);
+          picture = resolved.picture || picture;
+          pictureStatus = resolved.pictureStatus || pictureStatus;
+        } catch {
+          // The wallet profile can still render without a picture record.
+        }
+      }
+      data = { name: rev, address, seeker: !!profile?.isSeeker, liquid: profile?.liquid || 0, staked: profile?.staked || 0, yieldEarned: profile?.yieldEarned || 0, sol: w?.balances ? formatRaw(w.balances.lamports, 9, { maxFraction: 3 }) : (data?.sol || "—"), picture, pictureStatus };
+      picImg = null;
+      if (picture) applyPicture(picture);
+      showPicTip(pictureStatus || (picture ? "ok" : (rev ? "missing" : "ok")));
+      const nameEl = $("#pp-manage-name"); if (nameEl && rev) nameEl.textContent = rev;
       if (!locked) {
         state.last = rev || address; save();
         if ($("#pp-q")) $("#pp-q").value = state.last;
-        history.replaceState(null, "", `/passport?q=${encodeURIComponent(state.last)}`);
+        const params = new URLSearchParams();
+        params.set("q", state.last);
+        if (new URLSearchParams(location.search).get("flat") === "1") params.set("flat", "1");
+        if (new URLSearchParams(location.search).get("tutorial") === "1") params.set("tutorial", "1");
+        history.replaceState(null, "", `/passport?${params.toString()}`);
       }
       redraw(); target = nearest(rotY); settling = true;
       const scan = locked ? "https://www.skr.site" : "";
       const activity = rev ? `${scan}/#/skr/${esc(rev)}` : `${scan}/#/w/${esc(address)}`;
-      const extra = profile ? "" : " SKR staking numbers couldn't be read right now.";
+      let extra = profile ? "" : " SKR staking numbers couldn't be read right now.";
+      if (profile && Number(profile.liquid || 0) + Number(profile.staked || 0) + Number(profile.yieldEarned || 0) <= 0) {
+        extra += " This wallet has no SKR yet. Trophies are earned only, so the shelf on the back is empty.";
+      }
       status(locked
         ? `Read live from Solana just now.${extra}`
         : `Read live from Solana just now. <a href="${activity}">See their activity in SeekerScan</a> · <a href="https://solscan.io/account/${esc(address)}" target="_blank" rel="noopener">View on Solscan</a>${extra}`);
     } catch (e) {
-      status(esc(e.message || String(e)));
+      friendlyFail(e);
     }
   }
   $("#pp-form")?.addEventListener("submit", (e) => { e.preventDefault(); $("#pp-q")?.blur(); load($("#pp-q").value.trim()); });
+  $("#pp-status")?.addEventListener("click", (e) => {
+    const btn = e.target.closest?.(".pp-retry");
+    if (!btn) return;
+    const q = $("#pp-q")?.value.trim() || opts.query || opts.data?.name || opts.data?.address || "";
+    if (q) load(q);
+  });
 
   const start = locked ? (opts.query || opts.data?.name || opts.data?.address) : (new URLSearchParams(location.search).get("q") || state.last);
   Promise.race([Promise.all([new Promise((r) => { logo.onload = r; logo.onerror = r; }), document.fonts.load('800 60px Inter'), document.fonts.load('500 20px "JetBrains Mono"')]), new Promise((r) => setTimeout(r, 2500))]).then(() => {

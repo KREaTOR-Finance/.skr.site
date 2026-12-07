@@ -23,3 +23,14 @@ test("amount formatting", () => {
   assert.equal(formatRaw(4015361179n, 9), "4.0153");
   assert.equal(formatRaw(-7500n, 9), "-0.0000075");
 });
+
+test("search accepts a 63-character .skr label and rejects 64", () => {
+  const ok = "a".repeat(63);
+  const tooLong = "a".repeat(64);
+  assert.deepEqual(detectQuery(`${ok}.skr`), { kind: "skr", name: `${ok}.skr` });
+  assert.equal(detectQuery(`${tooLong}.skr`).kind, "invalid");
+  // A 63-char hyphenated label is a .skr guess; 64 is invalid.
+  const hyphenated = `${"b".repeat(62)}-`;
+  assert.equal(detectQuery(hyphenated).kind, "skr");
+  assert.equal(detectQuery(`${hyphenated}x`).kind, "invalid");
+});
