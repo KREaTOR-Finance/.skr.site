@@ -1,7 +1,7 @@
 {
   "name": "skr-site-android",
   "main": "./index.js",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "scripts": {
     "android": "expo run:android",
     "prebuild": "expo prebuild -p android --clean",

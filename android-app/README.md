@@ -5,7 +5,7 @@ Independent community app. Not affiliated with or endorsed by Solana Mobile, Sol
 Built from the official Solana Mobile template (`solana-mobile create --template expo-web3js-minimal`,
 Apache-2.0, see `LICENSE-solana-mobile-template`).
 
-- Package `site.skr.seekerscan`, version 2.0.1 (versionCode 201), updates the 1.0.0 dApp Store build.
+- Package `site.skr.seekerscan`, version 2.0.2 (versionCode 202), updates the 1.0.0 dApp Store build.
 - Tabs: Ecosystem, SeekerScan, Passport. Safety / Privacy / Terms screens, first-run tutorial.
 - All data comes from the public `https://www.skr.site/api/*` routes. No RPC key is in the app.
 - Wallet: Mobile Wallet Adapter only (`@solana-mobile/mobile-wallet-adapter-protocol-web3js`), e.g. Seed Vault.
@@ -16,6 +16,12 @@ Apache-2.0, see `LICENSE-solana-mobile-template`).
   `tests/android-app-parity.test.ts`).
 - Permissions: `INTERNET`, `VIBRATE` (haptics), plus `ACCESS_NETWORK_STATE` added by React Native.
   Microphone, storage, overlay, notifications, foreground service and wake lock are blocked in `app.json`.
+
+## 2.0.2: edits stay in SKR.site
+
+- The picture notes on the Passport tab now end with **Edit your picture**, which opens the in-app editor for the
+  owner (or starts the owner check). No screen sends people to AllDomains to make changes.
+- Wrapped names: "This name is wrapped as an NFT, so SKR.site can't edit its records." (kept in sync with the web).
 
 ## 2.0.1: 3D Passport, haptics and sounds
 

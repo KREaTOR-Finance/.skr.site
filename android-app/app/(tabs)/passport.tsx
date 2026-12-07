@@ -204,9 +204,9 @@ export default function Passport() {
             </View>
           </View>
           <Note>Color is a preview on this device only.</Note>
-          {view.pictureStatus === 'unsupported' ? <Note>This picture link isn&apos;t supported, so you&apos;re seeing the SKR raven. Use a public https://, ipfs:// or ar:// image.</Note> : null}
-          {view.pictureStatus === 'ok' && picStatus === 'broken' ? <Note>The picture couldn&apos;t be loaded, so you&apos;re seeing the SKR raven. Check the Pic record on AllDomains.</Note> : null}
-          {view.pictureStatus === 'missing' ? <Note>No picture is set, so you&apos;re seeing the SKR raven.</Note> : null}
+          {view.pictureStatus === 'unsupported' ? <Note>This picture link isn&apos;t supported, so you&apos;re seeing the SKR raven. Use a public https://, ipfs:// or ar:// image.{!view.wrapped ? <>{' '}<LinkText size={12.5} onPress={isMine ? openEditor : checkOwnership}>Edit your picture</LinkText></> : null}</Note> : null}
+          {view.pictureStatus === 'ok' && picStatus === 'broken' ? <Note>The picture couldn&apos;t be loaded, so you&apos;re seeing the SKR raven.{!view.wrapped ? <>{' '}<LinkText size={12.5} onPress={isMine ? openEditor : checkOwnership}>Edit your picture</LinkText></> : null}</Note> : null}
+          {view.pictureStatus === 'missing' ? <Note>No picture is set, so you&apos;re seeing the SKR raven.{!view.wrapped ? <>{' '}<LinkText size={12.5} onPress={isMine ? openEditor : checkOwnership}>Edit your picture</LinkText></> : null}</Note> : null}
           {view.profile?.unavailable ? <Note>Balances couldn&apos;t be read just now; pull down to refresh.</Note> : null}
 
           <Panel style={{ marginTop: 12 }}>
@@ -232,7 +232,7 @@ export default function Passport() {
           <Panel>
             <H2>Edit this Passport</H2>
             {view.wrapped ? (
-              <T muted>This name is wrapped as an NFT. AllDomains only allows record edits on unwrapped names, so unwrap it on AllDomains first.</T>
+              <T muted>This name is wrapped as an NFT, so SKR.site can&apos;t edit its records.</T>
             ) : isMine ? (
               <>
                 <T muted size={13.5}>You own {view.domain}. Change its picture and socials. You&apos;ll see exactly what changes and what it costs before your wallet asks you to approve.</T>
