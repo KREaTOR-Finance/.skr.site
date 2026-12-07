@@ -8,6 +8,7 @@ import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import MakeChanges, { PictureTip, type PictureStatus } from "./MakeChanges";
+import type { Earned } from "@/app/lib/passportEarned";
 import StakingPanel from "../eco/StakingPanel";
 
 const HOME = "https://www.skr.site";
@@ -22,6 +23,7 @@ export type PassportFacts = {
   sol: string;
   picture?: string;
   pictureStatus?: PictureStatus;
+  earned?: Earned[];
 };
 
 // Locked Passport for a claimed name.skr.site: no search, no editing, no wallet connect.
