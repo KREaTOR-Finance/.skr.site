@@ -75,8 +75,8 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ nam
                 <div style={{ fontSize: 16, color: "#8a8a8a", textTransform: "uppercase", letterSpacing: 1 }}>Staked</div>
                 <div style={{ fontFamily: "ui-monospace, monospace", fontWeight: 700 }}>{formatSkr(profile.staked)}</div>
               </div>
-              {profile.isSeeker ? (
-                <div style={{ display: "flex", alignItems: "flex-end", color: "#00c9a7", fontWeight: 700 }}>SEEKER</div>
+              {profile.sgt === "yes" ? (
+                <div style={{ display: "flex", alignItems: "flex-end", color: "#00c9a7", fontWeight: 700 }}>SGT HOLDER</div>
               ) : null}
             </div>
           ) : null}

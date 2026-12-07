@@ -5,6 +5,7 @@ import "../seekerscan/seekerscan.css";
 import "../seekerscan/extra.css";
 import "./passport.css";
 import AppNav from "../seekerscan/AppNav";
+import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import MakeChanges from "./MakeChanges";
 
@@ -49,10 +50,7 @@ export default function Passport() {
           <div id="pp-pic-tip" />
           <MakeChanges />
         </main>
-        <footer className="ss-foot">
-          <span>SKR.site · read-only, never signs</span>
-          <span><a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/terms">Terms</a></span>
-        </footer>
+        <Foot />
       </div>
     </div>
   );

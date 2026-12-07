@@ -1,7 +1,8 @@
 "use client";
 
+import { canvasFonts, loadCanvasFonts } from "./passport/fonts.js";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { publicProfileUrl } from "@/app/lib/resolver";
+import { publicProfileUrl } from "@/app/lib/profileUrl";
 import { formatSkr, shortenWallet, skrStatRows, type SkrProfile } from "@/app/lib/skrProfile";
 
 const POLL_MS = 25_000;
@@ -22,15 +23,11 @@ function cooldownLabel(endsAt: number | null): string | null {
 
 async function saveCardPng(name: string, total: string, wallet: string) {
   try {
-    await Promise.all([
-      document.fonts.load("700 28px Inter"),
-      document.fonts.load("600 18px Inter"),
-      document.fonts.load("700 96px \"JetBrains Mono\""),
-      document.fonts.load("500 22px \"JetBrains Mono\""),
-    ]);
+    await loadCanvasFonts([[800, 28, "display"], [500, 18, "sans"], [700, 96, "mono"], [500, 22, "mono"]]);
   } catch {
     // Fall back to the system stack if the font files cannot load.
   }
+  const fonts = canvasFonts();
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
   canvas.height = 630;
@@ -49,18 +46,18 @@ async function saveCardPng(name: string, total: string, wallet: string) {
   ctx.roundRect(48, 48, 1104, 534, 28);
   ctx.stroke();
   ctx.fillStyle = "#00c9a7";
-  ctx.font = "700 28px Inter, system-ui, sans-serif";
+  ctx.font = `800 28px ${fonts.display}`;
   ctx.fillText(`${name}`, 88, 130);
   ctx.fillStyle = "#888888";
-  ctx.font = "600 18px Inter, system-ui, sans-serif";
+  ctx.font = `500 18px ${fonts.sans}`;
   ctx.fillText("SEEKER ID", 88, 168);
   ctx.fillStyle = "#f0f0f0";
-  ctx.font = "700 96px \"JetBrains Mono\", ui-monospace, monospace";
+  ctx.font = `700 96px ${fonts.mono}`;
   ctx.fillText(total, 88, 320);
   ctx.fillStyle = "#888888";
-  ctx.font = "500 22px Inter, system-ui, sans-serif";
+  ctx.font = `500 22px ${fonts.sans}`;
   ctx.fillText("SKR", 88, 360);
-  ctx.font = "500 22px \"JetBrains Mono\", ui-monospace, monospace";
+  ctx.font = `500 22px ${fonts.mono}`;
   ctx.fillText(wallet, 88, 520);
   canvas.toBlob((blob) => {
     if (!blob) return;
@@ -117,7 +114,7 @@ export default function SeekerIdCard({
     <section className="panel card-glow resolver-card seeker-id-card">
       <div className="seeker-id-top">
         <span className="chip">{domain}</span>
-        {profile.isSeeker ? <span className="chip">SEEKER</span> : null}
+        {profile.sgt === "yes" ? <span className="chip">SGT HOLDER</span> : null}
       </div>
       {picture ? (
         // eslint-disable-next-line @next/next/no-img-element

@@ -8,12 +8,12 @@ const STEPS = [
   {
     kicker: "1 of 4",
     title: "What you're looking at",
-    body: "This is a Seeker Passport. The front shows the .skr name, the wallet that owns it, and a picture if one is set. The chips, like Seeker verified or .skr holder, are earned from what Solana says — nobody picks them. Drag the card to spin, or tap it to flip and see SKR and SOL balances.",
+    body: "This is a Seeker Passport. The front shows the .skr name, the wallet that owns it, and a picture if one is set. The chips are earned from what Solana says. SGT holder shows only when the wallet holds a Seeker Genesis Token, and nobody picks them. Drag the card to spin, or tap it to flip and see SKR and SOL balances.",
   },
   {
     kicker: "2 of 4",
     title: "Where this comes from",
-    body: "Every fact is read from Solana. The name and picture come from AllDomains records. Balances and the Seeker check come through skr.site's servers. Nothing is typed in by hand, and this page never asks you to connect a wallet or sign. Use View on Solscan or See their activity in SeekerScan to check the same facts on the explorer.",
+    body: "Every fact is read from Solana. The name and picture come from AllDomains records. Balances and the Seeker Genesis Token check are read through skr.site's servers. Nothing is typed in by hand, and this page never asks you to connect a wallet or sign. Use View on Solscan or See their activity in SeekerScan to check the same facts on the explorer.",
   },
   {
     kicker: "3 of 4",
@@ -23,7 +23,7 @@ const STEPS = [
   {
     kicker: "4 of 4",
     title: "If something looks off",
-    body: "If a name isn't claimed or has expired, you'll get a clear card and a next step. If a name was transferred, this Passport follows whoever owns it on AllDomains today. No picture, or one that isn't a public https, ipfs://, or ar:// link, shows the SKR raven plus a short tip. A wallet with no SKR shows 0 balances and an empty trophy shelf — trophies are earned only. If Solana is slow or down, you'll get a retry message, not a raw error.",
+    body: "Here is what you may see. Unclaimed: the name has no owner yet. Invalid: the name has letters, numbers and hyphens only, up to 63 characters. No picture: you see the SKR raven and a short tip. Lookup busy or down: you get a retry button, never a raw error. No 3D: if your device can't draw the 3D card, you get a flat card you can still flip.",
   },
 ] as const;
 

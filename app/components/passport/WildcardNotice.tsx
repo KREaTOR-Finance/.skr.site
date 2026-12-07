@@ -2,6 +2,7 @@ import "../seekerscan/seekerscan.css";
 import "../seekerscan/extra.css";
 import "./passport.css";
 import AppNav from "../seekerscan/AppNav";
+import Foot from "../seekerscan/Foot";
 import { ALLDOMAINS_URL } from "./constants";
 import ReloadButton from "./ReloadButton";
 
@@ -42,10 +43,7 @@ export default function WildcardNotice({
             </p>
           </section>
         </main>
-        <footer className="ss-foot">
-          <span>SKR.site · read-only, never signs</span>
-          <span><a href={`${HOME}/privacy`}>Privacy</a> · <a href={`${HOME}/support`}>Support</a> · <a href={`${HOME}/terms`}>Terms</a></span>
-        </footer>
+        <Foot base={HOME} />
       </div>
     </div>
   );

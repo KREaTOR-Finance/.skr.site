@@ -5,6 +5,7 @@ import "../seekerscan/seekerscan.css";
 import "../seekerscan/extra.css";
 import "./passport.css";
 import AppNav from "../seekerscan/AppNav";
+import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import MakeChanges, { PictureTip, type PictureStatus } from "./MakeChanges";
 
@@ -13,15 +14,13 @@ const HOME = "https://www.skr.site";
 export type PassportFacts = {
   name: string;
   address: string;
-  seeker: boolean;
+  sgt: boolean;
   liquid: number;
   staked: number;
   yieldEarned: number;
   sol: string;
   picture?: string;
   pictureStatus?: PictureStatus;
-  renewalWindow?: boolean;
-  wrapped?: boolean;
 };
 
 // Locked Passport for a claimed name.skr.site: no search, no editing, no wallet connect.
@@ -47,7 +46,7 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
         <AppNav active="passport" base={HOME} />
         <main>
           <div className="pp-heading">
-            <h1 className="pp-title display">{facts.name}</h1>
+            <h1 className="pp-title display" style={{ fontSize: Math.round(Math.max(15, Math.min(30, 320 / (facts.name.length * 0.92)))), overflowWrap: "anywhere" }}>{facts.name}</h1>
             <PassportTutorial />
           </div>
           <p className="pp-lede">A read-only Seeker Passport made only from what Solana says about this name. Drag the card to spin, tap it to flip. Nothing to connect, nothing to sign.</p>
@@ -66,17 +65,9 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
           </p>
           <p className="note" id="pp-status">Reading Solana…</p>
           <div id="pp-pic-tip"><PictureTip status={facts.pictureStatus} /></div>
-          <MakeChanges
-            domain={facts.name}
-            followsOwner
-            renewalWindow={facts.renewalWindow}
-            wrapped={facts.wrapped}
-          />
+          <MakeChanges domain={facts.name} />
         </main>
-        <footer className="ss-foot">
-          <span>SKR.site · read-only, never signs</span>
-          <span><a href={`${HOME}/privacy`}>Privacy</a> · <a href={`${HOME}/support`}>Support</a> · <a href={`${HOME}/terms`}>Terms</a></span>
-        </footer>
+        <Foot base={HOME} />
       </div>
     </div>
   );

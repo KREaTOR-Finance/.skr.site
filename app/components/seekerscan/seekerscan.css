@@ -3,14 +3,14 @@
    signatures and fees. Both SIL OFL 1.1, bundled in the app (CSP: font-src 'self'). */
 .ss{--bg:#0a0a0a;--teal:#00c9a7;--teal-glow:rgba(0,201,167,.3);--chrome:#bebebe;--chrome-light:#e8e8e8;--chrome-deep:#2a2d2c;--card:rgba(255,255,255,.05);--border:rgba(190,190,190,.18);--text:#f0f0f0;--muted:#9a9a9a;--bad:#ff6b6b;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
 .ss, .ss *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.ss,.ss{margin:0;height:100%;background:#000;color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+.ss,.ss{margin:0;height:100%;background:#000;color:var(--text);font-family:var(--font-sans);font-size:16px;-webkit-font-smoothing:antialiased}
 .ss h1,.ss h2,.ss h3{font-style:normal;font-weight:700;letter-spacing:-.02em}
 .ss button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 .ss a{color:inherit}
 .ss :focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:10px}
 .ss .app{width:100%;max-width:480px;min-height:100dvh;margin:0 auto;background:radial-gradient(120% 50% at 15% 0%,rgba(0,201,167,.10),transparent 60%),var(--bg);display:flex;flex-direction:column}
-.ss .display{font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:800;letter-spacing:-.035em}
-.ss .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ss .display{font-family:var(--font-display);font-style:normal;font-weight:800;letter-spacing:-.035em}
+.ss .mono{font-family:var(--font-mono);font-size:.92em;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .ss .muted{color:var(--muted)}
 .ss .top{display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 12px) 16px 8px}
 .ss .brand{display:flex;align-items:center;gap:8px;font-size:20px}
@@ -39,7 +39,7 @@
 .ss .bal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .ss .bal div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035)}
 .ss .bal small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
-.ss .bal b{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:17px;font-weight:600}
+.ss .bal b{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:17px;font-weight:600}
 .ss .card{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:15px 15px 13px;margin-bottom:10px}
 .ss .type{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(0,201,167,.12);border:1px solid rgba(0,201,167,.45);color:var(--teal)}
 .ss .type svg{width:20px;height:20px}
@@ -74,7 +74,7 @@
 .ss .banner{padding:11px 13px;border-radius:14px;background:rgba(190,190,190,.07);border:1px solid var(--border);font-size:13px;line-height:1.45;margin:10px 0;color:var(--chrome-light)}
 .ss .settings h2{font-size:18px;margin:4px 0 6px}
 .ss .settings label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
-.ss .settings input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--border);background:#111;color:var(--text);font-family:"JetBrains Mono",monospace;font-size:14px}
+.ss .settings input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--border);background:#111;color:var(--text);font-family:var(--font-mono);font-size:14px}
 .ss .row{display:flex;gap:8px;margin-top:10px}
 .ss .btn{flex:1;min-height:46px;border-radius:13px;font-weight:700;background:var(--teal);color:#04110e}
 .ss .btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}

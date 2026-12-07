@@ -4,9 +4,10 @@ import { useEffect, useRef } from "react";
 import "./seekerscan.css";
 import "./extra.css";
 import AppNav from "./AppNav";
+import Foot from "./Foot";
 
-// SeekerScan explorer + SKR metrics, mounted as a small vanilla module so it reuses the round-one
-// parser and renderer exactly (seekerscan/src). Hash routes: #/w/<wallet>, #/tx/<sig>, #/skr/<name>, #/metrics.
+// SeekerScan explorer, mounted as a small vanilla module so it reuses the round-one
+// parser and renderer exactly (seekerscan/src). Hash routes: #/w/<wallet>, #/tx/<sig>, #/skr/<name>.
 export default function SeekerScan() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -29,11 +30,8 @@ export default function SeekerScan() {
           <input id="ss-q" type="search" inputMode="search" spellCheck={false} autoCapitalize="off" placeholder="Wallet, transaction or name.skr" aria-label="Search a wallet, transaction or .skr name" />
           <button type="submit" className="go" aria-label="Search">Go</button>
         </form>
-        <main id="ss-main"><div className="state"><div className="spinner" />Loading…</div></main>
-        <footer className="ss-foot">
-          <span>SKR.site · read-only, never signs</span>
-          <span><a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/terms">Terms</a></span>
-        </footer>
+        <main id="ss-main"><div className="sk-wrap" role="status"><span className="sr">Loading</span><span className="sk sk-title" /><span className="sk sk-line w80" /><span className="sk sk-line w60" /><span className="sk sk-card" /></div></main>
+        <Foot />
       </div>
     </div>
   );
