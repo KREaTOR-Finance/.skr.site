@@ -1,92 +1,104 @@
-import Image from "next/image";
-import Link from "next/link";
-import SeekerIdCard from "@/app/components/SeekerIdCard";
-import SiteHeader from "@/app/components/SiteHeader";
-import SiteFooter from "@/app/components/SiteFooter";
-import { resolveSkrDomain, studioUrl } from "@/app/lib/resolver";
+import type { Metadata } from "next";
+import WildcardPassport from "@/app/components/passport/WildcardPassport";
+import WildcardNotice from "@/app/components/passport/WildcardNotice";
+import { resolveSkrDomain, wildcardKind } from "@/app/lib/resolver";
 import { loadSkrProfile } from "@/app/lib/skrProfile";
+import { getBalances } from "@/seekerscan/src/api.js";
+import { formatRaw } from "@/seekerscan/src/format.js";
+
+export const dynamic = "force-dynamic";
+
+function profileUrl(label: string) {
+  return `https://${label}.skr.site`;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ name: string }> }): Promise<Metadata> {
+  const { name } = await params;
+  const result = await resolveSkrDomain(name);
+  const url = profileUrl(result.label || name);
+  if (wildcardKind(result) === "passport" && result.owner) {
+    const title = `${result.domain} · Seeker Passport`;
+    const description = `The read-only Seeker Passport for ${result.domain}, built only from on-chain facts. Never connects or signs.`;
+    return {
+      title: { absolute: title },
+      description,
+      alternates: { canonical: url },
+      openGraph: { title, description, url, siteName: "SKR.site", type: "website" },
+      twitter: { card: "summary_large_image", title, description },
+    };
+  }
+  const unclaimed = wildcardKind(result) === "unclaimed";
+  const title = unclaimed ? `${result.domain} isn't claimed yet` : result.domain;
+  const description = unclaimed
+    ? `${result.domain} isn't claimed yet. SKR.site is a read-only Seeker Passport and explorer.`
+    : (result.message ?? "This .skr name could not be looked up right now.");
+  return {
+    title: { absolute: `${title} · SKR.site` },
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "SKR.site", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function ResolvePage({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   const result = await resolveSkrDomain(name);
-  const title = result.status === "published"
-    ? `${result.domain} is live`
-    : result.status === "empty"
-      ? result.domain
-      : "This .skr needs a second look";
+  const kind = wildcardKind(result);
 
-  if (result.status === "published" && result.url) {
+  if (kind === "passport" && result.owner) {
+    const [profile, sol] = await Promise.all([
+      loadSkrProfile(result.owner).catch(() => ({
+        wallet: result.owner!,
+        liquid: 0,
+        staked: 0,
+        yieldEarned: 0,
+        unstaking: 0,
+        total: 0,
+        guardian: null,
+        cooldownEndsAt: null,
+        isSeeker: false,
+        updatedAt: 0,
+        unavailable: true,
+      })),
+      getBalances(result.owner)
+        .then((b) => formatRaw(b.lamports, 9, { maxFraction: 3 }))
+        .catch(() => "—"),
+    ]);
+    // Published URL records, if any, are ignored: name.skr.site always shows this Passport.
     return (
-      <main className="resolver-shell resolver-frame-shell">
-        <div className="ambient ambient-a" />
-        <div className="ambient ambient-b" />
-        <SiteHeader />
-        <section className="resolver-toolbar">
-          <div>
-            <span className="chip">Live .skr page</span>
-            <h1>{result.domain}</h1>
-          </div>
-          <div className="row">
-            <a className="btn btn-ghost btn-sm" href={studioUrl(result.domain)}>Open Studio</a>
-            <a className="btn btn-primary btn-sm" href={result.url} target="_blank" rel="noopener noreferrer">Open page</a>
-          </div>
-        </section>
-        <iframe
-          title={`${result.domain} public page`}
-          className="resolver-frame"
-          src={result.url}
-          sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"
-        />
-        <SiteFooter />
-      </main>
+      <WildcardPassport
+        facts={{
+          name: result.domain,
+          address: result.owner,
+          seeker: !!profile.isSeeker,
+          liquid: profile.liquid,
+          staked: profile.staked,
+          yieldEarned: profile.yieldEarned,
+          sol,
+          picture: /^https:\/\//i.test(result.picture ?? "") ? result.picture : undefined,
+        }}
+      />
     );
   }
 
-  if (result.status === "empty" && result.owner) {
-    const profile = await loadSkrProfile(result.owner).catch(() => ({
-      wallet: result.owner!,
-      liquid: 0,
-      staked: 0,
-      yieldEarned: 0,
-      unstaking: 0,
-      total: 0,
-      guardian: null,
-      cooldownEndsAt: null,
-      isSeeker: false,
-      updatedAt: Date.now(),
-      unavailable: true,
-    }));
+  if (kind === "unclaimed") {
     return (
-      <main className="resolver-shell">
-        <div className="ambient ambient-a" />
-        <div className="ambient ambient-b" />
-        <SiteHeader />
-        <SeekerIdCard domain={result.domain} owner={result.owner} picture={result.picture} initial={profile} />
-        <SiteFooter />
-      </main>
+      <WildcardNotice
+        domain={result.domain}
+        title="This .skr isn't claimed yet"
+        body="Nobody owns this name on AllDomains right now. You can look it up in SeekerScan, which explains wallets and transactions in plain words. SKR.site doesn't host websites or let anyone build a page here."
+        searchName={result.domain}
+      />
     );
   }
 
   return (
-    <main className="resolver-shell">
-      <div className="ambient ambient-a" />
-      <div className="ambient ambient-b" />
-      <SiteHeader />
-      <section className="panel card-glow resolver-card">
-      <Image src="/brand/skr-logo.jpg" alt=".skr Studio chrome raven logo" width={86} height={86} className="hero-logo brand-logo" />
-        <span className="chip">Find a .skr page</span>
-        <h1>{title}</h1>
-        <p>{result.message ?? "This name is ready for a Seeker ID card."}</p>
-        <div className="wallet-box">
-          <strong>{result.domain}</strong>
-          {result.owner ? <span className="mono">{result.owner}</span> : <span>Not claimed yet</span>}
-        </div>
-        <div className="row">
-          <a className="btn btn-primary" href={studioUrl(result.domain)}>Build this page</a>
-          <Link className="btn btn-ghost" href="/reverse">Find a .skr by wallet</Link>
-        </div>
-      </section>
-      <SiteFooter />
-    </main>
+    <WildcardNotice
+      domain={result.domain}
+      title="This .skr needs a second look"
+      body={result.message ?? "We couldn't read this name from Solana just now. Please try again in a moment."}
+      searchName={result.status === "invalid" ? undefined : result.domain}
+    />
   );
 }

@@ -26,7 +26,7 @@ export default function Page() {
       <p>SKR.site is an independent project. It is not made, endorsed or run by Solana Mobile, the Solana Foundation, Helius, AllDomains or Solscan. Names and marks belong to their owners.</p>
 
       <h2>Pages on name.skr.site</h2>
-      <p>Pages that .skr holders publish on their own subdomain are their own content and responsibility.</p>
+      <p>A <code>name.skr.site</code> address shows that name&apos;s read-only Seeker Passport, built only from public on-chain facts. SKR.site does not host websites or other content that .skr holders upload.</p>
 
       <h2>Changes</h2>
       <p>We may update these terms. The date at the top shows the latest version.</p>

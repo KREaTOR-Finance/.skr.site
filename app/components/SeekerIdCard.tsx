@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { publicProfileUrl, studioUrl } from "@/app/lib/resolver";
+import { publicProfileUrl } from "@/app/lib/resolver";
 import { formatSkr, shortenWallet, skrStatRows, type SkrProfile } from "@/app/lib/skrProfile";
 
 const POLL_MS = 25_000;
@@ -164,7 +164,7 @@ export default function SeekerIdCard({
       </div>
       <div className="row">
         <a className="btn btn-ghost" href="https://stake.solanamobile.com">Stake</a>
-        <a className="btn btn-primary" href={studioUrl(domain)}>Build a custom page</a>
+        <a className="btn btn-primary" href={`https://www.skr.site/#/skr/${encodeURIComponent(domain)}`}>See activity in SeekerScan</a>
       </div>
     </section>
   );
