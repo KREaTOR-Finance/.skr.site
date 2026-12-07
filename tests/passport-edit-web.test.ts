@@ -112,7 +112,7 @@ describe("editor UI", () => {
   it("guides people with no wallet and labels Seed Vault", async () => {
     const { WalletPicker } = await import("../app/components/passport/EditPassport");
     expect(renderToStaticMarkup(createElement(WalletPicker, { wallets: [], onPick: () => {} }))).toMatch(/choose Seed Vault/);
-    expect(renderToStaticMarkup(createElement(WalletPicker, { wallets: [{ name: "Mobile Wallet Adapter", icon: "data:," as const }], onPick: () => {} }))).toMatch(/Seed Vault \(Mobile Wallet Adapter\)/);
+    expect(renderToStaticMarkup(createElement(WalletPicker, { wallets: [{ name: "Mobile Wallet Adapter", icon: "data:image/png;base64," as const }], onPick: () => {} }))).toMatch(/Seed Vault \(Mobile Wallet Adapter\)/);
   });
   it("picture tips point owners to the editor, not AllDomains", async () => {
     const { pictureTipText } = await import("../app/components/passport/EditPassport");

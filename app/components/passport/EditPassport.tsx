@@ -161,11 +161,17 @@ export default function EditPassport({ domain }: { domain?: string }) {
       try {
         const m = await import("@/app/lib/editWallet");
         const w = await m.connectEditWallet(stage.wallets[i]);
-        const r = await fetch(`/api/passport/view?name=${encodeURIComponent(display)}`, { cache: "no-store" });
-        const v = await r.json();
-        if (!r.ok) throw new Error(v?.error || "Couldn't read this name from Solana just now.");
+        // Fresh owner read. A busy RPC can return no owner, so retry before saying anything.
+        let v: { status?: string; owner?: string; wrapped?: boolean; records?: Record<string, unknown>; error?: string } = {};
+        for (let i = 0; i < 3; i++) {
+          const r = await fetch(`/api/passport/view?name=${encodeURIComponent(display)}&t=${Date.now()}`, { cache: "no-store" });
+          v = await r.json().catch(() => ({}));
+          if (r.ok && (v.owner || v.status === "empty" || v.status === "invalid")) break;
+          await new Promise((res) => setTimeout(res, 1200));
+        }
         if (v.wrapped) throw new Error(`${display} is wrapped as an NFT, so SKR.site can't edit its records.`);
-        if (!v.owner) throw new Error(`${display} isn't claimed, so there's nothing to edit.`);
+        if (!v.owner && v.status === "empty") throw new Error(`${display} isn't claimed, so there's nothing to edit.`);
+        if (!v.owner) throw new Error(`Couldn't read who owns ${display} from Solana just now. Try again in a moment.`);
         if (v.owner !== w.address) {
           await w.disconnect();
           throw new Error(`The connected wallet (${short(w.address)}) doesn't own ${display}. Only the wallet that holds the name can edit it.`);
