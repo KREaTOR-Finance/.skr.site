@@ -3,6 +3,8 @@
 .pp .pp-stage{position:relative;width:100%;aspect-ratio:1.25/1;touch-action:pan-y;margin-top:4px}
 .pp .pp-stage canvas{width:100%;height:100%;display:block;cursor:grab;outline:none}
 .pp .pp-stage canvas.pp-flat{height:auto;border-radius:18px}
+.pp .pp-stage:has(canvas.pp-flat){aspect-ratio:auto;height:auto}
+.pp .pp-stage canvas[hidden]{display:none!important}
 .pp .pp-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 0}
 .pp .pp-colors{display:flex;gap:8px}
 .pp .pp-colors button{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.18)}
@@ -11,5 +13,33 @@
 .pp .spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--teal);animation:spin 1s linear infinite;vertical-align:-1px;margin-right:4px}
 .pp .pp-links{display:flex;flex-wrap:wrap;gap:10px 16px;margin:14px 4px 0;font-size:14px;font-weight:600}
 .pp .pp-links a{color:var(--teal);text-decoration:none}
-.pp .pp-kicker{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;color:var(--teal);margin:8px 0 0}
+.pp .pp-kicker{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;color:var(--teal);margin:8px 0 0;overflow-wrap:anywhere;word-break:break-word}
 .pp .pp-notice{margin-top:18px}
+.pp .pp-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:18px 4px 6px}
+.pp .pp-heading .pp-title{margin:0;flex:1;min-width:0}
+.pp .pp-help{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--chrome-light);font-weight:800;font-size:18px;margin-top:2px}
+.pp .pp-tut-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+.pp .pp-tut{width:100%;max-width:480px;background:#0a0a0a;border:1px solid rgba(190,190,190,.18);border-radius:24px 24px 16px 16px;padding:20px 18px 16px;box-shadow:0 -18px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+.pp .pp-tut-title{font-size:26px;line-height:1.1;margin:6px 0 10px}
+.pp .pp-tut-body{color:var(--muted);line-height:1.5;margin:0 0 10px;font-size:15px}
+.pp .pp-tut-body a{color:var(--teal);font-weight:600}
+.pp .pp-tut-dots{display:flex;gap:8px;margin:14px 0}
+.pp .pp-tut-dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
+.pp .pp-tut-dots span.on{background:var(--teal)}
+.pp .pp-tut-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.pp .pp-tut-nav{display:flex;gap:8px;align-items:center}
+.pp .pp-tut-next{padding:10px 18px;min-height:44px;flex:none}
+.pp .pp-tut-skip{color:var(--muted)}
+.pp .pp-manage{margin-top:18px}
+.pp .pp-manage-title{font-size:18px;margin:0 0 8px}
+.pp .pp-manage p{color:var(--chrome-light);line-height:1.5;margin:0 0 10px;font-size:14px}
+.pp .pp-manage-steps{margin:0 0 10px;padding-left:20px;color:var(--chrome-light);font-size:14px;line-height:1.5}
+.pp .pp-manage-steps li{margin:6px 0}
+.pp .pp-manage a,.pp .pp-manage .note a{color:var(--teal);font-weight:600}
+.pp .pp-pic-tip{margin-top:12px}
+.pp .pp-links .chip{display:inline-flex;align-items:center}
+.pp .pp-retry{color:var(--teal);font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-left:4px}
+@media (min-width:520px){
+  .pp .pp-tut-scrim{align-items:center;padding:24px}
+  .pp .pp-tut{border-radius:20px}
+}

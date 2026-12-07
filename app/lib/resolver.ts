@@ -5,7 +5,8 @@ import { normalizeSkrLabel } from "./host";
 const DEFAULT_RPC_URL = "https://api.mainnet-beta.solana.com";
 const RECORDS_TO_READ = ["url", "Url", "template", "IPFS", "ARWV", "pic", "Pic"] as const;
 
-export type ResolverStatus = "published" | "empty" | "invalid" | "error";
+export type ResolverStatus = "published" | "empty" | "invalid" | "expired" | "error";
+export type PictureStatus = "ok" | "missing" | "unsupported";
 
 export interface ForwardResolution {
   status: ResolverStatus;
@@ -17,6 +18,9 @@ export interface ForwardResolution {
   ipfs?: string;
   arweave?: string;
   picture?: string;
+  pictureStatus?: PictureStatus;
+  expiresAt?: number | null;
+  renewalWindow?: boolean;
   message?: string;
 }
 
@@ -78,17 +82,47 @@ export function publicProfileUrl(domain: string): string {
   return `https://${domain.replace(/\.skr$/, "")}.skr.site`;
 }
 
-export const STUDIO_ORIGIN = "https://skr.site";
+/** AllDomains default grace after expiry, as used by @onsol/tldparser NameRecordHeader. */
+export const NAME_GRACE_MS = 45 * 24 * 60 * 60 * 1000;
+const NAME_OWNER_OFFSET = 8 + 32; // discriminator + parentName
 
-export function studioUrl(domain?: string): string {
-  // Kept for older links and tests. The product no longer offers a Studio or hosted pages;
-  // the UI does not use this helper.
-  if (!domain) return STUDIO_ORIGIN;
-  return `${STUDIO_ORIGIN}/?domain=${encodeURIComponent(domain)}`;
+/** Safe picture for the Passport: only a public https:// image is drawn. */
+export function publicHttpsImage(url?: string | null): { picture?: string; pictureStatus: PictureStatus } {
+  const value = (url ?? "").trim();
+  if (!value) return { pictureStatus: "missing" };
+  if (/^https:\/\//i.test(value)) return { picture: value, pictureStatus: "ok" };
+  return { pictureStatus: "unsupported" };
+}
+
+export function classifyNameAccount(input: {
+  accountExists: boolean;
+  owner?: string | null;
+  expiresAtMs?: number | null;
+  now?: number;
+}): { kind: "unclaimed" | "passport" | "expired"; renewalWindow?: boolean } {
+  if (!input.accountExists) return { kind: "unclaimed" };
+  const now = input.now ?? Date.now();
+  const expiresAtMs = input.expiresAtMs ?? 0;
+  const neverExpires = !expiresAtMs;
+  if (!neverExpires && expiresAtMs + NAME_GRACE_MS < now) return { kind: "expired" };
+  if (!input.owner) return { kind: "unclaimed" };
+  return { kind: "passport", renewalWindow: !neverExpires && expiresAtMs < now };
+}
+
+function rawOwnerFromAccountData(data: Buffer): string | undefined {
+  if (data.length < NAME_OWNER_OFFSET + 32) return undefined;
+  try {
+    const key = new PublicKey(data.subarray(NAME_OWNER_OFFSET, NAME_OWNER_OFFSET + 32));
+    if (PublicKey.default.equals(key)) return undefined;
+    return key.toBase58();
+  } catch {
+    return undefined;
+  }
 }
 
 /** Claimed names get a Passport, whether or not they once published a URL record. */
-export function wildcardKind(result: { status: ResolverStatus; owner?: string }): "passport" | "unclaimed" | "error" {
+export function wildcardKind(result: { status: ResolverStatus; owner?: string }): "passport" | "unclaimed" | "expired" | "error" {
+  if (result.status === "expired") return "expired";
   if (result.owner) return "passport";
   if (result.status === "error" || result.status === "invalid") return "error";
   return "unclaimed";
@@ -116,15 +150,15 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
       status: "invalid",
       label: input,
       domain: input,
-      message: "That name does not look like a .skr name yet.",
+      message: "That isn't a valid .skr name. Names use letters, numbers and hyphens, and can be up to 64 characters.",
     };
   }
 
   try {
     return await withRpc(async (connection) => {
       const domainKey = await getDomainKey(normalized.domain);
-      const ownerRecord = await NameRecordHeader.fromAccountAddress(connection, domainKey.pubkey);
-      if (!ownerRecord?.owner) {
+      const accountInfo = await connection.getAccountInfo(domainKey.pubkey, "confirmed");
+      if (!accountInfo) {
         return {
           status: "empty",
           ...normalized,
@@ -132,29 +166,47 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
         };
       }
 
-      const pairs = await Promise.all(RECORDS_TO_READ.map(async (record) => [record, await readRecord(connection, normalized.domain, record)] as const));
-      const records = Object.fromEntries(pairs);
-      const url = preferRecord(records, "url", "Url");
-
-      if (!url) {
+      // Read the owner from the account bytes so a library expiry quirk cannot hide a live holder.
+      // The Passport always follows the wallet that currently owns the name on AllDomains.
+      const header = NameRecordHeader.fromAccountInfo(accountInfo);
+      const owner = rawOwnerFromAccountData(Buffer.from(accountInfo.data));
+      const expiresAtMs = header.expiresAt instanceof Date ? header.expiresAt.getTime() : 0;
+      const life = classifyNameAccount({ accountExists: true, owner, expiresAtMs });
+      if (life.kind === "expired") {
+        return {
+          status: "expired",
+          ...normalized,
+          expiresAt: expiresAtMs,
+          message: "This .skr has expired. If it was yours, renew it on AllDomains.",
+        };
+      }
+      if (life.kind !== "passport" || !owner) {
         return {
           status: "empty",
           ...normalized,
-          owner: ownerRecord.owner.toBase58(),
-          template: records.template,
-          picture: preferRecord(records, "pic", "Pic"),
+          expiresAt: expiresAtMs || null,
+          message: "This .skr isn't claimed yet.",
         };
       }
 
+      const pairs = await Promise.all(RECORDS_TO_READ.map(async (record) => [record, await readRecord(connection, normalized.domain, record)] as const));
+      const records = Object.fromEntries(pairs);
+      const url = preferRecord(records, "url", "Url");
+      const pictureRaw = preferRecord(records, "pic", "Pic");
+      const image = publicHttpsImage(pictureRaw);
+
       return {
-        status: "published",
+        status: url ? "published" : "empty",
         ...normalized,
-        owner: ownerRecord.owner.toBase58(),
+        owner,
         url,
         template: records.template,
         ipfs: records.IPFS,
         arweave: records.ARWV,
-        picture: preferRecord(records, "pic", "Pic"),
+        picture: image.picture,
+        pictureStatus: image.pictureStatus,
+        expiresAt: expiresAtMs || null,
+        renewalWindow: life.renewalWindow,
       };
     });
   } catch {

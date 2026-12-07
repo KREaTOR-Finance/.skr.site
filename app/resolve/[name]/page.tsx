@@ -8,13 +8,22 @@ import { formatRaw } from "@/seekerscan/src/format.js";
 
 export const dynamic = "force-dynamic";
 
+function decodeParam(name: string) {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
+
 function profileUrl(label: string) {
   return `https://${label}.skr.site`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ name: string }> }): Promise<Metadata> {
   const { name } = await params;
-  const result = await resolveSkrDomain(name);
+  const result = await resolveSkrDomain(decodeParam(name));
   const url = profileUrl(result.label || name);
   if (wildcardKind(result) === "passport" && result.owner) {
     const title = `${result.domain} · Seeker Passport`;
@@ -27,11 +36,17 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
       twitter: { card: "summary_large_image", title, description },
     };
   }
-  const unclaimed = wildcardKind(result) === "unclaimed";
-  const title = unclaimed ? `${result.domain} isn't claimed yet` : result.domain;
-  const description = unclaimed
+  const kind = wildcardKind(result);
+  const title = kind === "unclaimed"
+    ? `${result.domain} isn't claimed yet`
+    : kind === "expired"
+      ? `${result.domain} has expired`
+      : result.domain;
+  const description = kind === "unclaimed"
     ? `${result.domain} isn't claimed yet. SKR.site is a read-only Seeker Passport and explorer.`
-    : (result.message ?? "This .skr name could not be looked up right now.");
+    : kind === "expired"
+      ? `${result.domain} has expired on AllDomains. If it was yours, renew it there.`
+      : (result.message ?? "This .skr name could not be looked up right now.");
   return {
     title: { absolute: `${title} · SKR.site` },
     description,
@@ -41,9 +56,41 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
   };
 }
 
-export default async function ResolvePage({ params }: { params: Promise<{ name: string }> }) {
+export default async function ResolvePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ name: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  if (process.env.NODE_ENV !== "production" && searchParams) {
+    const edge = String((await searchParams).edge || "");
+    if (edge === "expired") {
+      return (
+        <WildcardNotice
+          domain="demo.skr"
+          title="This .skr has expired"
+          body="This name was claimed, but it's past its renewal window on AllDomains, so it doesn't have a current owner we can show a Passport for. The Passport always follows whoever currently owns the name. If it was yours, renew it on AllDomains."
+          searchName="demo.skr"
+          allDomainsLabel="Renew on AllDomains"
+        />
+      );
+    }
+    if (edge === "error") {
+      return (
+        <WildcardNotice
+          domain="demo.skr"
+          title="We couldn't read this name right now"
+          body="Solana or our name lookup is slow or temporarily down. This isn't a problem with the name itself. Please try again in a moment."
+          searchName="demo.skr"
+          retry
+        />
+      );
+    }
+  }
+
   const { name } = await params;
-  const result = await resolveSkrDomain(name);
+  const result = await resolveSkrDomain(decodeParam(name));
   const kind = wildcardKind(result);
 
   if (kind === "passport" && result.owner) {
@@ -76,7 +123,9 @@ export default async function ResolvePage({ params }: { params: Promise<{ name: 
           staked: profile.staked,
           yieldEarned: profile.yieldEarned,
           sol,
-          picture: /^https:\/\//i.test(result.picture ?? "") ? result.picture : undefined,
+          picture: result.picture,
+          pictureStatus: result.pictureStatus ?? (result.picture ? "ok" : "missing"),
+          renewalWindow: result.renewalWindow,
         }}
       />
     );
@@ -87,8 +136,31 @@ export default async function ResolvePage({ params }: { params: Promise<{ name: 
       <WildcardNotice
         domain={result.domain}
         title="This .skr isn't claimed yet"
-        body="Nobody owns this name on AllDomains right now. You can look it up in SeekerScan, which explains wallets and transactions in plain words. SKR.site doesn't host websites or let anyone build a page here."
+        body="Nobody owns this name on AllDomains right now. You can look it up in SeekerScan, which explains wallets and transactions in plain words. If you want the name, claim it on AllDomains. SKR.site doesn't host websites or sell names."
         searchName={result.domain}
+        allDomainsLabel="Look this name up on AllDomains"
+      />
+    );
+  }
+
+  if (kind === "expired") {
+    return (
+      <WildcardNotice
+        domain={result.domain}
+        title="This .skr has expired"
+        body="This name was claimed, but it's past its renewal window on AllDomains, so it doesn't have a current owner we can show a Passport for. The Passport always follows whoever currently owns the name. If it was yours, renew it on AllDomains."
+        searchName={result.domain}
+        allDomainsLabel="Renew on AllDomains"
+      />
+    );
+  }
+
+  if (result.status === "invalid") {
+    return (
+      <WildcardNotice
+        domain={result.domain}
+        title="That isn't a valid .skr name"
+        body={result.message ?? "Names use letters, numbers and hyphens, and can be up to 64 characters. Check the spelling and try again, or search on SKR.site."}
       />
     );
   }
@@ -96,9 +168,10 @@ export default async function ResolvePage({ params }: { params: Promise<{ name: 
   return (
     <WildcardNotice
       domain={result.domain}
-      title="This .skr needs a second look"
-      body={result.message ?? "We couldn't read this name from Solana just now. Please try again in a moment."}
-      searchName={result.status === "invalid" ? undefined : result.domain}
+      title="We couldn't read this name right now"
+      body="Solana or our name lookup is slow or temporarily down. This isn't a problem with the name itself. Please try again in a moment."
+      searchName={result.domain}
+      retry
     />
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractSkrLabelFromHost, normalizeSkrLabel } from "../app/lib/host";
-import { isSolanaPubkey, normalizeSkrDomain, publicProfileUrl, wildcardKind } from "../app/lib/resolver";
+import { classifyNameAccount, isSolanaPubkey, NAME_GRACE_MS, normalizeSkrDomain, publicHttpsImage, publicProfileUrl, wildcardKind } from "../app/lib/resolver";
 
 describe("wildcard host parsing", () => {
   it("extracts a .skr label from wildcard hostnames", () => {
@@ -42,5 +42,39 @@ describe(".skr input normalization", () => {
     expect(wildcardKind({ status: "empty" })).toBe("unclaimed");
     expect(wildcardKind({ status: "invalid" })).toBe("error");
     expect(wildcardKind({ status: "error" })).toBe("error");
+  });
+
+  it("treats an expired name as expired even if a stale owner were present", () => {
+    expect(wildcardKind({ status: "expired", owner: "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa" })).toBe("expired");
+  });
+});
+
+describe("name account lifecycle", () => {
+  const owner = "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa";
+  const now = 1_700_000_000_000;
+
+  it("treats a missing account as unclaimed", () => {
+    expect(classifyNameAccount({ accountExists: false, now })).toEqual({ kind: "unclaimed" });
+  });
+
+  it("follows the current owner and never-expiring names stay live", () => {
+    expect(classifyNameAccount({ accountExists: true, owner, expiresAtMs: 0, now })).toEqual({ kind: "passport", renewalWindow: false });
+  });
+
+  it("keeps the current owner during the AllDomains grace window", () => {
+    expect(classifyNameAccount({ accountExists: true, owner, expiresAtMs: now - 1000, now })).toEqual({ kind: "passport", renewalWindow: true });
+  });
+
+  it("marks a name expired only after the grace window", () => {
+    expect(classifyNameAccount({ accountExists: true, owner, expiresAtMs: now - NAME_GRACE_MS - 1, now })).toEqual({ kind: "expired" });
+  });
+});
+
+describe("passport picture records", () => {
+  it("only draws a public https image", () => {
+    expect(publicHttpsImage("https://example.com/me.png")).toEqual({ picture: "https://example.com/me.png", pictureStatus: "ok" });
+    expect(publicHttpsImage("ipfs://QmHash")).toEqual({ pictureStatus: "unsupported" });
+    expect(publicHttpsImage("http://example.com/me.png")).toEqual({ pictureStatus: "unsupported" });
+    expect(publicHttpsImage("")).toEqual({ pictureStatus: "missing" });
   });
 });
