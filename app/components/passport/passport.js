@@ -413,10 +413,10 @@ export function mount(root, opts = {}) {
     if (!el) return;
     if (!kind || kind === "ok") { el.innerHTML = ""; return; }
     const text = kind === "unsupported"
-      ? "This picture link isn't supported, so you're seeing the SKR raven. Use a public https://, ipfs:// or ar:// image."
+      ? "This picture link isn't supported, so you're seeing the SKR raven. Use a public https://, ipfs:// or ar:// image. If you own this name, edit your picture below."
       : kind === "broken"
-        ? "The picture couldn't be loaded, so you're seeing the SKR raven. Check the Pic record on AllDomains."
-        : "No picture is set, so you're seeing the SKR raven. You can add one with a Pic record on AllDomains.";
+        ? "The picture couldn't be loaded, so you're seeing the SKR raven. If you own this name, edit your picture below."
+        : "No picture is set, so you're seeing the SKR raven. If you own this name, add one below with Edit this Passport.";
     el.innerHTML = `<p class="banner pp-pic-tip">${esc(text)}</p>`;
   }
   function friendlyFail(err) {
@@ -478,7 +478,6 @@ export function mount(root, opts = {}) {
       picImg = null;
       if (picture) applyPicture(picture);
       showPicTip(pictureStatus || (picture ? "ok" : (rev ? "missing" : "ok")));
-      const nameEl = $("#pp-manage-name"); if (nameEl && rev) nameEl.textContent = rev;
       if (!locked) {
         state.last = rev || address; save();
         if ($("#pp-q")) $("#pp-q").value = state.last;

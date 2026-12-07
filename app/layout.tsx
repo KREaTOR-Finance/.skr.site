@@ -16,20 +16,20 @@ export const metadata: Metadata = {
     default: "SKR.site",
     template: "%s · SKR.site",
   },
-  description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only: never connects or signs.",
+  description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only browsing; it signs only Passport edits you approve and never moves funds.",
   applicationName: "SKR.site",
   icons: {
     icon: "/icon.jpg",
   },
   openGraph: {
     title: "SKR.site",
-    description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only: never connects or signs.",
+    description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only browsing; it signs only Passport edits you approve and never moves funds.",
     images: [{ url: "/brand/raven-s.jpg", width: 512, height: 512, alt: "SKR.site raven logo" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "SKR.site",
-    description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only: never connects or signs.",
+    description: "Every Solana transaction in plain words, live SKR metrics and your Seeker Passport. Read-only browsing; it signs only Passport edits you approve and never moves funds.",
     images: ["/brand/raven-s.jpg"],
   },
 };

@@ -15,7 +15,8 @@ export default function Page() {
       <p>Open an issue at <a href={ISSUES} target="_blank" rel="noopener">github.com/KREaTOR-Finance/.skr.site/issues</a>. Include the wallet, transaction or .skr name you searched and what you expected to see. Please never post a seed phrase, private key or password. We will never ask for one.</p>
 
       <h2>Common questions</h2>
-      <p><b>Do I need to connect my wallet?</b> No. SKR.site is read-only. It never connects to a wallet and never asks you to sign.</p>
+      <p><b>Do I need to connect my wallet?</b> Not to browse. Browsing is read-only. A wallet is only asked for when you choose Edit this Passport on a name you own; it signs only the Passport record edits you approve and never moves funds.</p>
+      <p><b>How do I change my picture or socials?</b> Open your Passport on skr.site (or yourname.skr.site), tap Edit this Passport, connect the wallet that owns the name, review the summary with the exact deposit and fee, and approve in your wallet.</p>
       <p><b>What does &quot;Best guess&quot; mean?</b> We couldn&apos;t confirm that part from a verified source, such as an official program or token list. Tap the tag to see why, and use &quot;View on Solscan&quot; to check the original.</p>
       <p><b>Where do the numbers come from?</b> Straight from the Solana blockchain, read through Helius and Solana RPC. .skr names come from AllDomains. Token names come from Jupiter&apos;s verified token list. SKR buy-and-burn totals are counted from the official Solana Mobile burn wallet.</p>
       <p><b>A transaction is missing or looks wrong.</b> Very new transactions can take a few seconds to show up. If it still looks wrong, open an issue with the signature.</p>

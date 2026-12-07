@@ -15,7 +15,7 @@ export function checkEditOwner(input: {
   const { domain, wallet } = input;
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet ?? "")) return { ok: false, reason: "bad-wallet", message: "That isn't a Solana wallet address." };
   if (input.wrapped) {
-    return { ok: false, reason: "wrapped", message: `${domain} is wrapped as an NFT. AllDomains only lets you edit records on unwrapped names, so unwrap it on AllDomains first.` };
+    return { ok: false, reason: "wrapped", message: `${domain} is wrapped as an NFT, so SKR.site can't edit its records.` };
   }
   if (!input.owner) return { ok: false, reason: "unclaimed", message: `${domain} isn't claimed, so there's nothing to edit.` };
   const exp = input.expiresAtMs ?? 0;

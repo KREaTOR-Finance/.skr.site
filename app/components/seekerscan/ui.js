@@ -299,7 +299,7 @@ function aboutView() {
   main.innerHTML = `<section class="panel settings">
     <h2>Where explanations come from</h2>
     <p class="muted" style="font-size:13.5px;line-height:1.55;margin:0">Helius parsed transactions, the chain's own balance changes and program logs, programs on our verified list (each checked against its official docs), the SKR staking program's published IDL, AllDomains for .skr names, and Jupiter's verified token list. Anything that leans on something else is marked <b>Best guess</b>, and you can tap the tag to see why.</p>
-    <p class="note">SKR.site is read-only. It never connects a wallet and never signs anything. <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/terms">Terms</a></p>
+    <p class="note">Browsing SKR.site is read-only. It signs only Passport record edits you approve, and never moves funds. <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/terms">Terms</a></p>
   </section>`;
 }
 
