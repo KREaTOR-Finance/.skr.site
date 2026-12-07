@@ -11,7 +11,7 @@ export default function Page() {
       <p>These terms cover skr.site and the SKR.site Android app, run by Thomas Cash / KREaTOR (&quot;we&quot;). By using them you agree to these terms.</p>
 
       <h2>What SKR.site is</h2>
-      <p>SKR.site is a free, read-only tool. It explains public Solana transactions in plain words, shows SKR token metrics and makes a Passport card from public on-chain facts. It never connects to a wallet, never signs transactions and never holds or moves funds.</p>
+      <p>SKR.site is a free, read-only tool. It explains public Solana transactions in plain words, shows SKR token metrics and makes a Passport card from public on-chain facts. Browsing is read-only. Editing your own Passport asks your wallet to sign only the Passport record updates you approve; SKR.site never signs for you, never holds custody and never moves funds or tokens.</p>
 
       <h2>Information only</h2>
       <p>Everything shown is for information. It is not financial, investment, tax or legal advice. Explanations are generated automatically from blockchain data and our list of verified programs and tokens. Anything we can&apos;t confirm from a verified source is labeled <b>Best guess</b>. Always check the original transaction (every explanation links to Solscan) before relying on it.</p>

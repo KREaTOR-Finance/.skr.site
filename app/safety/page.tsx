@@ -3,7 +3,7 @@ import InfoPage from "@/app/components/InfoPage";
 
 export const metadata: Metadata = {
   title: { absolute: "Why it's safe · SKR.site" },
-  description: "SKR.site is read-only: it never asks for a seed phrase, private key or signature, and can't move funds.",
+  description: "Browsing SKR.site is read-only. Editing your own Passport asks your wallet to sign only the record updates you approve. It never moves funds or tokens and never holds custody.",
 };
 
 export default function Page() {
@@ -14,8 +14,10 @@ export default function Page() {
       <p>SKR.site only reads public Solana information and shows it in plain words. Here is exactly what that means.</p>
       <ul>
         <li><b>Read-only.</b> We read public data. We don&apos;t write anything to Solana.</li>
-        <li><b>No secrets.</b> SKR.site never asks for a seed phrase, a private key or a signature. Anyone who asks you for those, even in our name, is not us.</li>
-        <li><b>No wallet connection needed.</b> You type a name or an address. There is no connect button.</li>
+        <li><b>No secrets.</b> SKR.site never asks for a seed phrase or a private key. Anyone who asks you for those, even in our name, is not us.</li>
+        <li><b>Browsing is read-only.</b> Looking up names, wallets, transactions and Passports never connects a wallet or asks for a signature.</li>
+        <li><b>Editing your own Passport.</b> In the SKR.site Android app, the owner of a .skr name can edit its Passport records (picture and social links). Your wallet (for example Seed Vault) is asked to sign only the AllDomains record updates you approve, after a plain summary of what changes and the SOL record deposit and network fee. The transaction is checked to contain only AllDomains record instructions and a compute budget, so it never moves funds or tokens. SKR.site never holds keys or custody, and never signs on a server.</li>
+        <li><b>No wallet connection needed to browse.</b> You type a name or an address. A wallet is only asked for when you choose to edit your own Passport.</li>
         <li><b>Can&apos;t move funds.</b> There is nothing here that can send, swap or approve a transaction.</li>
         <li><b>Where the data comes from.</b> Public Solana data read through Helius, .skr names from AllDomains, and Solana Mobile&apos;s official skr-domain and skr-genesis-token packages.</li>
       </ul>
