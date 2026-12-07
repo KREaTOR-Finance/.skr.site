@@ -8,6 +8,7 @@ import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import MakeChanges, { PictureTip, type PictureStatus } from "./MakeChanges";
+import StakingPanel from "../eco/StakingPanel";
 
 const HOME = "https://www.skr.site";
 
@@ -65,6 +66,7 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
           </p>
           <p className="note" id="pp-status">Reading Solana…</p>
           <div id="pp-pic-tip"><PictureTip status={facts.pictureStatus} /></div>
+          <StakingPanel wallet={facts.address} />
           <MakeChanges domain={facts.name} />
         </main>
         <Foot base={HOME} />

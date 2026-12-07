@@ -315,6 +315,7 @@ export function mount(root, opts = {}) {
       status(locked
         ? `Read live from Solana just now.${extra}`
         : `Read live from Solana just now. <a href="${activity}">See their activity in SeekerScan</a> · <a href="https://solscan.io/account/${esc(address)}" target="_blank" rel="noopener">View on Solscan</a>${extra}`);
+      document.dispatchEvent(new CustomEvent("pp:wallet", { detail: { address, name: rev } }));
     } catch (e) {
       friendlyFail(e);
     }
