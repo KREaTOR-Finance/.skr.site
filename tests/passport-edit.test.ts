@@ -119,3 +119,15 @@ describe("record values", () => {
     expect(socialLinks({ Twitter: "@a_b", Url: "https://ipfs.io/ipfs/x", Discord: "me.me" }).map((l) => l.text)).toEqual(["@a_b", "me.me"]);
   });
 });
+
+describe("cross-check with AllDomains' official parser (@onsol/tldparser)", () => {
+  it("derives the same record accounts as getDomainKey", async () => {
+    const { getDomainKey } = await import("@onsol/tldparser");
+    for (const r of ["Pic", "Twitter", "Github", "Telegram", "Discord", "Email", "Url"] as const) {
+      const official = await getDomainKey(`${r}.moneysauce.skr`, true);
+      expect(recordAccount("moneysauce", r).pubkey.toBase58()).toBe(official.pubkey.toBase58());
+    }
+    const name = await getDomainKey("moneysauce.skr");
+    expect(recordAccount("moneysauce", "Pic").parent.toBase58()).toBe(name.pubkey.toBase58());
+  });
+});
