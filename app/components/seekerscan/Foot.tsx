@@ -2,7 +2,7 @@
 export default function Foot({ base = "" }: { base?: string }) {
   return (
     <footer className="ss-foot">
-      <span>SKR.site · read-only, never signs</span>
+      <span>SKR.site · read-only browsing, no custody, never moves funds</span>
       <nav aria-label="More">
         <a href={`${base}/safety`}>Safety</a>
         <a href={`${base}/quantum`}>Quantum</a>
