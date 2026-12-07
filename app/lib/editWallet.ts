@@ -29,11 +29,12 @@ interface ConnectFeature {
 interface DisconnectFeature {
   disconnect: () => Promise<void>;
 }
+type SignOptions = { commitment?: "confirmed"; minContextSlot?: number };
 interface SignFeature {
-  signTransaction: (...inputs: { account: WalletAccount; chain?: string; transaction: Uint8Array }[]) => Promise<readonly { signedTransaction: Uint8Array }[]>;
+  signTransaction: (...inputs: { account: WalletAccount; chain?: string; transaction: Uint8Array; options?: SignOptions }[]) => Promise<readonly { signedTransaction: Uint8Array }[]>;
 }
 interface SignAndSendFeature {
-  signAndSendTransaction: (...inputs: { account: WalletAccount; chain: string; transaction: Uint8Array; options?: { commitment?: string } }[]) => Promise<readonly { signature: Uint8Array }[]>;
+  signAndSendTransaction: (...inputs: { account: WalletAccount; chain: string; transaction: Uint8Array; options?: SignOptions }[]) => Promise<readonly { signature: Uint8Array }[]>;
 }
 
 let registered = false;
@@ -80,7 +81,7 @@ export interface EditWallet {
   name: string;
   address: string;
   /** Signs the exact bytes and returns a signature. Prefers the wallet's own sign-and-send. */
-  signAndSend: (tx: Uint8Array, relay: (signedBase64: string) => Promise<string>) => Promise<string>;
+  signAndSend: (tx: Uint8Array, relay: (signedBase64: string) => Promise<string>, minContextSlot?: number) => Promise<string>;
   disconnect: () => Promise<void>;
 }
 
@@ -96,14 +97,15 @@ export async function connectEditWallet(w: Wallet): Promise<EditWallet> {
   return {
     name: walletLabel(w),
     address: account.address,
-    signAndSend: async (tx, relay) => {
+    signAndSend: async (tx, relay, minContextSlot) => {
+      const slot = Number.isSafeInteger(minContextSlot) && (minContextSlot as number) > 0 ? { minContextSlot } : {};
       if (sas) {
-        const [out] = await sas.signAndSendTransaction({ account, chain, transaction: tx, options: { commitment: "confirmed" } });
+        const [out] = await sas.signAndSendTransaction({ account, chain, transaction: tx, options: { commitment: "confirmed", ...slot } });
         if (!out?.signature) throw new Error("The wallet didn't return a signature.");
         return bs58.encode(out.signature);
       }
       if (!sign) throw new Error(`${w.name} can't sign transactions.`);
-      const [out] = await sign.signTransaction({ account, chain, transaction: tx });
+      const [out] = await sign.signTransaction({ account, chain, transaction: tx, ...(slot.minContextSlot ? { options: slot } : {}) });
       if (!out?.signedTransaction) throw new Error("The wallet didn't return a signed transaction.");
       return relay(Buffer.from(out.signedTransaction).toString("base64"));
     },
