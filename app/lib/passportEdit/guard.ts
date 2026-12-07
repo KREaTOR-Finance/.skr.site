@@ -18,7 +18,9 @@ import {
 } from "./ans";
 import { EDITABLE_RECORDS, type EditableRecord } from "./records";
 
-export class GuardError extends Error {}
+export class GuardError extends Error {
+  name = "GuardError";
+}
 
 export interface GuardedWrite {
   record: EditableRecord;
@@ -37,11 +39,21 @@ function fail(msg: string): never {
   throw new GuardError(msg);
 }
 
-function decodeValue(bytes: Buffer): string {
+function same(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+function u64(data: Uint8Array, off: number): bigint {
+  return new DataView(data.buffer, data.byteOffset, data.byteLength).getBigUint64(off, true);
+}
+
+function decodeValue(bytes: Uint8Array): string {
   let end = bytes.indexOf(0);
   if (end < 0) end = bytes.length;
   if (bytes.subarray(end).some((b) => b !== 0)) fail("Record value has bytes after its end.");
-  return bytes.subarray(0, end).toString("utf8");
+  return new TextDecoder().decode(bytes.subarray(0, end));
 }
 
 export function guardPassportEdit(input: VersionedTransaction | VersionedMessage, owner: PublicKey | string, label: string): GuardReport {
@@ -85,7 +97,7 @@ export function guardPassportEdit(input: VersionedTransaction | VersionedMessage
         if (report.computeUnitLimit > MAX_COMPUTE_UNIT_LIMIT) fail("Compute limit too high.");
       } else if (data[0] === 3 && data.length === 9) {
         if (report.computeUnitPrice !== undefined) fail("Duplicate compute price.");
-        const price = data.readBigUInt64LE(1);
+        const price = u64(data, 1);
         if (price > BigInt(MAX_COMPUTE_UNIT_PRICE)) fail("Priority fee too high.");
         report.computeUnitPrice = Number(price);
       } else {
@@ -96,30 +108,30 @@ export function guardPassportEdit(input: VersionedTransaction | VersionedMessage
 
     if (!program.equals(ANS_PROGRAM)) fail(`Program ${program.toBase58()} isn't allowed. Only AllDomains records and compute budget are.`);
 
-    const disc = data.subarray(0, 8);
-    if (disc.equals(CREATE_DISCRIMINATOR)) {
+    const disc = Uint8Array.from(data.subarray(0, 8));
+    if (same(disc, CREATE_DISCRIMINATOR)) {
       if (data.length !== 57) fail("Bad record create data.");
       if (accts.length !== 7) fail("Bad record create accounts.");
       const [payer, recOwner, rec, sys1, par, parOwner, sys2] = accts;
       const target = byAccount.get(rec.toBase58()) ?? fail("Create targets an account that isn't one of this name's records.");
       if (!payer.equals(ownerKey) || !recOwner.equals(ownerKey) || !parOwner.equals(ownerKey)) fail("Create must be paid and owned by your wallet.");
       if (!sys1.equals(SYSTEM_PROGRAM) || !sys2.equals(SYSTEM_PROGRAM) || !par.equals(parent)) fail("Bad record create accounts.");
-      if (data.readUInt32LE(8) !== 32 || !data.subarray(12, 44).equals(target.hashed)) fail("Create name hash doesn't match the record.");
+      if (data.readUInt32LE(8) !== 32 || !same(data.subarray(12, 44), target.hashed)) fail("Create name hash doesn't match the record.");
       const space = data.readUInt32LE(44);
       if (space < 1 || space > MAX_RECORD_SPACE) fail("Record space out of range.");
-      if (data.readUInt8(48) !== 1 || data.readBigUInt64LE(49) !== 0n) fail("Unexpected create flags.");
+      if (data.readUInt8(48) !== 1 || u64(data, 49) !== BigInt(0)) fail("Unexpected create flags.");
       if (created.has(target.record) || updated.has(target.record)) fail("Record created twice or after an update.");
       created.add(target.record);
       report.writes.push({ record: target.record, create: true, space, value: "" });
       continue;
     }
 
-    if (disc.equals(UPDATE_DISCRIMINATOR)) {
+    if (same(disc, UPDATE_DISCRIMINATOR)) {
       if (accts.length !== 4) fail("Bad record update accounts.");
       const [signer, rec, sys, par] = accts;
       const target = byAccount.get(rec.toBase58()) ?? fail("Update targets an account that isn't one of this name's records.");
       if (!signer.equals(ownerKey) || !sys.equals(SYSTEM_PROGRAM) || !par.equals(parent)) fail("Bad record update accounts.");
-      if (data.length < 52 || data.readUInt32LE(8) !== 32 || !data.subarray(12, 44).equals(target.hashed)) fail("Update name hash doesn't match the record.");
+      if (data.length < 52 || data.readUInt32LE(8) !== 32 || !same(data.subarray(12, 44), target.hashed)) fail("Update name hash doesn't match the record.");
       if (data.readUInt32LE(44) !== 0) fail("Updates must rewrite the whole record.");
       const len = data.readUInt32LE(48);
       if (len > MAX_RECORD_SPACE || data.length !== 52 + len) fail("Bad update length.");

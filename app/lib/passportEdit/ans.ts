@@ -49,7 +49,7 @@ export function encodeCreateData(hashed: Uint8Array, space: number): Buffer {
   Buffer.from(hashed).copy(out, 12);
   out.writeUInt32LE(space, 44);
   out.writeUInt8(1, 48);
-  out.writeBigUInt64LE(0n, 49);
+  // bytes 49..57 stay zero (u64 0), as in the AllDomains app's transactions
   return out;
 }
 
