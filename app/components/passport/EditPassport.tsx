@@ -122,7 +122,9 @@ export default function EditPassport({ domain }: { domain?: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const walletRef = useRef<EditWallet | null>(null);
-  walletRef.current = wallet;
+  useEffect(() => {
+    walletRef.current = wallet;
+  }, [wallet]);
 
   // On /passport the name comes from the search box.
   useEffect(() => {
