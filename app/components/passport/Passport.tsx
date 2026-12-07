@@ -37,14 +37,23 @@ export default function Passport() {
             <h1 className="pp-title display">Your Seeker Passport</h1>
             <PassportTutorial />
           </div>
-          <p className="pp-lede">A card made only from what Solana says about a wallet: its .skr name, the Seeker check and its SKR. Drag it to spin, tap it to flip.</p>
+          <p className="pp-lede">A card made only from what Solana says about a wallet: its .skr name, the Seeker check and its SKR. Drag it to spin, tap it to flip. Stamps and trophies are earned only, from on-chain facts.</p>
           <div className="pp-stage" id="pp-stage" />
           <div className="pp-tools">
             <div className="pp-color-wrap">
               <div className="pp-colors" id="pp-colors" role="group" aria-label="Card color preview" />
               <p className="pp-color-label">Preview only, not saved</p>
             </div>
-            <button type="button" className="chip" id="pp-flip">Flip card</button>
+            <div className="pp-tool-btns">
+              <button type="button" className="chip" id="pp-stamps" hidden>Stamps</button>
+              <button type="button" className="chip" id="pp-flip">Flip card</button>
+            </div>
+          </div>
+          <div className="pp-trophies" id="pp-trophies" hidden>
+            <p className="pp-trophies-label">Trophies · earned only</p>
+            <div className="pp-shelf" id="pp-shelf" />
+            <div className="pp-trophy-chips" id="pp-trophy-chips" role="group" aria-label="Earned trophies" />
+            <p className="note" id="pp-trophy-desc" />
           </div>
           <p className="note" id="pp-gl-tip" hidden>This device isn&apos;t showing the 3D card, so you&apos;re seeing a flat version. Flip the card to see the back. You can still read every fact.</p>
           <p className="note" id="pp-status">Type a .skr name above to make a card. Nothing to connect, nothing to sign.</p>
