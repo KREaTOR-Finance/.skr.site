@@ -12,7 +12,7 @@ import {
   summarizeVault,
   type Position,
 } from "../app/lib/eco/decode";
-import { TREASURY_MIN_SKR } from "../app/lib/eco/constants";
+import { GUARDIAN_KEYS, TREASURY_MIN_SKR } from "../app/lib/eco/constants";
 import { guardianView } from "../app/lib/eco/view";
 
 type Tx = Parameters<typeof decodeStakingEvents>[0];
@@ -33,6 +33,22 @@ describe("guardian votes (recorded mainnet fixtures)", () => {
     expect(p.versionCode).toBe(25);
     expect(p.release).toBe(v.release);
     expect(v.at - p.at).toBe(34);
+  });
+});
+
+
+describe("guardian identities", () => {
+  const sm = "VoTERefKuk8icVkXWwiHhXvW7C9QCUTB23BQR6CNpNm";
+  const jito = "J1toG1dmGFGcfC1Ut7p9hYZb23j7J3etjXUiMHkSkyqs";
+  const helius = "FVpommrn35fk8xRhAVkx2KdJtmWNEwNyJxm53xnLRoNx";
+  it("names Solana Mobile from the official first-vote link, and marks Jito and Helius as best guesses", () => {
+    expect(GUARDIAN_KEYS[sm]).toMatchObject({ name: "Solana Mobile", confidence: "official" });
+    expect(GUARDIAN_KEYS[sm].sources.some((s) => s.url.includes("solanamobile.com/blog/introducing-the-first-solana-mobile-guardians"))).toBe(true);
+    expect(GUARDIAN_KEYS[sm].sources.some((s) => s.url.includes("2hhMPgF8rBTKBTDevFqHPqB7woDgaRoisUhWF8iszFdJfSVLyBvLpDZbfUUeJUbtzE977CrZAn6Mt7tatxxUJpeL"))).toBe(true);
+    expect(GUARDIAN_KEYS[jito]).toMatchObject({ name: "Jito", confidence: "guess" });
+    expect(GUARDIAN_KEYS[helius]).toMatchObject({ name: "Helius", confidence: "guess" });
+    expect(GUARDIAN_KEYS[jito].how.startsWith("Best guess")).toBe(true);
+    expect(GUARDIAN_KEYS[helius].how.startsWith("Best guess")).toBe(true);
   });
 });
 
@@ -74,7 +90,7 @@ const P = (key: string, wallet: string, skr: number, pending = 0, ts = 0): Posit
 });
 const cfg = { minimumStakeRaw: 0n, cooldownSeconds: 172_800, totalSharesRaw: 0n, sharePriceRaw: 1_000_000_000n };
 
-describe("vault summary, treasury rule and rank", () => {
+describe("staked summary, treasury rule and rank", () => {
   const now = 1_800_000_000;
   const positions = [
     P("A", "treasury1", TREASURY_MIN_SKR),
@@ -101,7 +117,7 @@ describe("vault summary, treasury rule and rank", () => {
   });
 });
 
-describe("flow from two scans", () => {
+describe("activity from two scans", () => {
   const price = 1_000_000_000n;
   it("finds stakes, exits and withdrawals of 10,000 SKR or more, and ignores small ones", () => {
     const before = [P("A", "a", 20_000), P("B", "b", 50_000), P("C", "c", 10_000, 40_000, 100), P("D", "d", 15_000)];
@@ -134,7 +150,7 @@ describe("guardian view", () => {
     const g = guardianView({ events, newestSig: null, since: now - 3600, apps: { [app]: "InsigtX" } }, now);
     expect(g.releases).toHaveLength(1);
     expect(g.releases[0]).toMatchObject({ name: "InsigtX", versionCode: 25, approvals: 0, rejections: 1 });
-    expect(g.releases[0].votes[0]).toMatchObject({ who: "Solana Mobile", seconds: 34 });
+    expect(g.releases[0].votes[0]).toMatchObject({ who: "Solana Mobile", confidence: "official", seconds: 34 });
     const sm = g.guardians.find((x) => x.name === "Solana Mobile")!;
     expect(sm).toMatchObject({ votes24h: 1, rejections24h: 1, medianSeconds24h: 34 });
     expect(g.today).toEqual({ votes: 1, releases: 1, apps: 1 });

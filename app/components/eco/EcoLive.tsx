@@ -1,22 +1,20 @@
 "use client";
 
-// Seeker Ecosystem live sections: Vault, Flow, Top stakers and Guardians.
+// Seeker Ecosystem live sections: Staked, Activity, Leaderboard and Guardian Votes.
 // Data comes from /api/ecosystem, a 15-minute snapshot our server reads from Solana. Read-only.
-// Section ideas adapted from SKR Eyes by Alex Kosa (MIT, github.com/busminer/skr-ecosystem-eyes);
-// the design, code and wording here are SKR.site's own.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ago, clock, countdown, secs, short, skr, skrShort, skrSite, solscanAcct, solscanTx } from "./format";
 
 type Kind = "stake" | "unstake" | "withdraw" | "cancel";
 interface FlowItem { kind: Kind; wallet: string; name: string | null; amount: number; accuracy: "exact" | "estimated"; at: number; sig: string | null; position: string; unlockAt?: number }
 interface QueueItem { position: string; wallet: string; amount: number; startedAt: number; unlockAt: number; name: string | null; sig: string | null }
-interface Vote { guardian: string; who: string; approve: boolean; at: number; seconds: number | null; sig: string }
+interface Vote { guardian: string; who: string; confidence?: "official" | "guess" | "unknown"; approve: boolean; at: number; seconds: number | null; sig: string }
 interface Release { release: string; app: string; name: string | null; versionCode: number; requestedAt: number | null; requestSig: string | null; lastAt: number; votes: Vote[]; approvals: number; rejections: number }
-interface Guardian { key: string; name: string | null; how: string; votes24h: number; approvals24h: number; rejections24h: number; medianSeconds24h: number | null; lastVoteAt: number | null }
+interface Guardian { key: string; name: string | null; confidence?: "official" | "guess" | "unknown"; how: string; sources?: { label: string; url: string }[]; votes24h: number; approvals24h: number; rejections24h: number; medianSeconds24h: number | null; lastVoteAt: number | null }
 export interface EcoData {
   at: number;
   stale: boolean;
-  sources: { stakingProgram: string; stakeConfig: string; stakeVault: string; guardiansProgram: string };
+  sources: { stakingProgram: string; stakeConfig: string; stakeVault: string; guardiansProgram: string; guardiansConfig?: string; docs?: string; guardiansPost?: string };
   vault: {
     totalStaked: number; vaultBalance: number; supply: number | null; sharePrice: number; cooldownSeconds: number;
     pending: number; cooling: number; withdrawable: number;
@@ -57,7 +55,7 @@ function Skeleton() {
 }
 
 // A calm vault: a chrome ring with a teal level for the share of SKR supply that is staked.
-function VaultArt({ pct }: { pct: number | null }) {
+function StakedArt({ pct }: { pct: number | null }) {
   const level = pct === null ? 0.5 : Math.min(1, Math.max(0, pct / 100));
   const y = 100 - level * 84 - 8;
   return (
@@ -86,7 +84,7 @@ function SourceLine({ children }: { children: React.ReactNode }) {
   return <p className="src-line">{children}</p>;
 }
 
-function Vault({ d }: { d: EcoData }) {
+function Staked({ d }: { d: EcoData }) {
   const v = d.vault;
   const pct = v.supply ? (v.vaultBalance / v.supply) * 100 : null;
   const bands = [
@@ -99,15 +97,15 @@ function Vault({ d }: { d: EcoData }) {
   const maxBand = Math.max(1, ...bands.map((b) => b.n));
   const t = d.flow.trend;
   return (
-    <section className="panel eco-sec" aria-labelledby="eco-vault">
-      <div className="sec-head"><h2 id="eco-vault">Vault</h2><span className="as-of mono">as of {clock(d.at)}{d.stale ? " · refreshing" : ""}</span></div>
+    <section className="panel eco-sec" aria-labelledby="eco-staked">
+      <div className="sec-head"><h2 id="eco-staked">Staked</h2><span className="as-of mono">as of {clock(d.at)}{d.stale ? " · refreshing" : ""}</span></div>
       <div className="vault-top">
-        <VaultArt pct={pct} />
+        <StakedArt pct={pct} />
         <div className="vault-total">
           <small>Total staked</small>
           <b className="mono">{skrShort(v.totalStaked)} <span>SKR</span></b>
           <span className="sub mono">{skr(v.totalStaked)} SKR <Acc v="exact" /></span>
-          {pct !== null && <span className="sub">{pct.toFixed(1)}% of SKR supply sits in the vault <Acc v="exact" /></span>}
+          {pct !== null && <span className="sub">{pct.toFixed(1)}% of SKR supply is staked <Acc v="exact" /></span>}
         </div>
       </div>
       <div className="stat-grid">
@@ -141,7 +139,7 @@ function Vault({ d }: { d: EcoData }) {
         </ol>
       )}
       <SourceLine>
-        Source: SKR staking program on Solana (<a href={solscanAcct(d.sources.stakingProgram)} target="_blank" rel="noopener noreferrer">program</a>, <a href={solscanAcct(d.sources.stakeConfig)} target="_blank" rel="noopener noreferrer">config</a>, <a href={solscanAcct(d.sources.stakeVault)} target="_blank" rel="noopener noreferrer">vault</a>). Totals and the queue are exact reads of {skr(v.positions)} stake accounts. Stakes and withdrawals are estimated from changes between our 15-minute scans.
+        Source: the SKR staking program addresses published in <a href={d.sources.docs || "https://docs.solanamobile.com/solana-mobile-stack/skr"} target="_blank" rel="noopener noreferrer">Solana Mobile&apos;s SKR docs</a> (<a href={solscanAcct(d.sources.stakingProgram)} target="_blank" rel="noopener noreferrer">program</a>, <a href={solscanAcct(d.sources.stakeConfig)} target="_blank" rel="noopener noreferrer">config</a>, <a href={solscanAcct(d.sources.stakeVault)} target="_blank" rel="noopener noreferrer">stake vault</a>). Totals and the queue are exact reads of {skr(v.positions)} stake accounts. The 48-hour wait is both in those docs and in the on-chain config. Stakes and withdrawals in the figures above are estimated from changes between our 15-minute scans.
       </SourceLine>
     </section>
   );
@@ -171,7 +169,7 @@ function FlowRowView({ i, pinned }: { i: FlowItem; pinned?: boolean }) {
   );
 }
 
-function Flow({ d }: { d: EcoData }) {
+function Activity({ d }: { d: EcoData }) {
   const [kinds, setKinds] = useState<Set<Kind>>(new Set(["stake", "unstake", "withdraw", "cancel"]));
   const [min, setMin] = useState(10_000);
   const [more, setMore] = useState(false);
@@ -183,8 +181,8 @@ function Flow({ d }: { d: EcoData }) {
   });
   const b = d.flow.biggest;
   return (
-    <section className="panel eco-sec" aria-labelledby="eco-flow">
-      <div className="sec-head"><h2 id="eco-flow">Flow</h2><span className="as-of mono">{items.length} moves</span></div>
+    <section className="panel eco-sec" aria-labelledby="eco-activity">
+      <div className="sec-head"><h2 id="eco-activity">Activity</h2><span className="as-of mono">{items.length} moves</span></div>
       <p className="note">Recent stakes, exits and withdrawals of {skr(d.flow.minSkr)} SKR or more, newest first.</p>
       {b && <ul className="flow"><FlowRowView i={b} pinned /></ul>}
       <div className="chips fl-chips" role="group" aria-label="Kind">
@@ -212,7 +210,7 @@ function Flow({ d }: { d: EcoData }) {
 
 interface StakerResult { found: boolean; wallet?: string; name?: string | null; staked?: number; unstaking?: number; unlockAt?: number | null; weightPercent?: number | null; treasury?: boolean; rank?: number | null; people?: number; message?: string }
 
-function Top({ d }: { d: EcoData }) {
+function Leaderboard({ d }: { d: EcoData }) {
   const [q, setQ] = useState("");
   const [res, setRes] = useState<StakerResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -235,8 +233,8 @@ function Top({ d }: { d: EcoData }) {
   }, [q]);
   const tr = d.top.treasury;
   return (
-    <section className="panel eco-sec" aria-labelledby="eco-top">
-      <div className="sec-head"><h2 id="eco-top">Top stakers</h2><span className="as-of mono">{skr(d.top.people)} people</span></div>
+    <section className="panel eco-sec" aria-labelledby="eco-leaderboard">
+      <div className="sec-head"><h2 id="eco-leaderboard">Leaderboard</h2><span className="as-of mono">{skr(d.top.people)} people</span></div>
       <form className="search eco-search" onSubmit={search} role="search">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a .skr name or wallet" aria-label="Find a .skr name or wallet" autoComplete="off" spellCheck={false} />
         <button className="go" type="submit" disabled={busy}>{busy ? "…" : "Find"}</button>
@@ -248,7 +246,7 @@ function Top({ d }: { d: EcoData }) {
               <div className="q-main"><Who wallet={res.wallet!} name={res.name ?? null} /><b className="mono">{skr(res.staked)} SKR</b></div>
               <div className="q-sub">
                 {res.treasury ? <span>Treasury-size wallet, set aside from the ranking</span> : res.rank ? <span>Rank <b className="mono">{skr(res.rank)}</b> of {skr(res.people)}</span> : <span>Not ranked (no active stake)</span>}
-                {res.weightPercent != null && <span className="mono">{res.weightPercent < 0.001 ? "<0.001" : res.weightPercent.toFixed(3)}% of vault</span>}
+                {res.weightPercent != null && <span className="mono">{res.weightPercent < 0.001 ? "<0.001" : res.weightPercent.toFixed(3)}% of staked SKR</span>}
                 {res.unstaking ? <span>{skr(res.unstaking)} SKR leaving · {res.unlockAt ? countdown(res.unlockAt) : ""}</span> : null}
                 <Acc v="exact" />
               </div>
@@ -269,7 +267,7 @@ function Top({ d }: { d: EcoData }) {
       </ol>
       {!more && d.top.rows.length > 15 && <button type="button" className="btn more" onClick={() => setMore(true)}>Show top 100</button>}
       <SourceLine>
-        Rule: wallets with {skrShort(tr.minSkr)} SKR or more staked are set aside as treasury-size, so the list shows people. That is {tr.count} wallets holding {skrShort(tr.amount)} SKR ({d.vault.totalStaked ? ((tr.amount / d.vault.totalStaked) * 100).toFixed(1) : "—"}% of the vault). The largest wallet under the line holds {skrShort(d.top.rows[0]?.stake)} SKR. Stakes are exact reads of each stake account, valued at the current share price; a wallet with several stake accounts is added up.
+        Our rule, not a Solana Mobile one: wallets with {skrShort(tr.minSkr)} SKR or more staked are set aside so this list shows individual holders. That is {tr.count} wallets holding {skrShort(tr.amount)} SKR ({d.vault.totalStaked ? ((tr.amount / d.vault.totalStaked) * 100).toFixed(1) : "—"}% of all staked SKR). The largest wallet under the line holds {skrShort(d.top.rows[0]?.stake)} SKR. Stakes are exact reads of each stake account, valued at the current share price; a wallet with several stake accounts is added up.
       </SourceLine>
     </section>
   );
@@ -279,18 +277,33 @@ function Guardians({ d }: { d: EcoData }) {
   const g = d.guardians;
   const [more, setMore] = useState(false);
   return (
-    <section className="panel eco-sec" aria-labelledby="eco-guard">
-      <div className="sec-head"><h2 id="eco-guard">Guardians</h2><span className="as-of mono">{g.today.votes} votes · 24h</span></div>
-      <p className="note">Guardians review each dApp Store release and vote onchain to approve or reject it. These are the latest votes, read from the Guardians program.</p>
+    <section className="panel eco-sec" aria-labelledby="eco-guardian-votes">
+      <div className="sec-head"><h2 id="eco-guardian-votes">Guardian Votes</h2><span className="as-of mono">{g.today.votes} votes · 24h</span></div>
+      <p className="note">Guardians review each dApp Store release and vote onchain to approve or reject it. These are the latest votes, read from the official Solana Mobile Guardians program.</p>
       <ul className="g-list">
         {g.guardians.map((x) => (
           <li key={x.key}>
-            <div className="q-main"><a className="who" href={solscanAcct(x.key)} target="_blank" rel="noopener noreferrer">{x.name ?? short(x.key)}</a><span className="mono">{x.votes24h} votes</span></div>
+            <div className="q-main">
+              <a className="who" href={solscanAcct(x.key)} target="_blank" rel="noopener noreferrer">{x.name ?? short(x.key)}</a>
+              {x.confidence === "guess" ? <span className="guess">Best guess</span> : null}
+              {x.confidence === "official" ? <span className="official-tag">Official source</span> : null}
+              <span className="mono">{x.votes24h} votes</span>
+            </div>
             <div className="q-sub">
               <span className="ok">{x.approvals24h} approve</span><span className="no">{x.rejections24h} reject</span>
               <span>median {secs(x.medianSeconds24h)} after request</span>
             </div>
             <p className="g-how">{x.how}</p>
+            {x.sources && x.sources.length > 0 && (
+              <p className="g-sources">
+                {x.sources.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 ? " · " : ""}
+                    <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                  </span>
+                ))}
+              </p>
+            )}
           </li>
         ))}
       </ul>
@@ -307,7 +320,7 @@ function Guardians({ d }: { d: EcoData }) {
               <ul className="votes">
                 {r.votes.map((v) => (
                   <li key={v.sig}>
-                    <span>{v.who}</span>
+                    <span>{v.who}{v.confidence === "guess" ? " · Best guess" : ""}</span>
                     <span className={v.approve ? "ok" : "no"}>{v.approve ? "approve" : "reject"}</span>
                     <span className="mono muted">{v.seconds !== null ? `+${secs(v.seconds)}` : clock(v.at)}</span>
                     <a className="rcpt" href={solscanTx(v.sig)} target="_blank" rel="noopener noreferrer">View on Solscan</a>
@@ -326,7 +339,7 @@ function Guardians({ d }: { d: EcoData }) {
       )}
       {!more && g.releases.length > 8 && <button type="button" className="btn more" onClick={() => setMore(true)}>Show all {g.releases.length}</button>}
       <SourceLine>
-        Source: <a href={solscanAcct(d.sources.guardiansProgram)} target="_blank" rel="noopener noreferrer">Solana Mobile Guardians program</a>, decoded by SKR.site (no public interface file yet) and checked vote-for-vote against SKR Eyes. Votes and times are exact. Coverage from {clock(g.since)}. We don&apos;t show the number of votes a release needs, because it isn&apos;t published.
+        Source: the <a href={solscanAcct(d.sources.guardiansProgram)} target="_blank" rel="noopener noreferrer">Solana Mobile Guardians program</a> named in <a href={d.sources.guardiansPost || "https://solanamobile.com/blog/introducing-the-first-solana-mobile-guardians"} target="_blank" rel="noopener noreferrer">Solana Mobile&apos;s 11 Nov 2026 announcement</a>, plus the <a href={solscanAcct(d.sources.guardiansConfig || "4ipck9zM9o5cwBwtsuwKD4zQRbFaYBTeWiKt7bW9NSrR")} target="_blank" rel="noopener noreferrer">program config account</a> from the first vote that post links. Votes and times are exact reads by SKR.site (the program has no public interface file). Coverage from {clock(g.since)}. We don&apos;t show the number of votes a release needs, because Solana Mobile has not published it. Guardian review is not a guarantee that an app is safe.
       </SourceLine>
     </section>
   );
@@ -342,7 +355,7 @@ export default function EcoLive() {
       if (!r.ok) throw new Error();
       setD(await r.json());
     } catch {
-      setErr("We couldn't read the vault from Solana just now.");
+      setErr("We couldn't read staking data from Solana just now.");
     }
   }, []);
   useEffect(() => {
@@ -360,7 +373,7 @@ export default function EcoLive() {
   if (!d)
     return (
       <>
-        {["Vault", "Flow", "Top stakers", "Guardians"].map((h) => (
+        {["Staked", "Activity", "Leaderboard", "Guardian Votes"].map((h) => (
           <section className="panel eco-sec" key={h}><h2>{h}</h2><Skeleton /></section>
         ))}
       </>
@@ -368,11 +381,11 @@ export default function EcoLive() {
   return (
     <>
       <nav className="eco-jump" aria-label="Sections">
-        <a href="#eco-vault">Vault</a><a href="#eco-flow">Flow</a><a href="#eco-top">Top stakers</a><a href="#eco-guard">Guardians</a>
+        <a href="#eco-staked">Staked</a><a href="#eco-activity">Activity</a><a href="#eco-leaderboard">Leaderboard</a><a href="#eco-guardian-votes">Guardian Votes</a>
       </nav>
-      <Vault d={d} />
-      <Flow d={d} />
-      <Top d={d} />
+      <Staked d={d} />
+      <Activity d={d} />
+      <Leaderboard d={d} />
       <Guardians d={d} />
     </>
   );

@@ -2,12 +2,12 @@ import { NextRequest } from "next/server";
 import { fail, json, rateLimited, tooMany } from "@/app/lib/scanServer";
 import { latestState } from "@/app/lib/eco/snapshot";
 import { flowView, guardianView } from "@/app/lib/eco/view";
-import { GUARDIANS_PROGRAM, STAKE_CONFIG, STAKE_VAULT, STAKING_PROGRAM, TREASURY_MIN_SKR } from "@/app/lib/eco/constants";
+import { BLOG_GUARDIANS, DOCS_SKR, GUARDIANS_CONFIG, GUARDIANS_PROGRAM, STAKE_CONFIG, STAKE_VAULT, STAKING_PROGRAM, TREASURY_MIN_SKR } from "@/app/lib/eco/constants";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-// Vault, Flow, Top stakers and Guardian votes from the latest 15-minute snapshot. Read-only.
+// Staked, Activity, Leaderboard and Guardian Votes from the latest 15-minute snapshot. Read-only.
 export async function GET(req: NextRequest) {
   if (rateLimited(req)) return tooMany();
   try {
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
       {
         at: state.at,
         stale,
-        sources: { stakingProgram: STAKING_PROGRAM, stakeConfig: STAKE_CONFIG, stakeVault: STAKE_VAULT, guardiansProgram: GUARDIANS_PROGRAM },
+        sources: { stakingProgram: STAKING_PROGRAM, stakeConfig: STAKE_CONFIG, stakeVault: STAKE_VAULT, guardiansProgram: GUARDIANS_PROGRAM, guardiansConfig: GUARDIANS_CONFIG, docs: DOCS_SKR, guardiansPost: BLOG_GUARDIANS },
         vault: {
           totalStaked: v.totalStaked,
           vaultBalance: v.vaultBalance,

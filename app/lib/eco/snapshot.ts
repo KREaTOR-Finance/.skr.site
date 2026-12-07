@@ -1,7 +1,7 @@
 // Seeker Ecosystem data: one full read of the SKR staking vault plus the dApp Store Guardian votes, kept in
 // 15-minute snapshots. Each snapshot is stored in Next's data cache (free on Vercel, shared by all server
 // instances), so a visitor reads the cached answer and Helius sees at most one scan every 15 minutes.
-// Flow is the difference between two snapshots, so it only covers what happened since the oldest snapshot
+// Activity is the difference between two snapshots, so it only covers what happened since the oldest snapshot
 // we still hold. The page shows that start time.
 import { unstable_cache } from "next/cache";
 import { address } from "@solana/kit";
@@ -163,7 +163,7 @@ async function buildState(bucket: number): Promise<{ state: EcoState; positions:
     }
   }
 
-  // Flow: changes since the previous snapshot, made exact from the transactions where we can afford it.
+  // Activity: changes since the previous snapshot, made exact from the transactions where we can afford it.
   const rows: FlowRow[] = [];
   if (prev && prevPositions) {
     const moves = diffPositions(prevPositions, scan.positions, scan.config.sharePriceRaw);
