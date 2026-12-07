@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <InfoPage>
       <h1>Privacy Policy</h1>
-      <p className="updated">Last updated: December 5, 2026</p>
+      <p className="updated">Last updated: December 6, 2026</p>
       <p>This policy covers the website at skr.site, every <code>name.skr.site</code> address (each one shows that name&apos;s read-only Passport, built only from public on-chain facts), and the SKR.site Android app (package <code>site.skr.seekerscan</code>), which shows the same website. Both are run by Thomas Cash / KREaTOR (&quot;we&quot;). SKR.site does not host websites or other content that people upload.</p>
 
       <h2>The short version</h2>
@@ -23,6 +23,7 @@ export default function Page() {
       <ul>
         <li><a href="https://www.helius.dev/privacy-policy" target="_blank" rel="noopener">Helius</a> (Solana data and parsed transactions)</li>
         <li>Solana RPC nodes, including the public Solana Foundation endpoint</li>
+        <li>Solana Mobile&apos;s official open-source packages (skr-domain and skr-genesis-token), which read .skr names and the Seeker Genesis Token from Solana through the same providers</li>
         <li><a href="https://alldomains.id" target="_blank" rel="noopener">AllDomains</a>, read from the Solana blockchain, for .skr names</li>
       </ul>
       <p>Those providers see our server&apos;s request, not your device. Blockchain data is public by nature: anyone can read the same information on any Solana explorer. &quot;View on Solscan&quot; links open solscan.io, which has its own privacy policy.</p>

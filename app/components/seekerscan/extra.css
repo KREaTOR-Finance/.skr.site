@@ -1,25 +1,104 @@
-/* skr.site shell around SeekerScan: nav tabs, footer, info pages, Passport. Brand kit: bg #0a0a0a,
-   teal #00c9a7, chrome #bebebe #e8e8e8 #2a2d2c, Inter for text, JetBrains Mono for numbers. */
-.ss{min-height:100dvh;background:#000}
-.ss .app{max-width:560px}
-.ss .ss-top{flex-wrap:wrap}
-.ss .brand{text-decoration:none}
-.ss .ss-tabs{margin-left:auto;display:flex;gap:4px;padding:3px;border-radius:13px;background:var(--card);border:1px solid var(--border)}
-.ss .ss-tab{font-size:13px;font-weight:600;color:var(--chrome);text-decoration:none;padding:7px 11px;border-radius:10px}
-.ss .ss-tab.on{background:rgba(0,201,167,.14);color:var(--teal)}
-.ss .ss-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px calc(var(--safe-b) + 18px);font-size:12px;color:var(--muted);border-top:1px solid rgba(255,255,255,.06)}
-.ss .ss-foot a{color:var(--chrome-light);text-decoration:none}
-.ss .info{padding:8px 4px 24px;line-height:1.6;color:#d8d8d8;font-size:15px}
-.ss .info h1{font-size:30px;word-break:normal;margin:18px 0 6px;color:#fff}
-.ss .info h2{font-size:18px;margin:26px 0 6px;color:#fff}
+/* skr.site shell around SeekerScan: header, bottom tabs, safety line, footer, info pages.
+   Brand kit: bg #0a0a0a, teal #00c9a7, chrome #bebebe #e8e8e8 #2a2d2c.
+   Fonts (next/font): Syne 800 for headlines only, Outfit for body and UI, JetBrains Mono for numbers. */
+.ss{min-height:100dvh;background:#0a0a0a;font-family:var(--font-sans);--tabbar:64px}
+.ss .app{max-width:560px;background:radial-gradient(120% 50% at 15% 0%,rgba(0,201,167,.10),transparent 60%),#0a0a0a;padding-bottom:calc(var(--tabbar) + var(--safe-b))}
+.ss .display,.ss h1,.ss h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.01em}
+.ss h3{font-family:var(--font-sans);font-weight:600}
+.ss .mono,.ss .bal b,.ss .bigstat b,.ss .settings input,.ss fx-flip,.ss .pp-kicker,.ss .info .updated,.ss .addr{font-family:var(--font-mono)}
+.ss .muted{color:#a3a3a3}
+.ss .note{font-size:13px;color:#a3a3a3}
+.ss .search input::placeholder{color:#8a8a8a}
+.ss .state{padding:20px 8px}
+
+/* Header: brand on the left, a calm read-only chip on the right. */
+.ss .ss-top{flex-wrap:nowrap;gap:8px;padding-bottom:6px;view-transition-name:ss-top}
+.ss .brand{text-decoration:none;min-height:44px}
+.ss .ss-top .brand{font-size:19px;flex:none}
+.ss .ss-top .brand img{width:28px;height:28px}
+.ss .ss-safe-chip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;font-size:12.5px;font-weight:600;color:var(--teal);text-decoration:none}
+.ss .ss-safe-chip svg{width:15px;height:15px}
+
+/* Safety line: short, true, and on every page. */
+.ss .ss-safety{margin:0 12px 4px;padding:9px 12px;border-radius:14px;background:rgba(0,201,167,.07);border:1px solid rgba(0,201,167,.28);font-size:13px;line-height:1.45;color:var(--chrome-light)}
+.ss .ss-safety b{color:var(--teal);font-weight:600}
+.ss .ss-safety a{color:var(--teal);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 -12px 2px;padding:0 2px}
+
+/* Bottom tab bar: three areas, big tap targets, a lively but light active state. */
+.ss .ss-tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px calc(var(--safe-b) + 6px);background:rgba(10,10,10,.94);border-top:1px solid var(--border);backdrop-filter:blur(14px);view-transition-name:ss-tabbar}
+.ss .ss-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:14px;font-size:12px;font-weight:600;color:var(--chrome);text-decoration:none;transition:color .18s ease,background-color .18s ease,transform .12s ease}
+.ss .ss-tab svg{width:22px;height:22px;transition:transform .2s ease}
+.ss .ss-tab:active{transform:scale(.96)}
+.ss .ss-tab.on{color:var(--teal);background:rgba(0,201,167,.12)}
+.ss .ss-tab.on svg{transform:translateY(-1px) scale(1.06)}
+.ss .ss-tab.on::after{content:"";position:absolute;top:0;left:50%;width:22px;height:3px;margin-left:-11px;border-radius:0 0 3px 3px;background:var(--teal)}
+
+/* Footer */
+.ss .ss-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 12px;padding:10px 16px 14px;font-size:13px;color:#a3a3a3;border-top:1px solid rgba(255,255,255,.06)}
+.ss .ss-foot nav{display:flex;flex-wrap:wrap;gap:0 4px}
+.ss .ss-foot a{color:var(--chrome-light);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+
+/* Info pages */
+.ss .info{padding:8px 4px 24px;line-height:1.65;color:#dcdcdc;font-size:16px}
+.ss .info h1{font-size:28px;line-height:1.1;word-break:normal;margin:18px 0 6px;color:#fff}
+.ss .info h2{font-size:19px;line-height:1.2;margin:28px 0 8px;color:#fff}
 .ss .info a{color:var(--teal)}
-.ss .info .updated{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--muted)}
-.ss .info ul{padding-left:20px}
-.ss .info li{margin:4px 0}
-.ss .ss-top{flex-wrap:nowrap;gap:8px}
-.ss .ss-top .brand{font-size:18px;flex:none}
-.ss .ss-top .brand img{width:26px;height:26px}
-.ss .ss-tabs{flex:none}
-.ss .ss-tab{padding:7px 9px;font-size:12.5px}
-.ss a.chip{display:inline-block;text-decoration:none}
+.ss .info .updated{font-size:12.5px;color:#a3a3a3}
+.ss .info ul,.ss .info ol{padding-left:20px}
+.ss .info li{margin:6px 0}
+.ss .info .tag{display:inline-block;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:700;color:#141414;background:linear-gradient(180deg,var(--chrome-light),var(--chrome))}
+.ss .info .src-list a{overflow-wrap:anywhere}
+.ss a.chip{display:inline-flex;align-items:center;text-decoration:none}
+
+/* Tap targets of at least 44px */
+.ss .chip{min-height:44px;display:inline-flex;align-items:center}
+.ss .go{min-height:44px;min-width:56px}
+.ss .icon{min-width:44px;min-height:44px}
+.ss summary{min-height:44px}
+.ss .solscan{min-height:44px}
+.ss .bg-tag{position:relative}
+.ss .bg-tag::after{content:"";position:absolute;inset:-14px -8px}
+.ss .more,.ss .btn{min-height:48px}
+.ss .row .btn{min-height:48px}
+
+/* Loading skeletons: calm shimmer, static when motion is reduced. */
+.ss .sk{display:block;border-radius:12px;background:linear-gradient(100deg,rgba(255,255,255,.05) 20%,rgba(255,255,255,.11) 40%,rgba(255,255,255,.05) 60%);background-size:220% 100%;animation:ss-shimmer 1.4s ease-in-out infinite}
+.ss .sk-line{height:14px;margin:10px 0}
+.ss .sk-line.w60{width:60%}.ss .sk-line.w80{width:80%}.ss .sk-line.w40{width:40%}
+.ss .sk-title{height:34px;width:70%;margin:12px 0 10px}
+.ss .sk-card{height:104px;margin:10px 0;border-radius:20px}
+.ss .sk-big{height:92px;border-radius:16px;margin:12px 0}
+@keyframes ss-shimmer{from{background-position:120% 0}to{background-position:-100% 0}}
+
+/* Gentle entrance, nothing heavy. */
+@keyframes ss-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ss main{animation:ss-in .24s ease-out both}
+
+@media (prefers-reduced-motion:reduce){
+  .ss main{animation:none}
+  .ss .sk{animation:none}
+  .ss .ss-tab,.ss .ss-tab svg{transition:none}
+  .ss .ss-tab:active{transform:none}
+  .ss .spinner,.pp .spin{animation-duration:2.4s}
+}
 @media (max-width:340px){.ss .ss-top .brand span{display:none}}
+
+/* Ecosystem page */
+.ss .eco h2{font-size:19px;line-height:1.2;margin:0 0 8px}
+.ss .eco .panel{margin-top:14px}
+.ss .eco p{color:#dcdcdc;line-height:1.6;margin:0 0 10px;font-size:15.5px}
+.ss .eco ul{margin:0 0 6px;padding-left:20px;color:#dcdcdc;line-height:1.6;font-size:15.5px}
+.ss .eco li{margin:5px 0}
+.ss .eco .eco-links{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:4px}
+.ss .eco .eco-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal);font-weight:600;text-decoration:none}
+.ss .eco-intro{color:#c9c9c9;line-height:1.55;margin:0 4px 4px;font-size:16px}
+.ss .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ss .state.err p{margin:0 0 12px}
+
+/* Fixes from the 412px pass */
+.ss .eco-title{font-size:26px;line-height:1.1;margin:18px 4px 6px;word-break:normal;overflow-wrap:normal}
+.ss .bb .bal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ss .bb .bal b{font-size:clamp(12px,3.4vw,16px);white-space:nowrap}
+.ss .search input,.ss .search input[type=text],.ss .search input[type=search]{min-height:48px}
+.ss .settings input{min-height:44px}
+.ss .info p a,.ss .info li a{padding:12px 0}

@@ -44,10 +44,6 @@ describe(".skr input normalization", () => {
     expect(wildcardKind({ status: "invalid" })).toBe("error");
     expect(wildcardKind({ status: "error" })).toBe("error");
   });
-
-  it("treats an expired name as expired even if a stale owner were present", () => {
-    expect(wildcardKind({ status: "expired", owner: "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa" })).toBe("expired");
-  });
 });
 
 describe("name account lifecycle", () => {

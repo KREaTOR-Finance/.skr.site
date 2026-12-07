@@ -1,11 +1,16 @@
 import { Connection, PublicKey } from "@solana/web3.js";
-import { findNameHouse, findNftRecord, findTldHouse, getDomainKey, getMintOwner, NameRecordHeader, NftRecord, TldParser } from "@onsol/tldparser";
+import { address } from "@solana/kit";
+import { getPrimarySkrDomain, getSkrDomains, resolveSkrDomain as resolveWithSkrDomain } from "@solana-mobile/skr-domain";
+import { findNameHouse, findNftRecord, findTldHouse, getDomainKey, getMintOwner, NameRecordHeader, NftRecord } from "@onsol/tldparser";
 import { normalizeSkrLabel, SKR_LABEL_MAX } from "./host";
+import { heliusUrl, withConnection, withKitRpc } from "./serverRpc";
+import { TTL, ttlCached } from "./ttlCache";
+import { publicProfileUrl } from "./profileUrl";
 
-const DEFAULT_RPC_URL = "https://api.mainnet-beta.solana.com";
-const RECORDS_TO_READ = ["url", "Url", "template", "IPFS", "ARWV", "pic", "Pic"] as const;
+// Pic is the only record the Passport reads. tldparser stays only for this, and as a silent fallback.
+const RECORDS_TO_READ = ["pic", "Pic"] as const;
 
-export type ResolverStatus = "published" | "empty" | "invalid" | "expired" | "error";
+export type ResolverStatus = "published" | "empty" | "invalid" | "error";
 export type PictureStatus = "ok" | "missing" | "unsupported";
 
 export interface ForwardResolution {
@@ -13,14 +18,9 @@ export interface ForwardResolution {
   domain: string;
   label: string;
   owner?: string;
-  url?: string;
-  template?: string;
-  ipfs?: string;
-  arweave?: string;
   picture?: string;
   pictureStatus?: PictureStatus;
   expiresAt?: number | null;
-  renewalWindow?: boolean;
   wrapped?: boolean;
   message?: string;
 }
@@ -32,26 +32,6 @@ export interface ReverseResolution {
   profileUrl?: string;
   domains: string[];
   message?: string;
-}
-
-function normalizeRpcUrlList(): string[] {
-  const configured = [process.env.SOLANA_RPC_URLS, process.env.NEXT_PUBLIC_SOLANA_RPC_URLS]
-    .flatMap((value) => (value ?? "").split(","))
-    .map((v) => v.trim())
-    .filter(Boolean);
-  return Array.from(new Set([...configured, DEFAULT_RPC_URL]));
-}
-
-async function withRpc<T>(operation: (connection: Connection) => Promise<T>): Promise<T> {
-  let lastError: unknown;
-  for (const url of normalizeRpcUrlList()) {
-    try {
-      return await operation(new Connection(url, "confirmed"));
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw lastError ?? new Error("Solana lookup unavailable");
 }
 
 function trimRecordValue(data?: Buffer): string | undefined {
@@ -79,9 +59,7 @@ export function normalizeSkrDomain(input: string): { label: string; domain: stri
   return { label, domain: `${label}.skr` };
 }
 
-export function publicProfileUrl(domain: string): string {
-  return `https://${domain.replace(/\.skr$/, "")}.skr.site`;
-}
+export { publicProfileUrl };
 
 /** AllDomains default grace after expiry, as used by @onsol/tldparser NameRecordHeader. */
 export const NAME_GRACE_MS = 45 * 24 * 60 * 60 * 1000;
@@ -130,12 +108,7 @@ export function isWrappedNameOwner(rawOwner: string, nameAccount: PublicKey): bo
 }
 
 async function dasAssetOwner(mint: string): Promise<string | undefined> {
-  const key = (process.env.HELIUS_API_KEY || "").trim();
-  const fromList = (process.env.SOLANA_RPC_URLS || "")
-    .split(",")
-    .map((u) => u.trim())
-    .find((u) => u.includes("helius-rpc.com"));
-  const url = fromList || (key ? `https://mainnet.helius-rpc.com/?api-key=${key}` : "");
+  const url = heliusUrl();
   if (!url) return undefined;
   try {
     const res = await fetch(url, {
@@ -180,6 +153,7 @@ export async function resolveWrappedHolder(
   return { wrapped: true };
 }
 
+/** Silent guard: a name only counts as expired when expiresAt is set (nonzero) and its grace period has passed. */
 export function classifyNameAccount(input: {
   accountExists: boolean;
   owner?: string | null;
@@ -206,27 +180,100 @@ function rawOwnerFromAccountData(data: Buffer): string | undefined {
   }
 }
 
-/** Claimed names get a Passport, whether or not they once published a URL record. */
-export function wildcardKind(result: { status: ResolverStatus; owner?: string }): "passport" | "unclaimed" | "expired" | "error" {
-  if (result.status === "expired") return "expired";
+/** Claimed names get a Passport. Anything with no current owner is shown as not claimed. */
+export function wildcardKind(result: { status: ResolverStatus; owner?: string }): "passport" | "unclaimed" | "error" {
   if (result.owner) return "passport";
   if (result.status === "error" || result.status === "invalid") return "error";
   return "unclaimed";
 }
 
-async function readRecord(connection: Connection, domain: string, record: string): Promise<string | undefined> {
-  const { pubkey } = await getDomainKey(`${record}.${domain}`, true);
-  const accountInfo = await connection.getAccountInfo(pubkey, "confirmed");
-  if (!accountInfo) return undefined;
-  const nameRecord = NameRecordHeader.fromAccountInfo(accountInfo);
-  return trimRecordValue(nameRecord.data);
-}
+const WRAPPED_MESSAGE = /wrapped as an NFT|NFT-wrapped/i;
 
-function preferRecord(records: Record<string, string | undefined>, ...keys: string[]): string | undefined {
-  for (const key of keys) {
-    if (records[key]) return records[key];
+/** Pic record: one batched read for both spellings. */
+async function readPicRecord(connection: Connection, domain: string): Promise<string | undefined> {
+  const keys = await Promise.all(RECORDS_TO_READ.map(async (record) => (await getDomainKey(`${record}.${domain}`, true)).pubkey));
+  const infos = await connection.getMultipleAccountsInfo(keys, "confirmed");
+  for (const info of infos) {
+    if (!info) continue;
+    try {
+      const value = trimRecordValue(NameRecordHeader.fromAccountInfo(info).data);
+      if (value) return value;
+    } catch {
+      // Unreadable record: treat as no picture.
+    }
   }
   return undefined;
+}
+
+interface OwnerLookup {
+  owner?: string;
+  wrapped: boolean;
+  expiresAtMs: number;
+  nameAccount?: PublicKey;
+}
+
+/** Silent fallback for wrapped names (the official package does not read them). */
+async function legacyOwnerLookup(connection: Connection, domain: string): Promise<OwnerLookup | null> {
+  const domainKey = await getDomainKey(domain);
+  const info = await connection.getAccountInfo(domainKey.pubkey, "confirmed");
+  if (!info) return null;
+  const header = NameRecordHeader.fromAccountInfo(info);
+  const rawOwner = rawOwnerFromAccountData(Buffer.from(info.data));
+  const expiresAtMs = header.expiresAt instanceof Date ? header.expiresAt.getTime() : 0;
+  const life = classifyNameAccount({ accountExists: true, owner: rawOwner, expiresAtMs });
+  if (life.kind !== "passport" || !rawOwner) return null;
+  const wrap = await resolveWrappedHolder(connection, domainKey.pubkey, rawOwner);
+  return { owner: wrap.owner, wrapped: wrap.wrapped, expiresAtMs, nameAccount: domainKey.pubkey };
+}
+
+async function resolveFresh(normalized: { label: string; domain: string }): Promise<ForwardResolution> {
+  const unclaimed: ForwardResolution = { status: "empty", ...normalized, message: "This .skr isn't claimed yet." };
+
+  // 1) Official package: one getAccountInfo.
+  const official = await withKitRpc(async (rpc) => {
+    try {
+      return { ok: true as const, value: await resolveWithSkrDomain(rpc, normalized.label) };
+    } catch (error) {
+      if (error instanceof Error && WRAPPED_MESSAGE.test(error.message)) return { ok: false as const };
+      throw error;
+    }
+  });
+
+  let owner: string | undefined;
+  let wrapped = false;
+  let expiresAtMs = 0;
+  if (official.ok) {
+    if (!official.value) return unclaimed;
+    owner = official.value.owner;
+    expiresAtMs = official.value.expiresAt ? Number(official.value.expiresAt) * 1000 : 0;
+  } else {
+    // 2) Wrapped name: silent fallback through AllDomains' own wrap records.
+    const legacy = await withConnection((connection) => legacyOwnerLookup(connection, normalized.domain));
+    if (!legacy) return unclaimed;
+    wrapped = legacy.wrapped;
+    expiresAtMs = legacy.expiresAtMs;
+    if (!legacy.owner) {
+      return {
+        status: "error",
+        ...normalized,
+        wrapped: true,
+        message: "We couldn't read this name's holder right now. Please try again in a moment.",
+      };
+    }
+    owner = legacy.owner;
+  }
+
+  const pictureRaw = await withConnection((connection) => readPicRecord(connection, normalized.domain)).catch(() => undefined);
+  const image = publicHttpsImage(pictureRaw);
+  return {
+    status: "published",
+    ...normalized,
+    owner,
+    picture: image.picture,
+    pictureStatus: image.pictureStatus,
+    expiresAt: expiresAtMs || null,
+    wrapped,
+  };
 }
 
 export async function resolveSkrDomain(input: string): Promise<ForwardResolution> {
@@ -239,84 +286,18 @@ export async function resolveSkrDomain(input: string): Promise<ForwardResolution
       message: `That isn't a valid .skr name. Names use letters, numbers and hyphens, and can be up to ${SKR_LABEL_MAX} characters.`,
     };
   }
-
   try {
-    return await withRpc(async (connection) => {
-      const domainKey = await getDomainKey(normalized.domain);
-      const accountInfo = await connection.getAccountInfo(domainKey.pubkey, "confirmed");
-      if (!accountInfo) {
-        return {
-          status: "empty",
-          ...normalized,
-          message: "This .skr isn't claimed yet.",
-        };
-      }
-
-      // Read the owner from the account bytes so a library expiry quirk cannot hide a live holder.
-      // The Passport always follows the wallet that currently owns the name on AllDomains.
-      const header = NameRecordHeader.fromAccountInfo(accountInfo);
-      const rawOwner = rawOwnerFromAccountData(Buffer.from(accountInfo.data));
-      const expiresAtMs = header.expiresAt instanceof Date ? header.expiresAt.getTime() : 0;
-      const life = classifyNameAccount({ accountExists: true, owner: rawOwner, expiresAtMs });
-      if (life.kind === "expired") {
-        return {
-          status: "expired",
-          ...normalized,
-          expiresAt: expiresAtMs,
-          message: "This .skr has expired. If it was yours, renew it on AllDomains.",
-        };
-      }
-      if (life.kind !== "passport" || !rawOwner) {
-        return {
-          status: "empty",
-          ...normalized,
-          expiresAt: expiresAtMs || null,
-          message: "This .skr isn't claimed yet.",
-        };
-      }
-
-      const wrap = await resolveWrappedHolder(connection, domainKey.pubkey, rawOwner);
-      if (wrap.wrapped && !wrap.owner) {
-        return {
-          status: "error",
-          ...normalized,
-          wrapped: true,
-          expiresAt: expiresAtMs || null,
-          message: "This name is wrapped as an NFT, but we couldn't read who holds it right now. Try again, or unwrap it on AllDomains.",
-        };
-      }
-      const owner = wrap.owner || rawOwner;
-
-      const pairs = await Promise.all(RECORDS_TO_READ.map(async (record) => [record, await readRecord(connection, normalized.domain, record)] as const));
-      const records = Object.fromEntries(pairs);
-      const url = preferRecord(records, "url", "Url");
-      const pictureRaw = preferRecord(records, "pic", "Pic");
-      const image = publicHttpsImage(pictureRaw);
-
-      return {
-        status: url ? "published" : "empty",
-        ...normalized,
-        owner,
-        url,
-        template: records.template,
-        ipfs: records.IPFS,
-        arweave: records.ARWV,
-        picture: image.picture,
-        pictureStatus: image.pictureStatus,
-        expiresAt: expiresAtMs || null,
-        renewalWindow: life.renewalWindow,
-        wrapped: wrap.wrapped,
-      };
-    });
+    return await ttlCached(`name:${normalized.label}`, TTL.name, () => resolveFresh(normalized));
   } catch {
     return {
       status: "error",
       ...normalized,
-      message: "We could not reach the Solana name records. Please try again in a moment.",
+      message: "We couldn't reach the Solana name records. Please try again in a moment.",
     };
   }
 }
 
+/** Primary .skr name of a wallet via the official package, plus the names it holds. */
 export async function reverseResolveWallet(input: string): Promise<ReverseResolution> {
   let wallet: PublicKey;
   try {
@@ -326,55 +307,35 @@ export async function reverseResolveWallet(input: string): Promise<ReverseResolu
       status: "invalid",
       wallet: input,
       domains: [],
-      message: "That does not look like a Solana wallet address.",
+      message: "That doesn't look like a Solana wallet address.",
     };
   }
-
+  const base58 = wallet.toBase58();
   try {
-    return await withRpc(async (connection) => {
-      const parser = new TldParser(connection);
-      const fromTld = await parser.getParsedAllUserDomainsFromTld(wallet, "skr").catch(() => []);
-      const allDomains = fromTld.length
-        ? fromTld
-        : await parser.getParsedAllUserDomains(wallet).catch(() => []);
-      const domains = [...new Set(
-        allDomains.map((entry) => entry.domain).filter((domain) => domain.endsWith(".skr")),
-      )].sort();
-
-      let primary = domains[0];
-      try {
-        const mainDomain = await parser.getMainDomain(wallet);
-        if (mainDomain?.domain && mainDomain?.tld) {
-          const candidate = `${mainDomain.domain}${mainDomain.tld.startsWith(".") ? mainDomain.tld : `.${mainDomain.tld}`}`;
-          if (candidate.endsWith(".skr")) primary = candidate;
-        }
-      } catch {
-        // If no primary is set, the owned .skr list is still useful for lookup.
-      }
-
-      if (!primary) {
-        return {
-          status: "empty",
-          wallet: wallet.toBase58(),
-          domains: [],
-          message: "No .skr name was found for this wallet yet.",
-        };
-      }
-
-      return {
-        status: "found",
-        wallet: wallet.toBase58(),
-        domain: primary,
-        profileUrl: publicProfileUrl(primary),
-        domains,
-      };
-    });
+    const result = await ttlCached(`reverse:${base58}`, TTL.name, () =>
+      withKitRpc(async (rpc) => {
+        const primary = await getPrimarySkrDomain(rpc, address(base58));
+        // The full list uses a heavier lookup, so it only runs when there is no primary name.
+        const domains = primary ? [primary] : await getSkrDomains(rpc, address(base58));
+        return { primary: primary ?? domains[0] ?? null, domains };
+      }),
+    );
+    if (!result.primary) {
+      return { status: "empty", wallet: base58, domains: [], message: "No .skr name was found for this wallet yet." };
+    }
+    return {
+      status: "found",
+      wallet: base58,
+      domain: result.primary,
+      profileUrl: publicProfileUrl(result.primary),
+      domains: result.domains,
+    };
   } catch {
     return {
       status: "error",
-      wallet: wallet.toBase58(),
+      wallet: base58,
       domains: [],
-      message: "We could not complete the wallet lookup. Please try again in a moment.",
+      message: "We couldn't complete the wallet lookup. Please try again in a moment.",
     };
   }
 }

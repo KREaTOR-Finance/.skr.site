@@ -37,16 +37,10 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
     };
   }
   const kind = wildcardKind(result);
-  const title = kind === "unclaimed"
-    ? `${result.domain} isn't claimed yet`
-    : kind === "expired"
-      ? `${result.domain} has expired`
-      : result.domain;
+  const title = kind === "unclaimed" ? `${result.domain} isn't claimed yet` : result.domain;
   const description = kind === "unclaimed"
     ? `${result.domain} isn't claimed yet. SKR.site is a read-only Seeker Passport and explorer.`
-    : kind === "expired"
-      ? `${result.domain} has expired on AllDomains. If it was yours, renew it there.`
-      : (result.message ?? "This .skr name could not be looked up right now.");
+    : (result.message ?? "This .skr name could not be looked up right now.");
   return {
     title: { absolute: `${title} · SKR.site` },
     description,
@@ -56,68 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
   };
 }
 
-export default async function ResolvePage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ name: string }>;
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  if (process.env.NODE_ENV !== "production" && searchParams) {
-    const edge = String((await searchParams).edge || "");
-    if (edge === "expired") {
-      return (
-        <WildcardNotice
-          domain="demo.skr"
-          title="This .skr has expired"
-          body="This name was claimed, but it's past its renewal window on AllDomains, so it doesn't have a current owner we can show a Passport for. The Passport always follows whoever currently owns the name. If it was yours, renew it on AllDomains."
-          searchName="demo.skr"
-          allDomainsLabel="Renew on AllDomains"
-        />
-      );
-    }
-    if (edge === "error") {
-      return (
-        <WildcardNotice
-          domain="demo.skr"
-          title="We couldn't read this name right now"
-          body="Solana or our name lookup is slow or temporarily down. This isn't a problem with the name itself. Please try again in a moment."
-          searchName="demo.skr"
-          retry
-        />
-      );
-    }
-    if (edge === "wrapped") {
-      return (
-        <WildcardPassport
-          facts={{
-            name: "demo.skr",
-            address: "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa",
-            seeker: false,
-            liquid: 0,
-            staked: 0,
-            yieldEarned: 0,
-            sol: "—",
-            pictureStatus: "missing",
-            wrapped: true,
-          }}
-        />
-      );
-    }
-    if (edge === "wrapped-unknown") {
-      return (
-        <WildcardNotice
-          domain="demo.skr"
-          title="This wrapped name needs a second look"
-          body="This name is wrapped as an NFT, but we couldn't read who holds it right now. Records can't be edited while it's wrapped. Try again in a moment, or unwrap it on AllDomains."
-          searchName="demo.skr"
-          allDomainsLabel="Unwrap on AllDomains"
-          retry
-        />
-      );
-    }
-  }
-
+export default async function ResolvePage({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
   const result = await resolveSkrDomain(decodeParam(name));
   const kind = wildcardKind(result);
@@ -133,7 +66,7 @@ export default async function ResolvePage({
         total: 0,
         guardian: null,
         cooldownEndsAt: null,
-        isSeeker: false,
+        sgt: "unknown" as const,
         updatedAt: 0,
         unavailable: true,
       })),
@@ -147,15 +80,13 @@ export default async function ResolvePage({
         facts={{
           name: result.domain,
           address: result.owner,
-          seeker: !!profile.isSeeker,
+          sgt: profile.sgt === "yes",
           liquid: profile.liquid,
           staked: profile.staked,
           yieldEarned: profile.yieldEarned,
           sol,
           picture: result.picture,
           pictureStatus: result.pictureStatus ?? (result.picture ? "ok" : "missing"),
-          renewalWindow: result.renewalWindow,
-          wrapped: result.wrapped,
         }}
       />
     );
@@ -166,34 +97,9 @@ export default async function ResolvePage({
       <WildcardNotice
         domain={result.domain}
         title="This .skr isn't claimed yet"
-        body="Nobody owns this name on AllDomains right now. You can look it up in SeekerScan, which explains wallets and transactions in plain words. If you want the name, claim it on AllDomains. SKR.site doesn't host websites or sell names."
+        body="Nobody owns this name yet. You can look it up in SeekerScan, or claim it on AllDomains. SKR.site doesn't host websites or sell names."
         searchName={result.domain}
-        allDomainsLabel="Look this name up on AllDomains"
-      />
-    );
-  }
-
-  if (kind === "expired") {
-    return (
-      <WildcardNotice
-        domain={result.domain}
-        title="This .skr has expired"
-        body="This name was claimed, but it's past its renewal window on AllDomains, so it doesn't have a current owner we can show a Passport for. The Passport always follows whoever currently owns the name. If it was yours, renew it on AllDomains."
-        searchName={result.domain}
-        allDomainsLabel="Renew on AllDomains"
-      />
-    );
-  }
-
-  if (result.wrapped && !result.owner) {
-    return (
-      <WildcardNotice
-        domain={result.domain}
-        title="This wrapped name needs a second look"
-        body="This name is wrapped as an NFT, but we couldn't read who holds it right now. Records can't be edited while it's wrapped. Try again in a moment, or unwrap it on AllDomains."
-        searchName={result.domain}
-        allDomainsLabel="Unwrap on AllDomains"
-        retry
+        allDomainsLabel="Claim it on AllDomains"
       />
     );
   }

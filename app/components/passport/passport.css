@@ -6,18 +6,20 @@
 .pp .pp-stage:has(canvas.pp-flat){aspect-ratio:auto;height:auto}
 .pp .pp-stage canvas[hidden]{display:none!important}
 .pp .pp-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 0}
-.pp .pp-colors{display:flex;gap:8px}
-.pp .pp-colors button{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.18)}
-.pp .pp-colors button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.pp .pp-colors{display:flex;gap:0}
+.pp .pp-colors button{position:relative;width:44px;height:44px;background:none;border:0;padding:0}
+.pp .pp-colors button::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.18);transition:transform .15s ease,box-shadow .15s ease}
+.pp .pp-colors button[aria-pressed="true"]::before{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12);transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.pp .pp-colors button::before{transition:none}}
 .pp #pp-status a{color:var(--teal)}
 .pp .spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--teal);animation:spin 1s linear infinite;vertical-align:-1px;margin-right:4px}
 .pp .pp-links{display:flex;flex-wrap:wrap;gap:10px 16px;margin:14px 4px 0;font-size:14px;font-weight:600}
 .pp .pp-links a{color:var(--teal);text-decoration:none}
-.pp .pp-kicker{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;color:var(--teal);margin:8px 0 0;overflow-wrap:anywhere;word-break:break-word}
+.pp .pp-kicker{font-family:var(--font-mono);font-size:13px;color:var(--teal);margin:8px 0 0;overflow-wrap:anywhere;word-break:break-word}
 .pp .pp-notice{margin-top:18px}
 .pp .pp-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:18px 4px 6px}
 .pp .pp-heading .pp-title{margin:0;flex:1;min-width:0}
-.pp .pp-help{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--chrome-light);font-weight:800;font-size:18px;margin-top:2px}
+.pp .pp-help{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--chrome-light);font-weight:800;font-size:18px;margin-top:2px}
 .pp .pp-tut-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
 .pp .pp-tut{width:100%;max-width:480px;background:#0a0a0a;border:1px solid rgba(190,190,190,.18);border-radius:24px 24px 16px 16px;padding:20px 18px 16px;box-shadow:0 -18px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
 .pp .pp-tut-title{font-size:26px;line-height:1.1;margin:6px 0 10px}
@@ -47,3 +49,7 @@
 .pp .pp-color-wrap{display:flex;flex-direction:column;gap:4px}
 .pp .pp-color-label{margin:0;font-size:11px;color:var(--muted);line-height:1.3}
 .pp .pp-wrap-note{margin:0 0 12px}
+
+.pp #pp-q,.pp input{min-height:48px}
+.pp .pp-links a{display:inline-flex;align-items:center;min-height:44px}
+.pp #pp-status a,.pp .pp-notice a{padding:14px 0}

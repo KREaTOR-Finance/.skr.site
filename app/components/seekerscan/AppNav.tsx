@@ -1,43 +1,71 @@
 import Link from "next/link";
 
-// Top bar shared by the explorer, metrics, Passport and name.skr.site pages.
-// On a wildcard host pass base="https://www.skr.site" so tabs leave the subdomain
-// and open the real app, not a half-routed copy of it.
-export default function AppNav({
-  active,
-  base = "",
-}: {
-  active: "scan" | "metrics" | "passport" | "info";
-  base?: string;
-}) {
+// Header, safety line and the bottom tab bar shared by every page: Ecosystem / SeekerScan / Passport.
+// On a wildcard host pass base="https://www.skr.site" so links leave the subdomain and open the real app.
+type Active = "ecosystem" | "scan" | "passport" | "info";
+
+const ICONS: Record<string, React.ReactNode> = {
+  ecosystem: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" /><circle cx="5" cy="6" r="1.8" /><circle cx="19" cy="6" r="1.8" /><circle cx="5" cy="18" r="1.8" /><circle cx="19" cy="18" r="1.8" />
+      <path d="m6.4 7.2 3.4 3M17.6 7.2l-3.4 3M6.4 16.8l3.4-3M17.6 16.8l-3.4-3" />
+    </svg>
+  ),
+  scan: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" />
+    </svg>
+  ),
+  passport: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="11" r="2.2" /><path d="M6.5 16c.6-1.5 1.5-2.2 2.5-2.2s1.9.7 2.5 2.2M14.5 10h4M14.5 13.5h3" />
+    </svg>
+  ),
+};
+
+export function SafetyLine({ base = "" }: { base?: string }) {
+  return (
+    <p className="ss-safety">
+      <b>Read-only.</b> Never asks for a seed phrase, private key or signature. No wallet connection needed.{" "}
+      <a href={`${base}/safety`}>Why it&apos;s safe</a>
+    </p>
+  );
+}
+
+export default function AppNav({ active, base = "" }: { active: Active; base?: string }) {
   const href = (path: string) => `${base}${path}`;
-  const tab = (id: string, path: string, label: string) => {
-    const to = href(path);
+  const tab = (id: Exclude<Active, "info">, path: string, label: string) => {
     const on = active === id;
     const props = { className: `ss-tab${on ? " on" : ""}`, "aria-current": on ? ("page" as const) : undefined };
-    return base ? <a {...props} href={to}>{label}</a> : <Link {...props} href={to}>{label}</Link>;
+    const inner = (<>{ICONS[id]}<span>{label}</span></>);
+    return base ? <a {...props} href={href(path)}>{inner}</a> : <Link {...props} href={href(path)}>{inner}</Link>;
   };
-  const home = href("/#/");
+  const brand = (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`${base}/brand/raven-s.jpg`} alt="" />
+      <span className="display">SKR.site</span>
+    </>
+  );
   return (
-    <header className="top ss-top">
-      {base ? (
-        <a className="brand" href={home} aria-label="SKR.site home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${base}/brand/raven-s.jpg`} alt="" />
-          <span className="display">SKR.site</span>
+    <>
+      <header className="top ss-top">
+        {base ? (
+          <a className="brand" href={href("/")} aria-label="SKR.site home">{brand}</a>
+        ) : (
+          <Link className="brand" href="/" aria-label="SKR.site home">{brand}</Link>
+        )}
+        <a className="ss-safe-chip" href={href("/safety")}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+          Read-only
         </a>
-      ) : (
-        <Link className="brand" href={home} aria-label="SKR.site home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/raven-s.jpg" alt="" />
-          <span className="display">SKR.site</span>
-        </Link>
-      )}
-      <nav className="ss-tabs" aria-label="Sections">
-        {tab("scan", "/#/", "Scan")}
-        {tab("metrics", "/#/metrics", "Metrics")}
+      </header>
+      <SafetyLine base={base} />
+      <nav className="ss-tabbar" aria-label="Sections">
+        {tab("ecosystem", "/ecosystem", "Ecosystem")}
+        {tab("scan", "/", "SeekerScan")}
         {tab("passport", "/passport", "Passport")}
       </nav>
-    </header>
+    </>
   );
 }

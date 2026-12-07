@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   try {
     const profile = await loadSkrProfile(wallet);
     return NextResponse.json(profile, {
-      headers: { "Cache-Control": "public, s-maxage=12, stale-while-revalidate=30" },
+      headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" },
     });
   } catch {
     return NextResponse.json({ error: "profile unavailable" }, { status: 502 });

@@ -73,24 +73,32 @@ function cardHtml(card) {
   </article>`;
 }
 
+function friendly(e) {
+  const m = String(e?.message || e || "");
+  if (/too many requests|429|rate/i.test(m)) return "Solana is busy right now. Wait a few seconds and try again.";
+  if (/couldn't reach skr\.site/i.test(m)) return "Couldn't reach skr.site. Check your connection and try again.";
+  if (m && m.length <= 120 && !/HTTP|api-key|unexpected|rpc|fetch|json|undefined|null/i.test(m)) return m;
+  return "We couldn't read that just now. Please try again in a moment.";
+}
 function loading(msg) {
-  main.innerHTML = `<div class="state"><div class="spinner"></div>${esc(msg)}</div>`;
+  main.innerHTML = `<div class="sk-wrap" role="status" aria-live="polite"><span class="sr">${esc(msg)}</span>
+    <span class="sk sk-title"></span><span class="sk sk-big"></span><span class="sk sk-card"></span><span class="sk sk-card"></span></div>`;
 }
 function errorState(msg) {
-  main.innerHTML = `<div class="state err">${esc(msg)}</div>`;
+  main.innerHTML = `<div class="state err"><p>${esc(friendly(msg))}</p><button class="chip" data-retry>Try again</button></div>`;
 }
 
 function home() {
   $("#ss-q").value = "";
   main.innerHTML = `<section class="hero">
     <h1 class="display">Every transaction, in plain words.</h1>
-    <p>Paste a wallet, a transaction or a .skr name. SeekerScan reads it straight from Solana and tells you what happened. Read-only: it never asks to connect or sign.</p>
+    <p>Paste a wallet, a transaction or a .skr name. SeekerScan reads it from Solana and tells you what happened.</p>
     <div class="chips">
       <button class="chip" data-q="${SAMPLE_NAME}">${SAMPLE_NAME}</button>
-      <button class="chip" data-go="#/metrics">SKR metrics</button>
       <button class="chip" data-q="uGujZcby6SeccpSXnHfujHjUVZYeUUDdAdQ89se2KPR8N1NjdHFGXPd16sVqJy34VdYidrGMPzzwFfaXczUSUZ4">A Solana Mobile burn</button>
-    </div>
+      <a class="chip" href="/ecosystem">SKR metrics</a>
       <a class="chip" href="/passport">Passport</a>
+    </div>
   </section>`;
 }
 
@@ -182,7 +190,7 @@ async function walletView(address, knownName) {
           next = page.next;
           draw();
         } catch (err) {
-          e.target.textContent = err.message;
+          e.target.textContent = friendly(err);
         }
       });
       return list;
@@ -191,7 +199,7 @@ async function walletView(address, knownName) {
     const ok = await nameLabels(list.flatMap(factAddresses), token);
     if (ok && token === renderToken) draw();
   } catch (e) {
-    if (token === renderToken) errorState(e.message || String(e));
+    if (token === renderToken) errorState(e);
   }
 }
 
@@ -213,7 +221,7 @@ async function txView(signature) {
     const ok = await nameLabels([viewer, ...factAddresses(card)], token);
     if (ok && token === renderToken) draw();
   } catch (e) {
-    if (token === renderToken) errorState(e.message || String(e));
+    if (token === renderToken) errorState(e);
   }
 }
 
@@ -227,7 +235,7 @@ async function skrView(name) {
     names[owner] = name;
     location.replace(`#/w/${owner}`);
   } catch (e) {
-    if (token === renderToken) errorState(e.message || String(e));
+    if (token === renderToken) errorState(e);
   }
 }
 
@@ -249,7 +257,7 @@ async function metricsView() {
   try {
     m = await loadBurnMetrics();
   } catch (e) {
-    if (token === renderToken) errorState(e.message || String(e));
+    if (token === renderToken) errorState(e);
     return;
   }
   if (token !== renderToken) return;
@@ -263,8 +271,7 @@ async function metricsView() {
     : m.partial
       ? "Some very recent transactions couldn't be checked, so the total may be slightly behind."
       : `Checked live ${esc(when(m.fetchedAt))}${m.liveCount ? `, including ${m.liveCount} new burn${m.liveCount === 1 ? "" : "s"} since the app's saved history` : ""}.`;
-  main.innerHTML = `<h3 class="day">SKR metrics</h3>
-  <section class="panel bb">
+  main.innerHTML = `<section class="panel bb">
     <div class="bbhead"><div class="type" aria-hidden="true">${icon("burn")}</div><div><h2>Buy &amp; Burn</h2><span class="official">Official Solana Mobile program</span></div></div>
     <p class="bbwhy">Every day, Solana Mobile uses part of its validator and Seed Vault Wallet revenue to buy SKR on the open market and burn it. <a href="${esc(BURN_SOURCES.announcement)}" target="_blank" rel="noopener">Source: Solana Mobile</a></p>
     <div class="bigstat"><small>Total burned</small><b class="mono">${flipNum("burn-total", skrText(m.total))}</b><span>${esc(m.percent)} of the 10 billion SKR initial supply</span></div>
@@ -282,7 +289,7 @@ async function metricsView() {
     <p class="note">Each burn is a plain SPL Token burn signed by the official wallet and tagged with the memo "Solana Mobile burn". The total is counted from the chain: history up to ${esc(when(m.snapshotAsOf))} is saved in the app and anything newer is read live. ${status}</p>
     <p class="note">Buy &amp; burn is separate from staking, and staking rewards are unchanged. <a href="${esc(BURN_SOURCES.dashboard)}" target="_blank" rel="noopener">Solana Mobile's own dashboard</a></p>
   </section>
-  <p class="note">More SKR metrics (staking, buys and sells, prices, volume) are coming.</p>`;
+  <p class="note">Prices, volume and buys and sells aren't shown yet.</p>`;
   mountFlips(main);
   wireCards(main);
 }
@@ -312,9 +319,12 @@ function route() {
     return txView(m[1]);
   }
   if ((m = h.match(/^\/skr\/([\w.-]+)/))) return skrView(m[1]);
-  if (h === "/about" || h === "/settings" || h === "/metrics") $("#ss-q").value = "";
+  if (h === "/metrics") {
+    location.replace("/ecosystem");
+    return;
+  }
+  if (h === "/about" || h === "/settings") $("#ss-q").value = "";
   if (h === "/about" || h === "/settings") return aboutView();
-  if (h === "/metrics") return metricsView();
   ++renderToken;
   home();
 }
@@ -341,11 +351,25 @@ export function mount(root) {
     if (chip) go(chip.dataset.q);
     const jump = e.target.closest("[data-go]");
     if (jump) location.hash = jump.dataset.go;
+    if (e.target.closest("[data-retry]")) route();
   });
   window.addEventListener("hashchange", route);
   route();
   return () => {
     window.removeEventListener("hashchange", route);
+    ++renderToken;
+  };
+}
+
+// Mounts only the live SKR metrics (the Ecosystem page). Returns a cleanup function for React.
+export function mountMetrics(root) {
+  $ = (s) => root.querySelector(s);
+  main = $("#ss-main");
+  main.addEventListener("click", (e) => {
+    if (e.target.closest("[data-retry]")) metricsView();
+  });
+  metricsView();
+  return () => {
     ++renderToken;
   };
 }

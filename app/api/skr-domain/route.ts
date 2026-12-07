@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   if (!name) return bad("name required");
   try {
     const result = await resolveSkrDomain(name);
-    return json(result, { cache: "public, s-maxage=12, stale-while-revalidate=30" });
+    return json(result, { cache: "public, s-maxage=30, stale-while-revalidate=60" });
   } catch (e) {
     return fail(e);
   }
