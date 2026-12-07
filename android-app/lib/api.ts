@@ -83,4 +83,5 @@ export interface PrepareResult {
   walletLamports: number
   computeUnits: number
   lastValidBlockHeight: number
+  contextSlot?: number
 }

@@ -46,13 +46,14 @@ export function forgetWallet() {
  * Re-checks the transaction against the allowlist one last time, makes sure the wallet that answers
  * is the name's owner, then asks the wallet to sign and send it. Returns the signature.
  */
-export async function signAndSendEdit(txBase64: string, owner: string, label: string): Promise<string> {
+export async function signAndSendEdit(txBase64: string, owner: string, label: string, minContextSlot?: number): Promise<string> {
   const tx = VersionedTransaction.deserialize(Buffer.from(txBase64, 'base64'))
   guardPassportEdit(tx, owner, label)
   return transact(async (wallet) => {
     const address = await authorize(wallet)
     if (address !== owner) throw new Error("The wallet that answered isn't the owner of this name. Nothing was signed.")
-    const sigs = await wallet.signAndSendTransactions({ transactions: [tx] })
+    const slot = Number.isSafeInteger(minContextSlot) && (minContextSlot as number) > 0 ? { minContextSlot } : {}
+    const sigs = await wallet.signAndSendTransactions({ transactions: [tx], ...slot })
     const sig = sigs[0]
     if (!sig) throw new Error('The wallet did not return a signature.')
     return sig

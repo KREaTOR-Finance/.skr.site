@@ -85,7 +85,7 @@ export default function Edit() {
     setErr(null)
     setStage({ k: 'signing', p })
     try {
-      const sig = await signAndSendEdit(p.transaction, owner, name)
+      const sig = await signAndSendEdit(p.transaction, owner, name, p.contextSlot)
       await store.setWallet(owner)
       cue('success')
       setStage({ k: 'sent', sig, p })

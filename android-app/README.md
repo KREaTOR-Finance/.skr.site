@@ -5,7 +5,7 @@ Independent community app. Not affiliated with or endorsed by Solana Mobile, Sol
 Built from the official Solana Mobile template (`solana-mobile create --template expo-web3js-minimal`,
 Apache-2.0, see `LICENSE-solana-mobile-template`).
 
-- Package `site.skr.seekerscan`, version 2.0.2 (versionCode 202), updates the 1.0.0 dApp Store build.
+- Package `site.skr.seekerscan`, version 2.0.3 (versionCode 203), updates the 1.0.0 dApp Store build.
 - Tabs: Ecosystem, SeekerScan, Passport. Safety / Privacy / Terms screens, first-run tutorial.
 - All data comes from the public `https://www.skr.site/api/*` routes. No RPC key is in the app.
 - Wallet: Mobile Wallet Adapter only (`@solana-mobile/mobile-wallet-adapter-protocol-web3js`), e.g. Seed Vault.
@@ -16,6 +16,12 @@ Apache-2.0, see `LICENSE-solana-mobile-template`).
   `tests/android-app-parity.test.ts`).
 - Permissions: `INTERNET`, `VIBRATE` (haptics), plus `ACCESS_NETWORK_STATE` added by React Native.
   Microphone, storage, overlay, notifications, foreground service and wake lock are blocked in `app.json`.
+
+## 2.0.3: safety fix
+
+- Record Create/Update guard now also checks signer and read-only account roles (same code as the web, parity-tested).
+- The dry-run slot is passed to Mobile Wallet Adapter as `minContextSlot` so the wallet never signs against an older view.
+- Latest MWA: `@solana-mobile/mobile-wallet-adapter-protocol(-web3js)` 3.0.2. MWA's web3js package requires `@solana/web3.js` ^1.99.0 (1.x); web3.js 3.x is not used.
 
 ## 2.0.2: edits stay in SKR.site
 
