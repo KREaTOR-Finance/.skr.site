@@ -8,7 +8,7 @@ const STEPS = [
   {
     kicker: "1 of 4",
     title: "What you're looking at",
-    body: "This is a Seeker Passport. The front shows the .skr name, the wallet that owns it, and a picture if one is set. The chips are earned from what Solana says. SGT holder shows only when the wallet holds a Seeker Genesis Token, and nobody picks them. Drag the card to spin, or tap it to flip and see SKR and SOL balances.",
+    body: "This is a Seeker Passport. The front shows the .skr name, the wallet that owns it, and a picture if one is set. The chips, stamps and trophies are earned only from what Solana says: holding a Seeker Genesis Token, owning a .skr name, holding SKR, or staking SKR. Nobody grants them by hand. Drag the card to spin, tap it to flip, and watch stamps land on the back and trophies fill the shelf.",
   },
   {
     kicker: "2 of 4",

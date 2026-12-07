@@ -8,6 +8,7 @@ import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import MakeChanges, { PictureTip, type PictureStatus } from "./MakeChanges";
+import type { Earned } from "@/app/lib/passportEarned";
 import StakingPanel from "../eco/StakingPanel";
 
 const HOME = "https://www.skr.site";
@@ -22,6 +23,7 @@ export type PassportFacts = {
   sol: string;
   picture?: string;
   pictureStatus?: PictureStatus;
+  earned?: Earned[];
 };
 
 // Locked Passport for a claimed name.skr.site: no search, no editing, no wallet connect.
@@ -50,14 +52,23 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
             <h1 className="pp-title display" style={{ fontSize: Math.round(Math.max(15, Math.min(30, 320 / (facts.name.length * 0.92)))), overflowWrap: "anywhere" }}>{facts.name}</h1>
             <PassportTutorial />
           </div>
-          <p className="pp-lede">A read-only Seeker Passport made only from what Solana says about this name. Drag the card to spin, tap it to flip. Nothing to connect, nothing to sign.</p>
+          <p className="pp-lede">A read-only Seeker Passport made only from what Solana says about this name. Drag the card to spin, tap it to flip. Stamps and trophies are earned only, from on-chain facts. Nothing to connect, nothing to sign.</p>
           <div className="pp-stage" id="pp-stage" />
           <div className="pp-tools">
             <div className="pp-color-wrap">
               <div className="pp-colors" id="pp-colors" role="group" aria-label="Card color preview" />
               <p className="pp-color-label">Preview only, not saved</p>
             </div>
-            <button type="button" className="chip" id="pp-flip">Flip card</button>
+            <div className="pp-tool-btns">
+              <button type="button" className="chip" id="pp-stamps" hidden>Stamps</button>
+              <button type="button" className="chip" id="pp-flip">Flip card</button>
+            </div>
+          </div>
+          <div className="pp-trophies" id="pp-trophies" hidden>
+            <p className="pp-trophies-label">Trophies · earned only</p>
+            <div className="pp-shelf" id="pp-shelf" />
+            <div className="pp-trophy-chips" id="pp-trophy-chips" role="group" aria-label="Earned trophies" />
+            <p className="note" id="pp-trophy-desc" />
           </div>
           <p className="note" id="pp-gl-tip" hidden>This device isn&apos;t showing the 3D card, so you&apos;re seeing a flat version. Flip the card to see the back. You can still read every fact.</p>
           <p className="pp-links">
