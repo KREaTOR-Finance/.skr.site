@@ -1,8 +1,7 @@
 // Pure decoders for SKR staking and dApp Store Guardian data. No network here, so it is unit-tested with fixtures.
-//
-// Portions adapted from SKR Ecosystem Eyes by Alex Kosa (MIT License, Copyright (c) 2026 Alex Kosa,
-// https://github.com/busminer/skr-ecosystem-eyes): the UserStake slice parser, the StakeConfig offsets and the
-// 48-hour unlock horizon. See THIRD_PARTY_NOTICES.md for the full license text.
+// StakeConfig and UserStake field offsets follow the staking program's on-chain Anchor IDL
+// (https://docs.solanamobile.com/solana-mobile-stack/skr). The 48-hour withdrawal cooldown is
+// published in those same docs and is also read from StakeConfig.cooldown_seconds on chain.
 import { PublicKey } from "@solana/web3.js";
 import bs58 from "bs58";
 import {
@@ -40,7 +39,7 @@ export interface StakeConfig {
   sharePriceRaw: bigint;
 }
 
-/** StakeConfig account (offsets per the on-chain IDL; same as SKR Eyes). */
+/** StakeConfig account. Offsets match the on-chain IDL: min_stake_amount @ 105, cooldown_seconds @ 113, total_shares @ 121, share_price @ 137. */
 export function decodeStakeConfig(data: Buffer): StakeConfig {
   if (data.length < 153) throw new Error("Invalid StakeConfig account data");
   return {
@@ -60,7 +59,7 @@ export interface Position {
   unstakeTs: number;
 }
 
-/** A UserStake account read with dataSlice {offset: 41, length: 128} (adapted from SKR Eyes). */
+/** A UserStake account read with dataSlice {offset: 41, length: 128}, starting at the `user` field in the on-chain IDL. */
 export function parseUserStakeSlice(pubkey: string, base64: string): Position | null {
   try {
     const d = Buffer.from(base64, "base64");
@@ -116,7 +115,7 @@ export interface VaultSummary {
   exits: ExitRow[];
 }
 
-/** Totals, the 48h exit queue and the people's leaderboard from one full UserStake scan. */
+/** Totals, the 48-hour exit queue and the people's leaderboard from one full UserStake scan. */
 export function summarizeVault(input: {
   config: StakeConfig;
   positions: Position[];

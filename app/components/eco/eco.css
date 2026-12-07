@@ -20,7 +20,7 @@
 .ss .src-line a{color:var(--teal);overflow-wrap:anywhere}
 .ss .src-line b{color:#e8c46b;font-weight:600}
 
-/* Vault */
+/* Staked */
 .ss .vault-top{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
 .ss .vault-art{width:112px;height:112px;flex:none;filter:drop-shadow(0 0 18px rgba(0,201,167,.18))}
 .ss .va-wave{animation:va-drift 9s linear infinite}
@@ -57,7 +57,7 @@
 .ss .ok{color:var(--teal)}
 .ss .no{color:#ff8a8a}
 
-/* Flow */
+/* Activity */
 .ss .fl-chips{margin:8px 0 0}
 .ss .fl-chips .chip{cursor:pointer}
 .ss .fl-chips .chip.on{color:#04110e;background:var(--teal);border-color:var(--teal)}
@@ -67,7 +67,7 @@
 .ss .fl-unstake .fl-kind{color:#e8c46b}
 .ss .flow>li.pinned{border:1px solid rgba(0,201,167,.4);border-radius:14px;padding:10px 12px;background:rgba(0,201,167,.07)}
 
-/* Top stakers */
+/* Leaderboard */
 .ss .eco-search{position:static;margin:4px 0 8px}
 .ss .find-res{padding:10px 12px;margin:0 0 6px;border-radius:14px;background:rgba(0,201,167,.07);border:1px solid rgba(0,201,167,.28)}
 .ss .lb>li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;min-height:44px;border-top:1px solid rgba(255,255,255,.06)}
@@ -75,7 +75,7 @@
 .ss .lb-rank{color:#a3a3a3;font-size:12.5px;text-align:right}
 .ss .lb b{font-weight:600;color:#fff;font-size:14px}
 
-/* Guardians */
+/* Guardian Votes */
 .ss .g-how{margin:4px 0 0 !important;font-size:12.5px !important;color:#a3a3a3 !important;line-height:1.45 !important}
 .ss .verdict{font-family:var(--font-mono);font-size:12.5px;margin-left:auto;white-space:nowrap}
 .ss .votes{list-style:none;margin:4px 0 0;padding:0}
@@ -109,3 +109,12 @@
 .ss .eco .eco-sec li{margin:0}
 .ss .fl-sub .rcpt,.ss .q-sub .rcpt{min-height:36px}
 .ss .src-line a,.ss .eco p a.inline{padding:12px 0}
+
+.ss .guess, .ss .official-tag{
+  display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;
+  font-size:11px;font-weight:600;letter-spacing:.02em;line-height:1.4;
+}
+.ss .guess{color:#1a1208;background:#e8c36a}
+.ss .official-tag{color:#d7fff6;background:rgba(0,201,167,.22);border:1px solid rgba(0,201,167,.45)}
+.ss .g-sources{margin:2px 0 0 !important;font-size:12px !important;line-height:1.45 !important;color:#8f8f8f !important}
+.ss .g-sources a{color:#cfcfcf;text-decoration:underline;text-underline-offset:2px}

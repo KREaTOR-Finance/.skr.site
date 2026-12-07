@@ -1,5 +1,5 @@
 // Shapes a snapshot into what the Ecosystem page shows. Pure, so it is unit-tested.
-import { FLOW_MIN_SKR, GUARDIAN_KEYS } from "./constants";
+import { FLOW_MIN_SKR, GUARDIAN_KEYS, type GuardianConfidence, type GuardianSource } from "./constants";
 import type { FlowKind, GuardianEvent } from "./decode";
 import type { EcoState, FlowRow } from "./snapshot";
 
@@ -64,7 +64,7 @@ export interface ReleaseView {
   requestedAt: number | null;
   requestSig: string | null;
   lastAt: number;
-  votes: { guardian: string; who: string; approve: boolean; at: number; seconds: number | null; sig: string }[];
+  votes: { guardian: string; who: string; confidence: GuardianConfidence; approve: boolean; at: number; seconds: number | null; sig: string }[];
   approvals: number;
   rejections: number;
 }
@@ -85,14 +85,18 @@ export function guardianView(g: EcoState["guardian"], now: number) {
     const lastAt = Math.max(r.propose?.at ?? 0, ...r.votes.map((v) => v.at));
     if (lastAt < dayAgo) continue;
     const votes = r.votes
-      .map((v) => ({
+      .map((v) => {
+        const id = GUARDIAN_KEYS[v.guardian!];
+        return {
         guardian: v.guardian!,
-        who: GUARDIAN_KEYS[v.guardian!]?.name ?? `${v.guardian!.slice(0, 4)}…${v.guardian!.slice(-4)}`,
+        who: id?.name ?? `${v.guardian!.slice(0, 4)}…${v.guardian!.slice(-4)}`,
+        confidence: (id?.confidence ?? "unknown") as GuardianConfidence,
         approve: !!v.approve,
         at: v.at,
         seconds: r.propose ? Math.max(0, v.at - r.propose.at) : null,
         sig: v.sig,
-      }))
+        };
+      })
       .sort((a, b) => a.at - b.at);
     releases.push({
       release,
@@ -114,10 +118,13 @@ export function guardianView(g: EcoState["guardian"], now: number) {
   const guardians = keys.map((k) => {
     const mine = votes24.filter((v) => v.guardian === k);
     const secs = releases.flatMap((r) => r.votes.filter((v) => v.guardian === k && v.seconds !== null).map((v) => v.seconds!));
+    const id = GUARDIAN_KEYS[k];
     return {
       key: k,
-      name: GUARDIAN_KEYS[k]?.name ?? null,
-      how: GUARDIAN_KEYS[k]?.how ?? "Not identified.",
+      name: id?.name ?? null,
+      confidence: (id?.confidence ?? "unknown") as GuardianConfidence,
+      how: id?.how ?? "This voting key is not in a source we can name yet.",
+      sources: (id?.sources ?? []) as GuardianSource[],
       votes24h: mine.length,
       approvals24h: mine.filter((v) => v.approve).length,
       rejections24h: mine.filter((v) => !v.approve).length,
