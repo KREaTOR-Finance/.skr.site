@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { ALLDOMAINS_URL, TUTORIAL_KEY } from "./constants";
+import { TUTORIAL_KEY } from "./constants";
 
 const STEPS = [
   {
@@ -13,12 +13,12 @@ const STEPS = [
   {
     kicker: "2 of 4",
     title: "Where this comes from",
-    body: "Every fact is read from Solana. The name and picture come from AllDomains records. Balances and the Seeker Genesis Token check are read through skr.site's servers. Nothing is typed in by hand, and this page never asks you to connect a wallet or sign. Use View on Solscan or See their activity in SeekerScan to check the same facts on the explorer.",
+    body: "Every fact is read from Solana. The name and picture come from AllDomains records. Balances and the Seeker Genesis Token check are read through skr.site's servers. Nothing is typed in by hand, and browsing never asks you to connect a wallet or sign. Use View on Solscan or See their activity in SeekerScan to check the same facts on the explorer.",
   },
   {
     kicker: "3 of 4",
-    title: "Make changes",
-    body: "The one change you can make today is the profile picture. On AllDomains, open the wallet that owns this name, go to your profile, tap Records under the name, and set the Pic record to a public https:// image URL, or an ipfs:// or ar:// link. Come back and refresh — it usually shows up within a few seconds. Color and badge choices aren't available yet; they'll come later. SKR.site stays read-only: we never sign for you.",
+    title: "Edit your Passport",
+    body: "If you own the name, tap Edit this Passport under the card. Connect the wallet that holds it (Seed Vault on a Seeker, or a Solana wallet extension on a computer), change the picture or your X, GitHub, Telegram, Discord, email or profile link, and review a plain summary of what changes plus the exact SOL deposit and network fee. Then approve in your wallet. Your wallet signs only the record updates you approve; SKR.site never signs for you and never moves funds. Color and badge choices aren't saved yet.",
   },
   {
     kicker: "4 of 4",
@@ -130,12 +130,6 @@ export default function PassportTutorial() {
             <p className="pp-kicker">{current.kicker}</p>
             <h2 id={titleId} className="pp-tut-title display">{current.title}</h2>
             <p className="pp-tut-body">{current.body}</p>
-            {step === 2 ? (
-              <p className="pp-tut-body">
-                Official AllDomains site:{" "}
-                <a href={ALLDOMAINS_URL} target="_blank" rel="noopener noreferrer">alldomains.id</a>
-              </p>
-            ) : null}
             <div className="pp-tut-dots" aria-hidden="true">
               {STEPS.map((s, i) => (
                 <span key={s.title} className={i === step ? "on" : undefined} />

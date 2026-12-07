@@ -7,13 +7,13 @@ export default function Page() {
   return (
     <InfoPage>
       <h1>Privacy Policy</h1>
-      <p className="updated">Last updated: December 6, 2026</p>
+      <p className="updated">Last updated: December 7, 2026</p>
       <p>This policy covers the website at skr.site, every <code>name.skr.site</code> address (each one shows that name&apos;s read-only Passport, built only from public on-chain facts), and the SKR.site Android app (package <code>site.skr.seekerscan</code>), which shows the same website. Both are run by Thomas Cash / KREaTOR (&quot;we&quot;). SKR.site does not host websites or other content that people upload.</p>
 
       <h2>The short version</h2>
       <ul>
         <li>No accounts, no sign-up, no email or phone number.</li>
-        <li>Browsing never connects to your wallet. If you choose to edit your own Passport in the app, your wallet shares only its public address with us so we can check it owns the name and prepare the record update. Your wallet signs; we never see your keys.</li>
+        <li>Browsing never connects to your wallet. If you choose to edit your own Passport on skr.site or in the app, your wallet shares only its public address with us so we can check it owns the name and prepare the record update. Your wallet signs; we never see your keys.</li>
         <li>No ads, no advertising trackers, no selling or sharing of personal data.</li>
         <li>We don&apos;t keep a history of what you search.</li>
       </ul>
