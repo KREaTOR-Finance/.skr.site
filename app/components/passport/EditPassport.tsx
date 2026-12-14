@@ -19,10 +19,10 @@ export function PictureTip({ status }: { status?: PictureStatus }) {
 
 export function pictureTipText(status: PictureStatus): string {
   return status === "unsupported"
-    ? "This picture link isn't supported, so you're seeing the SKR raven. Use a public https://, ipfs:// or ar:// image. If you own this name, edit your picture below."
+    ? "Picture link not supported, so you see the SKR raven. Use a public https://, ipfs:// or ar:// image."
     : status === "broken"
-      ? "The picture couldn't be loaded, so you're seeing the SKR raven. If you own this name, edit your picture below."
-      : "No picture is set, so you're seeing the SKR raven. If you own this name, add one below with Edit this Passport.";
+      ? "Picture couldn't load, so you see the SKR raven."
+      : "No picture set, so you see the SKR raven.";
 }
 
 const HINT: Record<EditableRecord, string> = {
@@ -51,7 +51,7 @@ export function WalletPicker({ wallets, busy, onPick }: { wallets: Pick<Wallet, 
   if (!wallets.length) {
     return (
       <p className="note pp-edit-nowallet">
-        No Solana wallet found in this browser. On a Seeker, open skr.site in Chrome and choose Seed Vault. On a computer, install a Solana wallet extension that supports the Solana Wallet Standard, then reload.
+        No Solana wallet found. On a Seeker, open skr.site in Chrome and choose Seed Vault. On a computer, use a Solana wallet extension.
       </p>
     );
   }
@@ -93,14 +93,14 @@ export function ReviewSummary({ p, name }: { p: PrepareResult; name: string }) {
           <dd className="mono"><b>{sol(p.totalLamports)} SOL</b></dd>
         </dl>
         <p className="note">
-          The deposit is held in the new record account{created === 1 ? "" : "s"} on Solana (rent), not paid to anyone. It is 0 if no new record is created. Your wallet has {sol(p.walletLamports, 6)} SOL.
+          The deposit stays in the new record account{created === 1 ? "" : "s"} on Solana (rent); it isn&apos;t paid to anyone. Your wallet has {sol(p.walletLamports, 6)} SOL.
         </p>
       </div>
       <ul className="pp-edit-checks">
         <li>✓ Only the records listed above change for {name}.</li>
-        <li>✓ Nothing is sent to anyone. Apart from the deposit and network fee above, no SOL or tokens leave your wallet. This page checked every instruction: only AllDomains record updates for your own name and a compute budget.</li>
-        <li>✓ It passed a dry run on Solana mainnet just now.</li>
-        <li>✓ Your wallet signs. SKR.site never sees your keys and never signs for you.</li>
+        <li>✓ Nothing is sent to anyone. Only AllDomains record updates for your own name and a compute budget, plus the deposit and fee above.</li>
+        <li>✓ Passed a mainnet dry run just now.</li>
+        <li>✓ Your wallet signs. SKR.site never sees your keys.</li>
       </ul>
     </>
   );
@@ -250,19 +250,19 @@ export default function EditPassport({ domain }: { domain?: string }) {
       {stage.k === "idle" ? (
         <>
           <p>
-            If you own {display ? <b id="pp-manage-name">{display}</b> : "a .skr name"}, you can change its picture and social links right here. Browsing stays read-only; your wallet is only asked when you choose to edit, and it signs only the Passport record updates you approve. It never moves funds.
+            Own {display ? <b id="pp-manage-name">{display}</b> : "a .skr name"}? Change its picture and links. Browsing stays read-only; your wallet signs only edits you approve and never moves funds.
           </p>
           {display ? (
             <button type="button" className="btn pp-edit-start" onClick={start}>Edit this Passport</button>
           ) : (
-            <p className="note">Look up a .skr name above, then choose Edit this Passport.</p>
+            <p className="note">Find a .skr name above first.</p>
           )}
         </>
       ) : null}
 
       {stage.k === "pick" ? (
         <>
-          <p>Connect the wallet that owns <b>{display}</b>. On a Seeker, choose Seed Vault. SKR.site only reads your public address to check that it owns the name.</p>
+          <p>Connect the wallet that owns <b>{display}</b> (Seed Vault on a Seeker). We only read its public address.</p>
           <WalletPicker wallets={stage.wallets} busy={busy} onPick={pick} />
           {busy ? <p className="note"><span className="spin" /> Waiting for your wallet…</p> : null}
           <button type="button" className="chip pp-edit-cancel" disabled={busy} onClick={() => { setErr(null); setStage({ k: "idle" }); }}>Cancel</button>
@@ -291,7 +291,7 @@ export default function EditPassport({ domain }: { domain?: string }) {
               </label>
             );
           })}
-          <p className="note">Leave a field empty to clear that record. A new record needs a small SOL deposit that stays in the record account on Solana; you&apos;ll see the exact amount before you approve.</p>
+          <p className="note">Empty a field to clear it. A new record needs a small SOL deposit; you see the exact amount before you approve.</p>
           <div className="pp-edit-actions">
             <button type="submit" className="btn" disabled={!changes.length || invalid || busy}>
               {busy ? "Checking…" : changes.length ? `Review ${changes.length} change${changes.length === 1 ? "" : "s"}` : "No changes yet"}
@@ -319,7 +319,7 @@ export default function EditPassport({ domain }: { domain?: string }) {
 
       {stage.k === "done" ? (
         <>
-          <p>Done. Your Passport records are updated on Solana. <a href={`https://solscan.io/tx/${stage.sig}`} target="_blank" rel="noopener noreferrer">View on Solscan</a></p>
+          <p>Done. Your records are updated. <a href={`https://solscan.io/tx/${stage.sig}`} target="_blank" rel="noopener noreferrer">View on Solscan</a></p>
           <button type="button" className="btn" onClick={() => window.location.reload()}>Refresh Passport</button>
         </>
       ) : null}
@@ -332,7 +332,6 @@ export default function EditPassport({ domain }: { domain?: string }) {
       ) : null}
 
       {err ? <p className="banner pp-edit-msg" role="alert">{err}</p> : null}
-      <p className="note">Color and badge choices aren&apos;t saved yet. The color dots only preview the card on this device.</p>
     </section>
   );
 }

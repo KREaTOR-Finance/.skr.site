@@ -29,15 +29,15 @@ export default function Passport() {
         <AppNav active="passport" />
         <form className="search" id="pp-form" autoComplete="off">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input id="pp-q" type="search" spellCheck={false} autoCapitalize="off" placeholder="Your name.skr or wallet" aria-label="Your .skr name or wallet address" />
-          <button type="submit" className="go">Show</button>
+          <input id="pp-q" type="search" spellCheck={false} autoCapitalize="off" placeholder="Find a Passport: name.skr" aria-label="Find a Passport by .skr name or wallet" />
+          <button type="submit" className="go">Find</button>
         </form>
         <main>
           <div className="pp-heading">
-            <h1 className="pp-title display">Your Seeker Passport</h1>
+            <h1 className="pp-title display">Your Passport</h1>
             <PassportTutorial />
           </div>
-          <p className="pp-lede">A card made only from what Solana says about a wallet: its .skr name, the Seeker check and its SKR. Drag it to spin, tap it to flip. Stamps and trophies are earned only, from on-chain facts.</p>
+          <p className="pp-lede">Drag to spin. Tap to flip.</p>
           <div className="pp-stage" id="pp-stage" />
           <div className="pp-tools">
             <div className="pp-color-wrap">
@@ -55,8 +55,8 @@ export default function Passport() {
             <div className="pp-trophy-chips" id="pp-trophy-chips" role="group" aria-label="Earned trophies" />
             <p className="note" id="pp-trophy-desc" />
           </div>
-          <p className="note" id="pp-gl-tip" hidden>This device isn&apos;t showing the 3D card, so you&apos;re seeing a flat version. Flip the card to see the back. You can still read every fact.</p>
-          <p className="note" id="pp-status">Type a .skr name above to make a card. Browsing is read-only: nothing to connect, nothing to sign.</p>
+          <p className="note" id="pp-gl-tip" hidden>No 3D on this device, so this is a flat card. Flip to see the back.</p>
+          <p className="note" id="pp-status">Type a .skr name above to make a card.</p>
           <div id="pp-pic-tip" />
           <StakingPanel />
           <EditPassport />

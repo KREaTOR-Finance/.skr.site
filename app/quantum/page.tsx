@@ -28,7 +28,7 @@ export default function Page() {
     <InfoPage>
       <h1>Quantum-ready Solana</h1>
       <p className="updated">Last checked: December 6, 2026</p>
-      <p>Short version: a big enough quantum computer could one day forge the signatures that protect Solana accounts. Nobody has built one. Solana teams are preparing, one opt-in tool exists today, and bigger network changes are planned for 2027. Every claim below links to where it came from.</p>
+      <p className="tldr"><b>In short:</b> a big enough quantum computer could one day forge the signatures that protect Solana accounts. Nobody has built one. Solana teams are preparing, one opt-in tool exists today, and bigger network changes are planned for 2027. Every claim below links to where it came from.</p>
 
       <h2>The threat, in plain words</h2>
       <p>Solana accounts are protected by Ed25519 signatures. They rely on elliptic-curve math. A large, error-corrected quantum computer running Shor&apos;s algorithm could work out a private key from a public key, and then sign as that account. <a href={S.helius} {...ext}>Helius</a> explains this and notes that its cousin, Grover&apos;s algorithm, is not a realistic concern for hashing.</p>

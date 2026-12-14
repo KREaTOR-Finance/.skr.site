@@ -81,7 +81,7 @@ function StakedArt({ pct }: { pct: number | null }) {
 }
 
 function SourceLine({ children }: { children: React.ReactNode }) {
-  return <p className="src-line">{children}</p>;
+  return <details className="src-line"><summary>Sources</summary><p>{children}</p></details>;
 }
 
 function Staked({ d }: { d: EcoData }) {
@@ -118,7 +118,7 @@ function Staked({ d }: { d: EcoData }) {
       </div>
 
       <h3 className="sub-h">48-hour exit queue</h3>
-      <p className="note">After an unstake, SKR waits {Math.round(v.cooldownSeconds / 3600)} hours before it can be withdrawn. Read straight from every stake account, so this is complete.</p>
+      <p className="note">Unstaked SKR waits {Math.round(v.cooldownSeconds / 3600)} hours before it can be withdrawn.</p>
       <ul className="bands">
         {bands.map((b) => (
           <li key={b.k}>
@@ -130,7 +130,7 @@ function Staked({ d }: { d: EcoData }) {
       </ul>
       {v.queue.length > 0 && (
         <ol className="queue">
-          {v.queue.slice(0, 6).map((q) => (
+          {v.queue.slice(0, 3).map((q) => (
             <li key={q.position + q.startedAt}>
               <div className="q-main"><Who wallet={q.wallet} name={q.name} /><b className="mono">{skr(q.amount)} SKR</b></div>
               <div className="q-sub"><span>{countdown(q.unlockAt)}</span><Receipt sig={q.sig} account={q.position} /></div>
@@ -139,7 +139,7 @@ function Staked({ d }: { d: EcoData }) {
         </ol>
       )}
       <SourceLine>
-        Source: the SKR staking program addresses published in <a href={d.sources.docs || "https://docs.solanamobile.com/solana-mobile-stack/skr"} target="_blank" rel="noopener noreferrer">Solana Mobile&apos;s SKR docs</a> (<a href={solscanAcct(d.sources.stakingProgram)} target="_blank" rel="noopener noreferrer">program</a>, <a href={solscanAcct(d.sources.stakeConfig)} target="_blank" rel="noopener noreferrer">config</a>, <a href={solscanAcct(d.sources.stakeVault)} target="_blank" rel="noopener noreferrer">stake vault</a>). Totals and the queue are exact reads of {skr(v.positions)} stake accounts. The 48-hour wait is both in those docs and in the on-chain config. Stakes and withdrawals in the figures above are estimated from changes between our 15-minute scans.
+        Addresses from <a href={d.sources.docs || "https://docs.solanamobile.com/solana-mobile-stack/skr"} target="_blank" rel="noopener noreferrer">Solana Mobile&apos;s SKR docs</a> (<a href={solscanAcct(d.sources.stakingProgram)} target="_blank" rel="noopener noreferrer">program</a>, <a href={solscanAcct(d.sources.stakeConfig)} target="_blank" rel="noopener noreferrer">config</a>, <a href={solscanAcct(d.sources.stakeVault)} target="_blank" rel="noopener noreferrer">vault</a>). Totals and the queue are exact reads of {skr(v.positions)} stake accounts. Stakes and withdrawals are estimated between our 15-minute scans.
       </SourceLine>
     </section>
   );
@@ -183,7 +183,7 @@ function Activity({ d }: { d: EcoData }) {
   return (
     <section className="panel eco-sec" aria-labelledby="eco-activity">
       <div className="sec-head"><h2 id="eco-activity">Activity</h2><span className="as-of mono">{items.length} moves</span></div>
-      <p className="note">Recent stakes, exits and withdrawals of {skr(d.flow.minSkr)} SKR or more, newest first.</p>
+      <p className="note">{skr(d.flow.minSkr)}+ SKR moves, newest first.</p>
       {b && <ul className="flow"><FlowRowView i={b} pinned /></ul>}
       <div className="chips fl-chips" role="group" aria-label="Kind">
         {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
@@ -196,13 +196,13 @@ function Activity({ d }: { d: EcoData }) {
         ))}
       </div>
       {items.length ? (
-        <ul className="flow">{items.slice(0, more ? 80 : 12).map((i) => <FlowRowView key={`${i.sig || i.position}:${i.kind}:${i.at}`} i={i} />)}</ul>
+        <ul className="flow">{items.slice(0, more ? 80 : 6).map((i) => <FlowRowView key={`${i.sig || i.position}:${i.kind}:${i.at}`} i={i} />)}</ul>
       ) : (
         <p className="state">No moves match these filters yet.</p>
       )}
-      {items.length > 12 && !more && <button type="button" className="btn more" onClick={() => setMore(true)}>Show more</button>}
+      {items.length > 6 && !more && <button type="button" className="btn more" onClick={() => setMore(true)}>Show more</button>}
       <SourceLine>
-        Coverage: exits from the last 48 hours are complete (read from the stake accounts). Stakes, withdrawals and cancels are seen from {clock(d.flow.since)}, by comparing our 15-minute scans; we fetch the transaction receipt for the largest ones, which makes them exact. <b>Partial coverage</b>: moves under {skr(d.flow.minSkr)} SKR are not listed.
+        <b>Partial coverage.</b> Exits from the last 48 hours are complete. Stakes, withdrawals and cancels are seen from {clock(d.flow.since)} by comparing 15-minute scans; the largest get an exact receipt. Moves under {skr(d.flow.minSkr)} SKR are not listed.
       </SourceLine>
     </section>
   );
@@ -257,7 +257,7 @@ function Leaderboard({ d }: { d: EcoData }) {
         </div>
       )}
       <ol className="lb">
-        {d.top.rows.slice(0, more ? 100 : 15).map((r) => (
+        {d.top.rows.slice(0, more ? 100 : 10).map((r) => (
           <li key={r.wallet}>
             <span className="lb-rank mono">{r.rank}</span>
             <Who wallet={r.wallet} name={r.name} />
@@ -265,9 +265,9 @@ function Leaderboard({ d }: { d: EcoData }) {
           </li>
         ))}
       </ol>
-      {!more && d.top.rows.length > 15 && <button type="button" className="btn more" onClick={() => setMore(true)}>Show top 100</button>}
+      {!more && d.top.rows.length > 10 && <button type="button" className="btn more" onClick={() => setMore(true)}>Show top 100</button>}
       <SourceLine>
-        Our rule, not a Solana Mobile one: wallets with {skrShort(tr.minSkr)} SKR or more staked are set aside so this list shows individual holders. That is {tr.count} wallets holding {skrShort(tr.amount)} SKR ({d.vault.totalStaked ? ((tr.amount / d.vault.totalStaked) * 100).toFixed(1) : "—"}% of all staked SKR). The largest wallet under the line holds {skrShort(d.top.rows[0]?.stake)} SKR. Stakes are exact reads of each stake account, valued at the current share price; a wallet with several stake accounts is added up.
+        Our rule, not Solana Mobile&apos;s: wallets with {skrShort(tr.minSkr)}+ SKR staked are set aside so this shows individual holders. That is {tr.count} wallets holding {skrShort(tr.amount)} SKR ({d.vault.totalStaked ? ((tr.amount / d.vault.totalStaked) * 100).toFixed(1) : "—"}% of staked SKR). Stakes are exact reads of each stake account at the current share price, added up per wallet.
       </SourceLine>
     </section>
   );
@@ -279,7 +279,7 @@ function Guardians({ d }: { d: EcoData }) {
   return (
     <section className="panel eco-sec" aria-labelledby="eco-guardian-votes">
       <div className="sec-head"><h2 id="eco-guardian-votes">Guardian Votes</h2><span className="as-of mono">{g.today.votes} votes · 24h</span></div>
-      <p className="note">Guardians review each dApp Store release and vote onchain to approve or reject it. These are the latest votes, read from the official Solana Mobile Guardians program.</p>
+      <p className="note">Guardians vote onchain on each dApp Store release.</p>
       <ul className="g-list">
         {g.guardians.map((x) => (
           <li key={x.key}>
@@ -291,32 +291,36 @@ function Guardians({ d }: { d: EcoData }) {
             </div>
             <div className="q-sub">
               <span className="ok">{x.approvals24h} approve</span><span className="no">{x.rejections24h} reject</span>
-              <span>median {secs(x.medianSeconds24h)} after request</span>
+              <span>median {secs(x.medianSeconds24h)}</span>
             </div>
-            <p className="g-how">{x.how}</p>
-            {x.sources && x.sources.length > 0 && (
-              <p className="g-sources">
-                {x.sources.map((s, i) => (
-                  <span key={s.url}>
-                    {i > 0 ? " · " : ""}
-                    <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
-                  </span>
-                ))}
-              </p>
-            )}
+            <details className="g-more">
+              <summary>{x.confidence === "guess" ? "Why Best guess" : "Source"}</summary>
+              <p className="g-how">{x.how}</p>
+              {x.sources && x.sources.length > 0 && (
+                <p className="g-sources">
+                  {x.sources.map((s, i) => (
+                    <span key={s.url}>
+                      {i > 0 ? " · " : ""}
+                      <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </details>
           </li>
         ))}
       </ul>
-      <h3 className="sub-h">Releases in the last 24 hours</h3>
+      <h3 className="sub-h">Releases, 24h</h3>
       {g.releases.length ? (
         <ul className="rel">
-          {g.releases.slice(0, more ? 30 : 8).map((r) => (
+          {g.releases.slice(0, more ? 30 : 4).map((r) => (
             <li key={r.release}>
-              <div className="q-main">
+              <details className="rel-d">
+              <summary className="q-main">
                 <a className="who" href={solscanAcct(r.app)} target="_blank" rel="noopener noreferrer">{r.name ?? short(r.app)}</a>
                 <span className="mono muted">v{r.versionCode}</span>
                 <span className={`verdict ${r.approvals > r.rejections ? "ok" : r.rejections > r.approvals ? "no" : ""}`}>{r.approvals} ✓ · {r.rejections} ✗</span>
-              </div>
+              </summary>
               <ul className="votes">
                 {r.votes.map((v) => (
                   <li key={v.sig}>
@@ -331,21 +335,32 @@ function Guardians({ d }: { d: EcoData }) {
                 {r.requestedAt ? <span>requested {ago(r.requestedAt)}</span> : <span>request before our window</span>}
                 {r.requestSig && <a className="rcpt" href={solscanTx(r.requestSig)} target="_blank" rel="noopener noreferrer">Request on Solscan</a>}
               </div>
+              </details>
             </li>
           ))}
         </ul>
       ) : (
         <p className="state">No release votes in the last 24 hours.</p>
       )}
-      {!more && g.releases.length > 8 && <button type="button" className="btn more" onClick={() => setMore(true)}>Show all {g.releases.length}</button>}
+      {!more && g.releases.length > 4 && <button type="button" className="btn more" onClick={() => setMore(true)}>Show all {g.releases.length}</button>}
       <SourceLine>
-        Source: the <a href={solscanAcct(d.sources.guardiansProgram)} target="_blank" rel="noopener noreferrer">Solana Mobile Guardians program</a> named in <a href={d.sources.guardiansPost || "https://solanamobile.com/blog/introducing-the-first-solana-mobile-guardians"} target="_blank" rel="noopener noreferrer">Solana Mobile&apos;s 11 Nov 2026 announcement</a>, plus the <a href={solscanAcct(d.sources.guardiansConfig || "4ipck9zM9o5cwBwtsuwKD4zQRbFaYBTeWiKt7bW9NSrR")} target="_blank" rel="noopener noreferrer">program config account</a> from the first vote that post links. Votes and times are exact reads by SKR.site (the program has no public interface file). Coverage from {clock(g.since)}. We don&apos;t show the number of votes a release needs, because Solana Mobile has not published it. Guardian review is not a guarantee that an app is safe.
+        <a href={solscanAcct(d.sources.guardiansProgram)} target="_blank" rel="noopener noreferrer">Solana Mobile Guardians program</a>, named in <a href={d.sources.guardiansPost || "https://solanamobile.com/blog/introducing-the-first-solana-mobile-guardians"} target="_blank" rel="noopener noreferrer">Solana Mobile&apos;s 11 Nov 2026 announcement</a>, plus its <a href={solscanAcct(d.sources.guardiansConfig || "4ipck9zM9o5cwBwtsuwKD4zQRbFaYBTeWiKt7bW9NSrR")} target="_blank" rel="noopener noreferrer">config account</a>. Votes and times are exact reads by SKR.site (no public interface file). Coverage from {clock(g.since)}. The votes a release needs aren&apos;t published, so we don&apos;t show them. Guardian review doesn&apos;t guarantee an app is safe.
       </SourceLine>
     </section>
   );
 }
 
-export default function EcoLive() {
+export const TABS = [
+  { id: "staked", label: "Staked" },
+  { id: "activity", label: "Activity" },
+  { id: "leaderboard", label: "Leaderboard" },
+  { id: "guardian-votes", label: "Guardians" },
+  { id: "burn", label: "Burn" },
+] as const;
+export type TabId = (typeof TABS)[number]["id"];
+
+// One section at a time (the tab bar lives in the Metrics page), so the page stays short.
+export default function EcoLive({ tab }: { tab: TabId }) {
   const [d, setD] = useState<EcoData | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -355,7 +370,7 @@ export default function EcoLive() {
       if (!r.ok) throw new Error();
       setD(await r.json());
     } catch {
-      setErr("We couldn't read staking data from Solana just now.");
+      setErr("Couldn't read staking data just now.");
     }
   }, []);
   useEffect(() => {
@@ -363,6 +378,7 @@ export default function EcoLive() {
     const t = setInterval(load, 5 * 60_000);
     return () => { clearTimeout(t0); clearInterval(t); };
   }, [load]);
+  if (tab === "burn") return null;
   if (err && !d)
     return (
       <section className="panel eco-sec state err">
@@ -373,20 +389,15 @@ export default function EcoLive() {
   if (!d)
     return (
       <>
-        {["Staked", "Activity", "Leaderboard", "Guardian Votes"].map((h) => (
-          <section className="panel eco-sec" key={h}><h2>{h}</h2><Skeleton /></section>
-        ))}
+        <section className="panel eco-sec"><h2>Staked</h2><Skeleton /></section>
       </>
     );
   return (
     <>
-      <nav className="eco-jump" aria-label="Sections">
-        <a href="#eco-staked">Staked</a><a href="#eco-activity">Activity</a><a href="#eco-leaderboard">Leaderboard</a><a href="#eco-guardian-votes">Guardian Votes</a>
-      </nav>
-      <Staked d={d} />
-      <Activity d={d} />
-      <Leaderboard d={d} />
-      <Guardians d={d} />
+      {tab === "staked" ? <Staked d={d} /> : null}
+      {tab === "activity" ? <Activity d={d} /> : null}
+      {tab === "leaderboard" ? <Leaderboard d={d} /> : null}
+      {tab === "guardian-votes" ? <Guardians d={d} /> : null}
     </>
   );
 }

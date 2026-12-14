@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
   const url = profileUrl(result.label || name);
   if (wildcardKind(result) === "passport" && result.owner) {
     const title = `${result.domain} · Seeker Passport`;
-    const description = `The read-only Seeker Passport for ${result.domain}, built only from on-chain facts. Never connects or signs.`;
+    const description = `The Seeker Passport for ${result.domain}, from on-chain facts. Read-only.`;
     return {
       title: { absolute: title },
       description,
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
   const kind = wildcardKind(result);
   const title = kind === "unclaimed" ? `${result.domain} isn't claimed yet` : result.domain;
   const description = kind === "unclaimed"
-    ? `${result.domain} isn't claimed yet. SKR.site is a read-only Seeker Passport and explorer.`
+    ? `${result.domain} isn't claimed yet.`
     : (result.message ?? "This .skr name could not be looked up right now.");
   return {
     title: { absolute: `${title} · SKR.site` },
@@ -107,8 +107,8 @@ export default async function ResolvePage({ params }: { params: Promise<{ name: 
     return (
       <WildcardNotice
         domain={result.domain}
-        title="This .skr isn't claimed yet"
-        body="Nobody owns this name yet. You can look it up in SeekerScan, or claim it on AllDomains. SKR.site doesn't host websites or sell names."
+        title="Not claimed yet"
+        body="Nobody owns this name yet."
         searchName={result.domain}
         allDomainsLabel="Claim it on AllDomains"
       />
@@ -119,8 +119,8 @@ export default async function ResolvePage({ params }: { params: Promise<{ name: 
     return (
       <WildcardNotice
         domain={result.domain}
-        title="That isn't a valid .skr name"
-        body={result.message ?? "Names use letters, numbers and hyphens, and can be up to 63 characters. Check the spelling and try again, or search on SKR.site."}
+        title="Not a valid .skr name"
+        body={result.message ?? "Letters, numbers and hyphens only, up to 63 characters."}
       />
     );
   }
@@ -128,8 +128,8 @@ export default async function ResolvePage({ params }: { params: Promise<{ name: 
   return (
     <WildcardNotice
       domain={result.domain}
-      title="We couldn't read this name right now"
-      body="Solana or our name lookup is slow or temporarily down. This isn't a problem with the name itself. Please try again in a moment."
+      title="Couldn't read this name"
+      body="Solana is slow right now. Try again in a moment."
       searchName={result.domain}
       retry
     />

@@ -8,6 +8,7 @@ export default function Page() {
     <InfoPage>
       <h1>Privacy Policy</h1>
       <p className="updated">Last updated: December 7, 2026</p>
+      <p className="tldr"><b>In short:</b> no accounts, no ads, no trackers, no selling data, and no search history. Browsing never touches your wallet. Searches read public Solana data through our server.</p>
       <p>This policy covers the website at skr.site, every <code>name.skr.site</code> address (each one shows that name&apos;s read-only Passport, built only from public on-chain facts), and the SKR.site Android app (package <code>site.skr.seekerscan</code>), which shows the same website. Both are run by Thomas Cash / KREaTOR (&quot;we&quot;). SKR.site does not host websites or other content that people upload.</p>
 
       <h2>The short version</h2>

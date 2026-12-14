@@ -104,3 +104,7 @@
 .ss .info p a,.ss .info li a{padding:12px 0}
 .ss .ss-foot .ss-credit{flex-basis:100%;margin:0;font-size:12px;color:#8f8f8f;line-height:1.4}
 .ss .ss-foot .ss-credit a{min-height:44px;padding:0 2px;color:#bdbdbd;text-decoration:underline;text-underline-offset:2px}
+
+/* Legal pages: tight summary on top */
+.ss .info .tldr{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(0,201,167,.07);border:1px solid rgba(0,201,167,.28);font-size:15px;line-height:1.5;color:var(--chrome-light)}
+.ss .info .tldr b{color:var(--teal);font-weight:600}

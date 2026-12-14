@@ -96,7 +96,7 @@ describe("editor UI", () => {
   it("asks for a name first on /passport", async () => {
     const { default: EditPassport } = await import("../app/components/passport/EditPassport");
     const html = renderToStaticMarkup(createElement(EditPassport, {}));
-    expect(html).toMatch(/Look up a \.skr name above/);
+    expect(html).toMatch(/Find a \.skr name above/);
     expect(html).not.toContain("<button");
   });
   it("shows every change and the exact deposit, fee and total", async () => {
@@ -107,7 +107,7 @@ describe("editor UI", () => {
     expect(html).toContain("0.00133632 SOL");
     expect(html).toContain("0.0000066 SOL");
     expect(html).toContain("0.00134292 SOL");
-    expect(html).toMatch(/no SOL or tokens leave your wallet/);
+    expect(html).toMatch(/Nothing is sent to anyone/);
   });
   it("guides people with no wallet and labels Seed Vault", async () => {
     const { WalletPicker } = await import("../app/components/passport/EditPassport");
@@ -117,7 +117,7 @@ describe("editor UI", () => {
   it("picture tips point owners to the editor, not AllDomains", async () => {
     const { pictureTipText } = await import("../app/components/passport/EditPassport");
     for (const s of ["missing", "broken", "unsupported"] as const) expect(pictureTipText(s)).not.toMatch(/AllDomains/);
-    expect(pictureTipText("broken")).toMatch(/edit your picture/);
+    expect(pictureTipText("broken")).toMatch(/SKR raven/);
   });
 });
 

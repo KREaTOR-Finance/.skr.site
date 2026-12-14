@@ -161,7 +161,7 @@ export default function SeekerIdCard({
       </div>
       <div className="row">
         <a className="btn btn-ghost" href="https://stake.solanamobile.com">Stake</a>
-        <a className="btn btn-primary" href={`https://www.skr.site/#/skr/${encodeURIComponent(domain)}`}>See activity in SeekerScan</a>
+        <a className="btn btn-primary" href={`https://www.skr.site/scan#/skr/${encodeURIComponent(domain)}`}>SeekerScan</a>
       </div>
     </section>
   );

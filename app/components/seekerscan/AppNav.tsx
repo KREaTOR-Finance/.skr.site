@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-// Header, safety line and the bottom tab bar shared by every page: Ecosystem / SeekerScan / Passport.
+// Header and the bottom tab bar shared by every page: Passport (home) / Scan (SeekerScan) / Metrics. The safety line lives in the footer.
 // On a wildcard host pass base="https://www.skr.site" so links leave the subdomain and open the real app.
 type Active = "ecosystem" | "scan" | "passport" | "info";
 
@@ -26,8 +26,7 @@ const ICONS: Record<string, React.ReactNode> = {
 export function SafetyLine({ base = "" }: { base?: string }) {
   return (
     <p className="ss-safety">
-      <b>Read-only browsing.</b> Never asks for a seed phrase or private key. It signs only Passport record edits you approve, and never moves funds.{" "}
-      <a href={`${base}/safety`}>Why it&apos;s safe</a>
+      <b>Read-only.</b> Signs only Passport edits you approve. Never moves funds. <a href={`${base}/safety`}>Safety</a>
     </p>
   );
 }
@@ -60,11 +59,10 @@ export default function AppNav({ active, base = "" }: { active: Active; base?: s
           Read-only
         </a>
       </header>
-      <SafetyLine base={base} />
       <nav className="ss-tabbar" aria-label="Sections">
-        {tab("ecosystem", "/ecosystem", "Ecosystem")}
-        {tab("scan", "/", "SeekerScan")}
-        {tab("passport", "/passport", "Passport")}
+        {tab("passport", "/", "Passport")}
+        {tab("scan", "/scan", "Scan")}
+        {tab("ecosystem", "/ecosystem", "Metrics")}
       </nav>
     </>
   );

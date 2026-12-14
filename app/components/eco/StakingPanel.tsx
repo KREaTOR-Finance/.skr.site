@@ -99,10 +99,10 @@ export default function StakingPanel({ wallet: fixed }: { wallet?: string }) {
               {skr(d.unstaking, 2)} SKR is leaving the vault: {d.unlockAt ? `${countdown(d.unlockAt, now)} (unlocks ${clock(d.unlockAt)})` : "unlock time unavailable"}. <Acc v="exact" />
             </p>
           ) : null}
-          <p className="stk-src">
+          <details className="stk-src"><summary>Source</summary>
             Source: this wallet&apos;s stake account in the SKR staking program. Days staked count from the account&apos;s first transaction{d.ageComplete === false ? " (older history was too long to read in full)" : ""}. Rank leaves out wallets with {skr(50_000_000)}+ SKR staked (our leaderboard rule){d.snapshotAt ? ` and uses our snapshot from ${clock(d.snapshotAt)}` : ""}.{" "}
             {d.position && <a href={solscanAcct(d.position)} target="_blank" rel="noopener noreferrer">View on Solscan</a>}
-          </p>
+          </details>
         </>
       )}
     </section>

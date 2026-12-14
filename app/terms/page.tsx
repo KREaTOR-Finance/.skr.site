@@ -8,6 +8,7 @@ export default function Page() {
     <InfoPage>
       <h1>Terms of Use</h1>
       <p className="updated">Last updated: December 7, 2026</p>
+      <p className="tldr"><b>In short:</b> free, read-only, information only (not advice), no warranty, and independent: not affiliated with Solana Foundation or Solana Mobile.</p>
       <p>These terms cover skr.site and the SKR.site Android app, run by Thomas Cash / KREaTOR (&quot;we&quot;). By using them you agree to these terms.</p>
 
       <h2>What SKR.site is</h2>

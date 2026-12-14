@@ -23,7 +23,7 @@ export default function WildcardNotice({
   retry?: boolean;
   allDomainsLabel?: string;
 }) {
-  const scan = searchName ? `${HOME}/#/skr/${encodeURIComponent(searchName)}` : `${HOME}/#/`;
+  const scan = searchName ? `${HOME}/scan#/skr/${encodeURIComponent(searchName)}` : `${HOME}/scan#/`;
   return (
     <div className="ss pp">
       <div className="app">
@@ -38,8 +38,8 @@ export default function WildcardNotice({
               {allDomainsLabel ? (
                 <a href={ALLDOMAINS_URL} target="_blank" rel="noopener noreferrer">{allDomainsLabel}</a>
               ) : null}
-              {searchName ? <a href={scan}>Search this name in SeekerScan</a> : null}
-              <a href={HOME}>Back to SKR.site</a>
+              {searchName ? <a href={scan}>SeekerScan</a> : null}
+              <a href={HOME}>SKR.site</a>
             </p>
           </section>
         </main>

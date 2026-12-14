@@ -24,16 +24,14 @@ export default async function ReversePage({
 
       <section className="panel card-glow resolver-card">
         <Image src="/brand/skr-logo.jpg" alt="SKR.site raven logo" width={78} height={78} className="hero-logo brand-logo" />
-        <span className="chip">Find a .skr</span>
-        <h1>Find a .skr Passport</h1>
-        <p>Search by Solana wallet or by a .skr name to open that name&apos;s read-only Passport.</p>
+        <h1>Find a Passport</h1>
 
         <form className="reverse-form" action="/reverse">
           <label className="field">
             Wallet or .skr name
             <input name="wallet" defaultValue={wallet} placeholder="Wallet address or name.skr" />
           </label>
-          <button className="btn btn-primary" type="submit">Find profile</button>
+          <button className="btn btn-primary" type="submit">Find</button>
         </form>
 
         {nameResult && (
@@ -42,7 +40,6 @@ export default async function ReversePage({
               <>
                 <span className="chip">Passport</span>
                 <h2>{nameResult.domain}</h2>
-                <p>Open the read-only Seeker Passport for this name.</p>
                 <div className="wallet-box">
                   <strong>Name</strong>
                   <span>{nameResult.domain}</span>
@@ -51,7 +48,7 @@ export default async function ReversePage({
                 </div>
                 <div className="row">
                   <a className="btn btn-primary" href={`https://${nameResult.label}.skr.site`}>Open Passport</a>
-                  <a className="btn btn-ghost" href={`https://www.skr.site/#/skr/${nameResult.domain}`}>See activity in SeekerScan</a>
+                  <a className="btn btn-ghost" href={`https://www.skr.site/scan#/skr/${nameResult.domain}`}>SeekerScan</a>
                 </div>
               </>
             ) : (
@@ -60,7 +57,7 @@ export default async function ReversePage({
                 <h2>{nameResult.domain}</h2>
                 <p>{nameResult.message ?? "This .skr isn't claimed yet."}</p>
                 <div className="row">
-                  <a className="btn btn-primary" href={`https://www.skr.site/#/skr/${nameResult.domain}`}>Search in SeekerScan</a>
+                  <a className="btn btn-primary" href={`https://www.skr.site/scan#/skr/${nameResult.domain}`}>SeekerScan</a>
                   <Link className="btn btn-ghost" href="/reverse">Search again</Link>
                 </div>
               </>
@@ -74,7 +71,6 @@ export default async function ReversePage({
               <>
                 <span className="chip">Name found</span>
                 <h2>{result.domain}</h2>
-                <p>This wallet is connected to a .skr name. Open its read-only Passport.</p>
                 <div className="wallet-box">
                   <strong>Wallet</strong>
                   <span className="mono">{result.wallet}</span>
@@ -82,16 +78,16 @@ export default async function ReversePage({
                 </div>
                 <div className="row">
                   {result.profileUrl ? <a className="btn btn-primary" href={result.profileUrl}>Open Passport</a> : null}
-                  {result.domain ? <a className="btn btn-ghost" href={`https://www.skr.site/#/skr/${result.domain}`}>See activity in SeekerScan</a> : null}
+                  {result.domain ? <a className="btn btn-ghost" href={`https://www.skr.site/scan#/skr/${result.domain}`}>SeekerScan</a> : null}
                 </div>
               </>
             ) : (
               <>
                 <span className="chip">No match yet</span>
-                <h2>No .skr name was found for this wallet yet</h2>
+                <h2>No .skr name for this wallet</h2>
                 <p>{result.message}</p>
                 <div className="row">
-                  <a className="btn btn-primary" href="https://www.skr.site/#/">Search in SeekerScan</a>
+                  <a className="btn btn-primary" href="https://www.skr.site/scan#/">SeekerScan</a>
                   <Link className="btn btn-ghost" href="/reverse">Try another wallet</Link>
                 </div>
               </>

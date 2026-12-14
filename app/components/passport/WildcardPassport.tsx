@@ -42,7 +42,7 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
       cleanup?.();
     };
   }, [facts]);
-  const activity = `${HOME}/#/skr/${encodeURIComponent(facts.name)}`;
+  const activity = `${HOME}/scan#/skr/${encodeURIComponent(facts.name)}`;
   const solscan = `https://solscan.io/account/${facts.address}`;
   return (
     <div className="ss pp" ref={root}>
@@ -53,7 +53,7 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
             <h1 className="pp-title display" style={{ fontSize: Math.round(Math.max(15, Math.min(30, 320 / (facts.name.length * 0.92)))), overflowWrap: "anywhere" }}>{facts.name}</h1>
             <PassportTutorial />
           </div>
-          <p className="pp-lede">A read-only Seeker Passport made only from what Solana says about this name. Drag the card to spin, tap it to flip. Stamps and trophies are earned only, from on-chain facts. Browsing is read-only; the owner can edit the picture and socials below.</p>
+          <p className="pp-lede">Drag to spin. Tap to flip.</p>
           <div className="pp-stage" id="pp-stage" />
           <div className="pp-tools">
             <div className="pp-color-wrap">
@@ -71,9 +71,9 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
             <div className="pp-trophy-chips" id="pp-trophy-chips" role="group" aria-label="Earned trophies" />
             <p className="note" id="pp-trophy-desc" />
           </div>
-          <p className="note" id="pp-gl-tip" hidden>This device isn&apos;t showing the 3D card, so you&apos;re seeing a flat version. Flip the card to see the back. You can still read every fact.</p>
+          <p className="note" id="pp-gl-tip" hidden>No 3D on this device, so this is a flat card. Flip to see the back.</p>
           <p className="pp-links">
-            <a href={activity}>See their activity in SeekerScan</a>
+            <a href={activity}>SeekerScan</a>
             <a href={solscan} target="_blank" rel="noopener noreferrer">View on Solscan</a>
           </p>
           <p className="note" id="pp-status">Reading Solana…</p>
