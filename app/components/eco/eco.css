@@ -120,12 +120,11 @@
 .ss .g-sources a{color:#cfcfcf;text-decoration:underline;text-underline-offset:2px}
 
 /* Low-text pass: tabs, collapsibles */
+.ss .eco-jump a{padding:0 12px}
 .ss .eco-jump a.on{background:rgba(0,201,167,.14);border-color:rgba(0,201,167,.5);color:var(--teal)}
 .ss .eco-title{margin-bottom:4px}
 .ss details.src-line>summary,.ss details.g-more>summary,.ss details.stk-src>summary,.ss details.more-info>summary,.ss details.eco-learn>summary{cursor:pointer;display:flex;align-items:center;min-height:44px;color:var(--teal);font-weight:600;font-size:13px;list-style:none}
 .ss details>summary::-webkit-details-marker{display:none}
-.ss details.src-line>summary::after,.ss details.g-more>summary::after,.ss details.stk-src>summary::after,.ss details.more-info>summary::after,.ss details.eco-learn>summary::after{content:"+";margin-left:8px;color:var(--muted)}
-.ss details[open].src-line>summary::after,.ss details[open].g-more>summary::after,.ss details[open].stk-src>summary::after,.ss details[open].more-info>summary::after,.ss details[open].eco-learn>summary::after{content:"–"}
 .ss details.src-line{padding-top:0}
 .ss details.src-line>p{margin:0 0 4px}
 .ss details.g-more>p{margin:4px 0}
