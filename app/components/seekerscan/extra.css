@@ -25,7 +25,7 @@
 .ss .ss-safety a{color:var(--teal);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 -12px 2px;padding:0 2px}
 
 /* Bottom tab bar: three areas, big tap targets, a lively but light active state. */
-.ss .ss-tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px calc(var(--safe-b) + 6px);background:rgba(10,10,10,.94);border-top:1px solid var(--border);backdrop-filter:blur(14px);view-transition-name:ss-tabbar}
+.ss .ss-tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);z-index:30;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px 8px calc(var(--safe-b) + 6px);background:rgba(10,10,10,.94);border-top:1px solid var(--border);backdrop-filter:blur(14px);view-transition-name:ss-tabbar}
 .ss .ss-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:14px;font-size:12px;font-weight:600;color:var(--chrome);text-decoration:none;transition:color .18s ease,background-color .18s ease,transform .12s ease}
 .ss .ss-tab svg{width:22px;height:22px;transition:transform .2s ease}
 .ss .ss-tab:active{transform:scale(.96)}
@@ -104,3 +104,10 @@
 .ss .info p a,.ss .info li a{padding:12px 0}
 .ss .ss-foot .ss-credit{flex-basis:100%;margin:0;font-size:12px;color:#8f8f8f;line-height:1.4}
 .ss .ss-foot .ss-credit a{min-height:44px;padding:0 2px;color:#bdbdbd;text-decoration:underline;text-underline-offset:2px}
+
+/* Legal pages: tight summary on top */
+.ss .info .tldr{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(0,201,167,.07);border:1px solid rgba(0,201,167,.28);font-size:15px;line-height:1.5;color:var(--chrome-light)}
+.ss .info .tldr b{color:var(--teal);font-weight:600}
+
+/* Buy & burn page: collapsible notes */
+.ss details.more-info>summary{cursor:pointer;display:flex;align-items:center;min-height:44px;color:var(--teal);font-weight:600;font-size:13px}

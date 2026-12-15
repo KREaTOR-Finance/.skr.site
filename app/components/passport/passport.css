@@ -86,3 +86,21 @@
 .pp .pp-edit-cost dd{margin:0;text-align:right}
 .pp .pp-edit-checks{list-style:none;padding:10px 12px;margin:0 0 6px;border:1px solid color-mix(in srgb,var(--teal) 40%,transparent);border-radius:14px;font-size:13.5px;line-height:1.5;color:var(--chrome-light)}
 .pp .pp-edit-msg{margin-top:10px}
+
+/* Home (Passport first) */
+.pp.ph .ph-hero{padding:18px 4px 0}
+.pp.ph .ph-title{font-size:34px;line-height:1.05;margin:0 4px 6px;word-break:normal}
+.pp.ph .ph-line{margin:0 4px 12px;color:var(--muted);font-size:15px;line-height:1.4}
+.pp.ph .ph-search{position:static;margin:0 0 6px}
+.pp.ph .pp-stage{margin-top:0}
+.pp.ph .ph-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 4px 0}
+.pp.ph .ph-actions .btn{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pp.ph .ph-actions .chip{flex:none;min-height:48px}
+.pp.ph .ph-status{margin:8px 4px 0}
+.pp.ph .ph-status a{display:inline-flex;align-items:center;min-height:44px;padding:0}
+.pp.ph .ph-entries{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 4px 20px}
+.pp.ph .ph-tile{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--border);color:var(--text);text-decoration:none;min-height:104px}
+.pp.ph .ph-tile svg{width:22px;height:22px;color:var(--teal)}
+.pp.ph .ph-tile b{font-size:15px;font-weight:700}
+.pp.ph .ph-tile span{font-size:12.5px;color:var(--muted);line-height:1.35}
+@media (min-width:700px){.pp.ph .ph-title{font-size:44px}}

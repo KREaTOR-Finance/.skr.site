@@ -54,16 +54,6 @@ function deriveUserStakePda(user: PublicKey, guardian: PublicKey, config: Public
   return pda;
 }
 
-/** The wallet's UserStake account with the (only) Solana Mobile guardian pool. */
-export function userStakePosition(walletAddress: string): string {
-  return deriveUserStakePda(
-    new PublicKey(walletAddress),
-    new PublicKey(SKR_DEFAULT_GUARDIAN),
-    new PublicKey(SKR_STAKE_CONFIG),
-    new PublicKey(SKR_STAKING_PROGRAM_ID),
-  ).toBase58();
-}
-
 async function readLiquid(connection: Connection, wallet: PublicKey, mint: PublicKey): Promise<number> {
   for (const programId of [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID]) {
     const ata = getAssociatedTokenAddressSync(mint, wallet, false, programId);
@@ -136,18 +126,6 @@ export function loadSkrProfile(walletAddress: string): Promise<SkrProfile> {
       updatedAt: Date.now(),
     } satisfies SkrProfile;
   });
-}
-
-export function skrStatRows(profile: Pick<SkrProfile, "liquid" | "staked" | "yieldEarned" | "unstaking" | "guardian" | "cooldownEndsAt">): { label: string; value: string }[] {
-  const unstaking = formatSkr(profile.unstaking);
-  const cooldown = profile.cooldownEndsAt && profile.unstaking > 0 ? " (cooldown)" : "";
-  return [
-    { label: "Liquid", value: formatSkr(profile.liquid) },
-    { label: "Staked", value: formatSkr(profile.staked) },
-    { label: "Yield", value: formatSkr(profile.yieldEarned) },
-    { label: "Unstaking", value: `${unstaking}${cooldown}` },
-    { label: "Guardian", value: profile.guardian ? shortenWallet(profile.guardian) : "None" },
-  ];
 }
 
 export function formatSkr(amount: number): string {

@@ -8,22 +8,22 @@ const STEPS = [
   {
     kicker: "1 of 4",
     title: "What you're looking at",
-    body: "This is a Seeker Passport. The front shows the .skr name, the wallet that owns it, and a picture if one is set. The chips, stamps and trophies are earned only from what Solana says: holding a Seeker Genesis Token, owning a .skr name, holding SKR, or staking SKR. Nobody grants them by hand. Drag the card to spin, tap it to flip, and watch stamps land on the back and trophies fill the shelf.",
+    body: "Your name, wallet and picture on the front. Stamps and trophies come only from Solana: a Seeker Genesis Token, a .skr name, SKR held or staked. Drag to spin, tap to flip.",
   },
   {
     kicker: "2 of 4",
     title: "Where this comes from",
-    body: "Every fact is read from Solana. The name and picture come from AllDomains records. Balances and the Seeker Genesis Token check are read through skr.site's servers. Nothing is typed in by hand, and browsing never asks you to connect a wallet or sign. Use View on Solscan or See their activity in SeekerScan to check the same facts on the explorer.",
+    body: "Names and pictures come from AllDomains. Balances and the Genesis Token check come from Solana. Browsing never asks you to connect or sign. Use View on Solscan to check any fact.",
   },
   {
     kicker: "3 of 4",
     title: "Edit your Passport",
-    body: "If you own the name, tap Edit this Passport under the card. Connect the wallet that holds it (Seed Vault on a Seeker, or a Solana wallet extension on a computer), change the picture or your X, GitHub, Telegram, Discord, email or profile link, and review a plain summary of what changes plus the exact SOL deposit and network fee. Then approve in your wallet. Your wallet signs only the record updates you approve; SKR.site never signs for you and never moves funds. Color and badge choices aren't saved yet.",
+    body: "Own the name? Tap Edit this Passport, connect your wallet (Seed Vault on a Seeker), change your picture or links, and check the deposit and fee. Your wallet signs only what you approve. SKR.site never moves funds.",
   },
   {
     kicker: "4 of 4",
     title: "If something looks off",
-    body: "Here is what you may see. Unclaimed: the name has no owner yet. Invalid: the name has letters, numbers and hyphens only, up to 63 characters. No picture: you see the SKR raven and a short tip. Lookup busy or down: you get a retry button, never a raw error. No 3D: if your device can't draw the 3D card, you get a flat card you can still flip.",
+    body: "Unclaimed: no owner yet. No picture: you see the SKR raven. Lookup busy: tap Try again. No 3D: you get a flat card you can still flip.",
   },
 ] as const;
 

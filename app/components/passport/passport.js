@@ -1,6 +1,6 @@
 // SKR Passport: a 3D card (three.js) built only from facts read on-chain through skr.site's API:
-// the .skr name (AllDomains), the Seeker Genesis Token check, SKR liquid / staked / yield (SKR staking
-// program) and SOL balance. Drag to spin, tap to flip. Stamps and trophies are earned only, from the
+// the .skr name (AllDomains), the Seeker Genesis Token check, the SKR and SOL balances and the earned
+// stamps and trophies. No staking numbers are shown (the SKR staker stamp is still earned on-chain). Drag to spin, tap to flip. Stamps and trophies are earned only, from the
 // shared rules in app/lib/passportEarned.ts (also returned by /api/passport/view).
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -123,7 +123,7 @@ export function mount(root, opts = {}) {
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = `800 34px ${FONT.display}`; ctx.fillStyle = "#e8e8e8"; ctx.fillText("PASSPORT", 50, 84);
     ctx.font = `500 17px ${FONT.mono}`; ctx.fillStyle = "#9a9a9a"; ctx.fillText("ISSUER SKR.SITE · READ-ONLY", 292, 86);
     ctx.textAlign = "right"; ctx.font = `600 26px ${FONT.sans}`; ctx.fillStyle = a; ctx.fillText(d?.name || (d?.address ? shortAddress(d.address) : "you.skr"), W - 50, 84);
-    const rows = d ? [["SKR liquid", fmt(d.liquid, 2)], ["SKR staked", fmt(d.staked, 2)], ["Staking yield", fmt(d.yieldEarned, 2)], ["SOL", d.sol]] : [["SKR liquid", "—"], ["SKR staked", "—"], ["Staking yield", "—"], ["SOL", "—"]];
+    const rows = d ? [["SKR", fmt(d.liquid, 2)], ["SOL", d.sol], ["Stamps", String(Math.min(shownStamps, (d.earned || []).length))], ["Trophies", String((d.earned || []).length)]] : [["SKR", "—"], ["SOL", "—"], ["Stamps", "—"], ["Trophies", "—"]];
     rows.forEach(([k, v], i) => {
       const col = i % 2, row = Math.floor(i / 2), x = 50 + col * 470, y = 190 + row * 120;
       ctx.textAlign = "left"; ctx.font = `600 20px ${FONT.sans}`; ctx.fillStyle = "#9a9a9a"; ctx.fillText(k.toUpperCase(), x, y);
@@ -156,8 +156,6 @@ export function mount(root, opts = {}) {
         }
       });
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.font = `600 20px ${FONT.sans}`; ctx.fillStyle = "#bdbdbd";
-      ctx.fillText(`STAMPS ${Math.min(shownStamps, stamps.length)} · TROPHIES ${(d.earned || []).length}`, 668, 430);
       ctx.font = `500 17px ${FONT.sans}`; ctx.fillStyle = "#8f8f8f";
       ctx.fillText("Earned only · read from Solana", 668, 464);
     } else {
@@ -364,7 +362,7 @@ export function mount(root, opts = {}) {
     if (stampsBtn) stampsBtn.hidden = earned.length === 0;
     if (!earned.length) {
       if (chips) chips.innerHTML = "";
-      if (desc) desc.textContent = "Trophies are earned only. None yet for this wallet.";
+      if (desc) desc.textContent = "None earned yet.";
       shelfCtl?.setEarned([], accent());
       return;
     }
@@ -413,19 +411,19 @@ export function mount(root, opts = {}) {
     if (!el) return;
     if (!kind || kind === "ok") { el.innerHTML = ""; return; }
     const text = kind === "unsupported"
-      ? "This picture link isn't supported, so you're seeing the SKR raven. Use a public https://, ipfs:// or ar:// image. If you own this name, edit your picture below."
+      ? "Picture link not supported, so you see the SKR raven. Use a public https://, ipfs:// or ar:// image."
       : kind === "broken"
-        ? "The picture couldn't be loaded, so you're seeing the SKR raven. If you own this name, edit your picture below."
-        : "No picture is set, so you're seeing the SKR raven. If you own this name, add one below with Edit this Passport.";
+        ? "Picture couldn't load, so you see the SKR raven."
+        : "No picture set, so you see the SKR raven.";
     el.innerHTML = `<p class="banner pp-pic-tip">${esc(text)}</p>`;
   }
   function friendlyFail(err) {
     const msg = String(err?.message || err || "");
     if (/too many requests|rate-limited|429/i.test(msg)) {
-      status(`Solana is busy right now (rate limited). Wait a few seconds and try again. ${retryBtn}`);
+      status(`Solana is busy. Try again in a few seconds. ${retryBtn}`);
       return;
     }
-    status(`We couldn't read this from Solana just now. Please try again in a moment. ${retryBtn}`);
+    status(`Couldn't read Solana just now. ${retryBtn}`);
   }
   async function readDomain(name) {
     const res = await fetch(`/api/skr-domain?name=${encodeURIComponent(name)}`, { headers: { accept: "application/json" } });
@@ -434,10 +432,12 @@ export function mount(root, opts = {}) {
     return res.json();
   }
 
-  async function load(query) {
+  let isSample = false;
+  async function load(query, o = {}) {
+    isSample = !!o.sample;
     const d = detectQuery(query);
     if (d.kind !== "wallet" && d.kind !== "skr") {
-      status("That isn't a valid .skr name or wallet. Names use letters, numbers and hyphens, and can be up to 63 characters.");
+      status("Not a valid .skr name or wallet.");
       return;
     }
     status('<span class="spin"></span> Reading Solana…');
@@ -449,7 +449,7 @@ export function mount(root, opts = {}) {
         if (resolved.status === "invalid") { status(esc(resolved.message || "That isn't a valid .skr name.")); return; }
         if (resolved.status === "error") throw new Error("unavailable");
         if (!resolved.owner) {
-          status(`${esc(name)} isn't claimed yet. Look it up in SeekerScan, or claim it on <a href="https://alldomains.id" target="_blank" rel="noopener">AllDomains</a>.`);
+          status(`${esc(name)} isn't claimed yet. Claim it on <a href="https://alldomains.id" target="_blank" rel="noopener">AllDomains</a>.`);
           return;
         }
         address = resolved.owner;
@@ -478,9 +478,11 @@ export function mount(root, opts = {}) {
       picImg = null;
       if (picture) applyPicture(picture);
       showPicTip(pictureStatus || (picture ? "ok" : (rev ? "missing" : "ok")));
-      if (!locked) {
+      if (!locked && !isSample) {
         state.last = rev || address; save();
         if ($("#pp-q")) $("#pp-q").value = state.last;
+      }
+      if (!locked && !opts.home) {
         const params = new URLSearchParams();
         params.set("q", state.last);
         if (new URLSearchParams(location.search).get("flat") === "1") params.set("flat", "1");
@@ -490,15 +492,12 @@ export function mount(root, opts = {}) {
       target = nearest(rotY); settling = true;
       playAwards();
       const scan = locked ? "https://www.skr.site" : "";
-      const activity = rev ? `${scan}/#/skr/${esc(rev)}` : `${scan}/#/w/${esc(address)}`;
-      let extra = profile ? "" : " SKR staking numbers couldn't be read right now.";
-      if (!(data.earned && data.earned.length)) {
-        extra += " Trophies are earned only, so the shelf is empty for this wallet.";
-      }
+      const activity = rev ? `${scan}/scan#/skr/${esc(rev)}` : `${scan}/scan#/w/${esc(address)}`;
+      const extra = profile ? "" : " SKR balance unavailable.";
+      const tag = isSample ? "Sample. " : "";
       status(locked
-        ? `Read live from Solana just now.${extra}`
-        : `Read live from Solana just now. <a href="${activity}">See their activity in SeekerScan</a> · <a href="https://solscan.io/account/${esc(address)}" target="_blank" rel="noopener">View on Solscan</a>${extra}`);
-      document.dispatchEvent(new CustomEvent("pp:wallet", { detail: { address, name: rev } }));
+        ? `Live from Solana.${extra}`
+        : `${tag}Live from Solana. <a href="${activity}">SeekerScan</a> · <a href="https://solscan.io/account/${esc(address)}" target="_blank" rel="noopener">View on Solscan</a>${extra}`);
     } catch (e) {
       friendlyFail(e);
     }
@@ -511,7 +510,8 @@ export function mount(root, opts = {}) {
     if (q) load(q);
   });
 
-  const start = locked ? (opts.query || opts.data?.name || opts.data?.address) : (new URLSearchParams(location.search).get("q") || state.last);
+  const sampleStart = !locked && opts.home && !new URLSearchParams(location.search).get("q") && !state.last && opts.sample;
+  const start = locked ? (opts.query || opts.data?.name || opts.data?.address) : (new URLSearchParams(location.search).get("q") || state.last || (opts.home ? opts.sample : ""));
   Promise.race([Promise.all([new Promise((r) => { logo.onload = r; logo.onerror = r; }), loadCanvasFonts([[800, 60, "display"], [600, 20, "sans"], [500, 20, "mono"]])]), new Promise((r) => setTimeout(r, 2500))]).then(() => {
     redraw();
     if (locked && data) {
@@ -521,13 +521,13 @@ export function mount(root, opts = {}) {
       if (!data.earned) data.earned = earnedFor(data);
       target = nearest(rotY); settling = true;
       playAwards();
-      status(`Read from Solana just now.${data.earned.length ? "" : " Trophies are earned only, so the shelf is empty for this wallet."}`);
+      status("Live from Solana.");
     }
-    else if (start) { if ($("#pp-q")) $("#pp-q").value = start; load(start); }
+    else if (start) { if ($("#pp-q") && !sampleStart) $("#pp-q").value = start; load(start, { sample: !!sampleStart }); }
     else if (data) {
       const scan = locked ? "https://www.skr.site" : "";
-      const activity = data.name ? `${scan}/#/skr/${esc(data.name)}` : `${scan}/#/w/${esc(data.address)}`;
-      status(`<a href="${activity}">See their activity in SeekerScan</a> · <a href="https://solscan.io/account/${esc(data.address)}" target="_blank" rel="noopener">View on Solscan</a>`);
+      const activity = data.name ? `${scan}/scan#/skr/${esc(data.name)}` : `${scan}/scan#/w/${esc(data.address)}`;
+      status(`<a href="${activity}">SeekerScan</a> · <a href="https://solscan.io/account/${esc(data.address)}" target="_blank" rel="noopener">View on Solscan</a>`);
     }
   });
 

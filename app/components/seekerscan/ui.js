@@ -1,4 +1,4 @@
-// SeekerScan inside skr.site: the plain-language explorer and SKR metrics.
+// SeekerScan inside skr.site: the plain-language explorer and the SKR buy-and-burn count.
 // Ported from seekerscan/web/main.js (the round-one standalone app). The parser and wording come from
 // seekerscan/src unchanged; only the data layer differs: everything is read through skr.site's API
 // routes (./client.js), which call Helius on the server. There is no key entry anywhere.
@@ -75,10 +75,10 @@ function cardHtml(card) {
 
 function friendly(e) {
   const m = String(e?.message || e || "");
-  if (/too many requests|429|rate/i.test(m)) return "Solana is busy right now. Wait a few seconds and try again.";
+  if (/too many requests|429|rate/i.test(m)) return "Solana is busy. Try again in a few seconds.";
   if (/couldn't reach skr\.site/i.test(m)) return "Couldn't reach skr.site. Check your connection and try again.";
   if (m && m.length <= 120 && !/HTTP|api-key|unexpected|rpc|fetch|json|undefined|null/i.test(m)) return m;
-  return "We couldn't read that just now. Please try again in a moment.";
+  return "Couldn't read that just now. Try again.";
 }
 function loading(msg) {
   main.innerHTML = `<div class="sk-wrap" role="status" aria-live="polite"><span class="sr">${esc(msg)}</span>
@@ -91,13 +91,11 @@ function errorState(msg) {
 function home() {
   $("#ss-q").value = "";
   main.innerHTML = `<section class="hero">
-    <h1 class="display">Every transaction, in plain words.</h1>
-    <p>Paste a wallet, a transaction or a .skr name. SeekerScan reads it from Solana and tells you what happened.</p>
+    <h1 class="display">SeekerScan</h1>
+    <p>Any wallet, transaction or .skr name, in plain words.</p>
     <div class="chips">
       <button class="chip" data-q="${SAMPLE_NAME}">${SAMPLE_NAME}</button>
       <button class="chip" data-q="uGujZcby6SeccpSXnHfujHjUVZYeUUDdAdQ89se2KPR8N1NjdHFGXPd16sVqJy34VdYidrGMPzzwFfaXczUSUZ4">A Solana Mobile burn</button>
-      <a class="chip" href="/ecosystem">SKR metrics</a>
-      <a class="chip" href="/passport">Passport</a>
     </div>
   </section>`;
 }
@@ -213,7 +211,7 @@ async function txView(signature) {
     const viewer = pickPerspective(tx);
     const draw = () => {
       const card = explainTransaction(tx, { viewer });
-      main.innerHTML = `<p class="seen">Told from the point of view of <span class="addr mono" data-addr="${esc(viewer)}">${esc(names[viewer] || shortAddress(viewer))}</span>, who signed it.</p>${cardHtml(card)}`;
+      main.innerHTML = `<p class="seen">Seen from <span class="addr mono" data-addr="${esc(viewer)}">${esc(names[viewer] || shortAddress(viewer))}</span> (signer)</p>${cardHtml(card)}`;
       wireCards(main);
       return card;
     };
@@ -231,7 +229,7 @@ async function skrView(name) {
   try {
     const owner = await resolveSkr(name);
     if (token !== renderToken) return;
-    if (!owner) return errorState(`${name} isn't registered yet, or it couldn't be found on AllDomains.`);
+    if (!owner) return errorState(`${name} isn't claimed yet. Claim it on AllDomains.`);
     names[owner] = name;
     location.replace(`#/w/${owner}`);
   } catch (e) {
@@ -263,7 +261,7 @@ async function metricsView() {
   if (token !== renderToken) return;
   const last = m.last;
   const recent = m.recent
-    .slice(0, 5)
+    .slice(0, 3)
     .map((b) => `<li><p class="sentence">${segHtml(renderLine(burnSentence(b.raw), { you: false, names }))}</p><div class="meta"><span>${esc(when(b.time))}</span><i>·</i><span>${esc(ago(b.time))}</span></div><a class="solscan" href="${esc(solscanTx(b.sig))}" target="_blank" rel="noopener">${extIcon}${esc(t("ui.viewOnSolscan"))}</a></li>`)
     .join("");
   const status = m.liveError
@@ -273,23 +271,25 @@ async function metricsView() {
       : `Checked live ${esc(when(m.fetchedAt))}${m.liveCount ? `, including ${m.liveCount} new burn${m.liveCount === 1 ? "" : "s"} since the app's saved history` : ""}.`;
   main.innerHTML = `<section class="panel bb">
     <div class="bbhead"><div class="type" aria-hidden="true">${icon("burn")}</div><div><h2>Buy &amp; Burn</h2><span class="official">Official Solana Mobile program</span></div></div>
-    <p class="bbwhy">Every day, Solana Mobile uses part of its validator and Seed Vault Wallet revenue to buy SKR on the open market and burn it. <a href="${esc(BURN_SOURCES.announcement)}" target="_blank" rel="noopener">Source: Solana Mobile</a></p>
-    <div class="bigstat"><small>Total burned</small><b class="mono">${flipNum("burn-total", skrText(m.total))}</b><span>${esc(m.percent)} of the 10 billion SKR initial supply</span></div>
+    <p class="bbwhy">Solana Mobile buys SKR daily and burns it. <a href="${esc(BURN_SOURCES.announcement)}" target="_blank" rel="noopener">Source: Solana Mobile</a></p>
+    <div class="bigstat"><small>Total burned</small><b class="mono">${flipNum("burn-total", skrText(m.total))}</b><span>${esc(m.percent)} of the 10B initial supply</span></div>
     <div class="bal">
-      <div><small>Last burn</small><b class="mono">${flipNum("burn-last", skrText(last.raw, 0))}</b><em>${esc(when(last.time))} · ${esc(ago(last.time))}</em></div>
-      <div><small>Burns so far</small><b class="mono">${flipNum("burn-count", String(m.count))}</b><em>since ${esc(when(m.first.time).replace(/, .*$/, ""))}, one a day</em></div>
-      ${m.supplyRaw ? `<div><small>SKR supply now</small><b class="mono">${flipNum("burn-supply", formatRaw(m.supplyRaw, 6, { maxFraction: 0 }))}</b><em>read from the token itself</em></div>` : ""}
-      <div><small>Spent on buys</small><b class="mono">${flipNum("burn-spent", formatRaw(m.spent.usdcRaw, 6, { maxFraction: 0 }) + " USDC")}</b><em>through ${esc(when(m.spent.asOf).replace(/, .*$/, ""))}, ${m.spent.buys} buys</em></div>
+      <div><small>Last burn</small><b class="mono">${flipNum("burn-last", skrText(last.raw, 0))}</b><em>${esc(ago(last.time))}</em></div>
+      <div><small>Burns so far</small><b class="mono">${flipNum("burn-count", String(m.count))}</b><em>one a day</em></div>
+      ${m.supplyRaw ? `<div><small>SKR supply now</small><b class="mono">${flipNum("burn-supply", formatRaw(m.supplyRaw, 6, { maxFraction: 0 }))}</b><em>from the token</em></div>` : ""}
+      <div><small>Spent on buys</small><b class="mono">${flipNum("burn-spent", formatRaw(m.spent.usdcRaw, 6, { maxFraction: 0 }) + " USDC")}</b><em>${m.spent.buys} buys</em></div>
     </div>
     <button class="bg-tag" data-why aria-expanded="false">${esc(t("ui.bestGuess"))}: USDC spent</button>
-    <div class="bg-why" hidden>We added up the USDC that left the wallet that pays for each purchase (${esc(shortAddress(m.spent.funder))}). Solana Mobile hasn't published that wallet, so we can't confirm it's theirs. The numbers fit the official first monthly order of $24,573 (28 daily buys of $877.61), and the amount is saved in the app, not read live.</div>
+    <div class="bg-why" hidden>USDC spent by the buy wallet (${esc(shortAddress(m.spent.funder))}). Solana Mobile hasn't published that wallet, so we can't confirm it's theirs. It matches the official first monthly order of $24,573.</div>
     <h3 class="day" style="margin-top:20px">Recent burns</h3>
     <ul class="burns">${recent}</ul>
     <a class="solscan" href="${esc(solscanAccount(BURN_WALLET))}" target="_blank" rel="noopener">${extIcon}Official wallet ${esc(shortAddress(BURN_WALLET))} on Solscan</a>
-    <p class="note">Each burn is a plain SPL Token burn signed by the official wallet and tagged with the memo "Solana Mobile burn". The total is counted from the chain: history up to ${esc(when(m.snapshotAsOf))} is saved in the app and anything newer is read live. ${status}</p>
-    <p class="note">Buy &amp; burn is separate from staking, and staking rewards are unchanged. <a href="${esc(BURN_SOURCES.dashboard)}" target="_blank" rel="noopener">Solana Mobile's own dashboard</a></p>
+    <details class="more-info"><summary>About these numbers</summary>
+      <p class="note">Each burn is a plain SPL Token burn from the official wallet, memo "Solana Mobile burn". The total is counted from the chain: history up to ${esc(when(m.snapshotAsOf))} is saved in the app, newer burns are read live. ${status}</p>
+      <p class="note">Separate from staking; staking rewards are unchanged. <a href="${esc(BURN_SOURCES.dashboard)}" target="_blank" rel="noopener">Solana Mobile's dashboard</a></p>
+    </details>
   </section>
-  <p class="note">Prices, volume and buys and sells aren't shown yet.</p>`;
+  <p class="note">Prices and volume aren't shown yet.</p>`;
   mountFlips(main);
   wireCards(main);
 }
@@ -297,9 +297,9 @@ async function metricsView() {
 function aboutView() {
   ++renderToken;
   main.innerHTML = `<section class="panel settings">
-    <h2>Where explanations come from</h2>
-    <p class="muted" style="font-size:13.5px;line-height:1.55;margin:0">Helius parsed transactions, the chain's own balance changes and program logs, programs on our verified list (each checked against its official docs), the SKR staking program's published IDL, AllDomains for .skr names, and Jupiter's verified token list. Anything that leans on something else is marked <b>Best guess</b>, and you can tap the tag to see why.</p>
-    <p class="note">Browsing SKR.site is read-only. It signs only Passport record edits you approve, and never moves funds. <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/terms">Terms</a></p>
+    <h2>Sources</h2>
+    <p class="muted" style="font-size:13.5px;line-height:1.55;margin:0">Helius parsed transactions, on-chain balance changes and logs, our verified program list, the SKR staking IDL, AllDomains (.skr names) and Jupiter's verified token list. Anything else is marked <b>Best guess</b>; tap the tag to see why.</p>
+    <p class="note">Read-only. Signs only Passport edits you approve. Never moves funds. <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/terms">Terms</a></p>
   </section>`;
 }
 
@@ -320,7 +320,7 @@ function route() {
   }
   if ((m = h.match(/^\/skr\/([\w.-]+)/))) return skrView(m[1]);
   if (h === "/metrics") {
-    location.replace("/ecosystem");
+    location.replace("/burn");
     return;
   }
   if (h === "/about" || h === "/settings") $("#ss-q").value = "";
@@ -361,7 +361,7 @@ export function mount(root) {
   };
 }
 
-// Mounts only the live SKR metrics (the Ecosystem page). Returns a cleanup function for React.
+// Mounts only the live SKR metrics (the /burn page). Returns a cleanup function for React.
 export function mountMetrics(root) {
   $ = (s) => root.querySelector(s);
   main = $("#ss-main");
