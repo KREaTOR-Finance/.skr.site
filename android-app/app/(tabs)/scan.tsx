@@ -169,7 +169,7 @@ function WalletView({ address, name, onAddr }: { address: string; name?: string;
         </View>
         <View style={{ flexDirection: 'row', gap: 16, marginTop: 10, flexWrap: 'wrap' }}>
           <LinkText url={solscanAcct(address)}>View on Solscan ↗</LinkText>
-          {shown?.endsWith('.skr') ? <LinkText onPress={() => router.navigate({ pathname: '/passport', params: { name: shown } })}>Open Passport</LinkText> : null}
+          {shown?.endsWith('.skr') ? <LinkText onPress={() => router.navigate({ pathname: '/', params: { name: shown } })}>Open Passport</LinkText> : null}
         </View>
       </Panel>
       {!data.txs.length ? <T muted>No transactions found for this wallet.</T> : null}
@@ -311,7 +311,7 @@ export default function SeekerScan() {
           </View>
           <Panel style={{ marginTop: 8 }}>
             <T bold>Where explanations come from</T>
-            <T muted size={13} style={{ marginTop: 6 }}>Helius parsed transactions (read by skr.site&apos;s server), the chain&apos;s own balance changes and program logs, programs on our verified list, the SKR staking program&apos;s published IDL, AllDomains for .skr names, and Jupiter&apos;s verified token list. Anything that leans on something else is marked Best guess; tap the tag to see why.</T>
+            <T muted size={13} style={{ marginTop: 6 }}>Helius parsed transactions, program logs, our verified program list, AllDomains for .skr names and Jupiter&apos;s verified token list. Anything else is marked Best guess; tap the tag to see why.</T>
           </Panel>
         </>
       ) : view.kind === 'wallet' ? (

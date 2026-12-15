@@ -6,24 +6,20 @@ import { Btn, Display, T } from '@/ui/kit'
 
 const STEPS = [
   {
-    title: 'Welcome to SKR.site',
-    body: 'An independent Seeker companion that reads Solana for you. Three tabs: Ecosystem for SKR staking, buy & burn and Guardian votes; SeekerScan to explain any wallet or transaction in plain words; and Passport, a card for any .skr name.',
+    title: 'What you\'re looking at',
+    body: 'Your name, wallet and picture on the front. Stamps and trophies come only from Solana: a Seeker Genesis Token, a .skr name, SKR held or staked. Drag to spin, tap to flip.',
   },
   {
-    title: 'Exact or estimated',
-    body: 'Every number is read from Solana through skr.site and says whether it is exact or estimated, with its source. Anything that leans on a guess is marked Best guess. Tap View on Solscan to check the same facts on an explorer.',
+    title: 'Where this comes from',
+    body: 'Names and pictures come from AllDomains. Balances and the Genesis Token check come from Solana. Browsing never asks you to connect or sign. Use View on Solscan to check any fact.',
   },
   {
-    title: 'Your Passport',
-    body: 'Search a .skr name to see its 3D Passport. Drag the card to spin it, tap to flip. Stamps land on the back and trophies fill the shelf, earned only from on-chain facts like holding a Seeker Genesis Token or staking SKR. Socials and the picture come from the name\'s AllDomains records. Sound and haptics can be switched off in Settings.',
+    title: 'Edit your Passport',
+    body: 'Own the name? Tap Edit Passport, connect your wallet (Seed Vault), change your picture or links, and check the deposit and fee. Your wallet signs only what you approve. SKR.site never moves funds.',
   },
   {
-    title: 'Editing is yours alone',
-    body: 'Only the wallet that owns a name can edit its picture and socials. You connect with Seed Vault, see a plain summary of what changes and the exact SOL deposit and fee, then approve in your wallet. Only AllDomains record updates for your own name can be signed. Nothing is sent to anyone: only a small record deposit (kept in the record on Solana) and the network fee, and SKR.site never holds keys.',
-  },
-  {
-    title: 'Browsing is read-only',
-    body: 'Looking things up never connects a wallet or asks for a signature. SKR.site will never ask for your seed phrase. If something looks off you get a retry button, not a raw error. Tap ? any time to see this again.',
+    title: 'If something looks off',
+    body: 'Unclaimed: no owner yet. No picture: you see the SKR raven. Lookup busy: tap Try again. SeekerScan explains any wallet or transaction in plain words.',
   },
 ]
 

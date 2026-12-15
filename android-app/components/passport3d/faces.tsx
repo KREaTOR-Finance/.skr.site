@@ -165,7 +165,7 @@ export const stampSpot = (i: number) => ({ x: 110 + i * 132, y: 446 })
 
 export function BackFace({ d, accent, earned, shown, svgRef, size }: { d: CardFacts; accent: string; earned: Earned[]; shown: number; svgRef?: any; size: { w: number; h: number } }) {
   const id = 'b'
-  const rows: [string, string][] = [['SKR liquid', fmt(d.liquid, 2)], ['SKR staked', fmt(d.staked, 2)], ['Staking yield', fmt(d.yieldEarned, 2)], ['SOL', d.sol]]
+  const rows: [string, string][] = [['SKR', fmt(d.liquid, 2)], ['SOL', d.sol], ['Stamps', String(Math.min(shown, Math.min(earned.length, 4)))], ['Trophies', String(earned.length)]]
   const nm = (d.name || 'YOU.SKR').toUpperCase().replace(/[^A-Z0-9]/g, '<')
   const ad = (d.address || '').toUpperCase().slice(0, 12) || '000000000000'
   const stamps = earned.slice(0, 4)
@@ -198,7 +198,6 @@ export function BackFace({ d, accent, earned, shown, svgRef, size }: { d: CardFa
               <Circle key={e.id} cx={p.x} cy={p.y} r={STAMP_R} stroke="#ffffff" strokeOpacity={0.16} strokeWidth={2} strokeDasharray="6 8" fill="none" />
             )
           })}
-          <Text x={668} y={430} fill="#bdbdbd" fontFamily={F.sansBold} fontSize={20} alignmentBaseline="middle">{`STAMPS ${Math.min(shown, stamps.length)} · TROPHIES ${earned.length}`}</Text>
           <Text x={668} y={464} fill="#8f8f8f" fontFamily={F.sansMed} fontSize={17} alignmentBaseline="middle">Earned only · read from Solana</Text>
         </>
       ) : (

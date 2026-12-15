@@ -6,7 +6,7 @@ Built from the official Solana Mobile template (`solana-mobile create --template
 Apache-2.0, see `LICENSE-solana-mobile-template`).
 
 - Package `site.skr.seekerscan`, version 2.0.3 (versionCode 203), updates the 1.0.0 dApp Store build.
-- Tabs: Ecosystem, SeekerScan, Passport. Safety / Privacy / Terms screens, first-run tutorial.
+- Tabs: Passport, Scan. SKR buy & burn is a screen opened from the Passport home. Safety / Privacy / Terms screens, first-run tutorial.
 - All data comes from the public `https://www.skr.site/api/*` routes. No RPC key is in the app.
 - Wallet: Mobile Wallet Adapter only (`@solana-mobile/mobile-wallet-adapter-protocol-web3js`), e.g. Seed Vault.
   The app never sees keys.

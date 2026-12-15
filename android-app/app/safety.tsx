@@ -17,7 +17,7 @@ export default function Safety() {
         },
         {
           h: 'Browsing',
-          items: ['Ecosystem, SeekerScan and Passport lookups never connect a wallet or ask for a signature.', 'All data is read from Solana mainnet through skr.site. The app holds no API keys.'],
+          items: ['Passport, Scan and buy & burn lookups never connect a wallet or ask for a signature.', 'All data is read from Solana mainnet through skr.site. The app holds no API keys.'],
         },
         {
           h: 'Editing your own Passport',
@@ -31,7 +31,7 @@ export default function Safety() {
         },
         {
           h: 'Not advice',
-          items: ['We don\'t say any token, app or wallet is safe. Guardian review is not a guarantee. Links such as View on Solscan or AllDomains open other sites with their own rules.'],
+          items: ['We don\'t say any token, app or wallet is safe. Links such as View on Solscan or AllDomains open other sites with their own rules.'],
         },
       ]}
     />

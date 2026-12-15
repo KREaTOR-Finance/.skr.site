@@ -7,12 +7,7 @@ function Icon({ name, color }: { name: string; color: string }) {
   const p = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
   return (
     <Svg width={24} height={24} viewBox="0 0 24 24">
-      {name === 'eco' ? (
-        <>
-          <Circle cx={12} cy={12} r={8} {...p} />
-          <Path d="M12 4v16M4 12h16" {...p} opacity={0.6} />
-        </>
-      ) : name === 'scan' ? (
+      {name === 'scan' ? (
         <>
           <Circle cx={11} cy={11} r={7} {...p} />
           <Path d="m20 20-3.5-3.5" {...p} />
@@ -41,9 +36,8 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: C.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Ecosystem', tabBarIcon: ({ color }) => <Icon name="eco" color={String(color)} /> }} />
-      <Tabs.Screen name="scan" options={{ title: 'SeekerScan', tabBarIcon: ({ color }) => <Icon name="scan" color={String(color)} /> }} />
-      <Tabs.Screen name="passport" options={{ title: 'Passport', tabBarIcon: ({ color }) => <Icon name="pass" color={String(color)} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Passport', tabBarIcon: ({ color }) => <Icon name="pass" color={String(color)} /> }} />
+      <Tabs.Screen name="scan" options={{ title: 'Scan', tabBarIcon: ({ color }) => <Icon name="scan" color={String(color)} /> }} />
     </Tabs>
   )
 }

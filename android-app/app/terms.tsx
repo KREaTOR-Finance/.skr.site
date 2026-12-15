@@ -5,7 +5,7 @@ export default function Terms() {
     <Doc
       title="Terms"
       link="https://www.skr.site/terms"
-      intro="SKR.site is a free, independent tool. It explains public Solana transactions in plain words, shows SKR metrics, and makes a Passport card from on-chain facts."
+      intro="SKR.site is a free, independent tool. It explains public Solana transactions in plain words, counts Solana Mobile's SKR buy and burn, and makes a Passport card from on-chain facts."
       sections={[
         {
           h: 'Use',

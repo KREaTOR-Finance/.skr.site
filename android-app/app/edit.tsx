@@ -190,7 +190,7 @@ export default function Edit() {
             <View style={{ marginVertical: 10 }}>
               <LinkText url={`https://solscan.io/tx/${stage.sig}`}>View on Solscan ↗</LinkText>
             </View>
-            <Btn title="Back to Passport" onPress={() => router.replace({ pathname: '/passport', params: { name: `${name}.skr`, refresh: String(Date.now()) } })} />
+            <Btn title="Back to Passport" onPress={() => router.replace({ pathname: '/', params: { name: `${name}.skr`, refresh: String(Date.now()) } })} />
           </Panel>
         ) : null}
 

@@ -39,6 +39,7 @@ export default function RootLayout() {
               }}
             >
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="burn" options={{ title: 'SKR buy & burn' }} />
               <Stack.Screen name="safety" options={{ title: 'Safety' }} />
               <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
               <Stack.Screen name="terms" options={{ title: 'Terms' }} />

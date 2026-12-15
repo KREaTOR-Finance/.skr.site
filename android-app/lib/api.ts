@@ -43,8 +43,6 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 25_000):
 
 const q = encodeURIComponent
 export const api = {
-  ecosystem: () => request<any>('/api/ecosystem'),
-  staker: (query: string) => request<any>(`/api/ecosystem/staker?q=${q(query)}`),
   burn: () => request<any>('/api/metrics/burn'),
   wallet: (address: string, before?: string) => request<any>(`/api/scan/wallet?address=${q(address)}${before ? `&before=${q(before)}` : ''}`),
   tx: (sig: string) => request<any>(`/api/scan/tx?sig=${q(sig)}`).then((d) => d.tx),
