@@ -8,7 +8,6 @@ import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import EditPassport from "./EditPassport";
-import StakingPanel from "../eco/StakingPanel";
 
 export default function Passport() {
   const root = useRef<HTMLDivElement>(null);
@@ -58,7 +57,6 @@ export default function Passport() {
           <p className="note" id="pp-gl-tip" hidden>No 3D on this device, so this is a flat card. Flip to see the back.</p>
           <p className="note" id="pp-status">Type a .skr name above to make a card.</p>
           <div id="pp-pic-tip" />
-          <StakingPanel />
           <EditPassport />
         </main>
         <Foot />

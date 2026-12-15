@@ -5,7 +5,6 @@ export default function SiteHeader() {
       <nav>
         <a href="https://www.skr.site/">Passport</a>
         <a href="https://www.skr.site/scan">Scan</a>
-        <a href="https://www.skr.site/ecosystem">Metrics</a>
       </nav>
     </header>
   );

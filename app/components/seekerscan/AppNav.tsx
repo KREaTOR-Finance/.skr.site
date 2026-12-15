@@ -1,16 +1,10 @@
 import Link from "next/link";
 
-// Header and the bottom tab bar shared by every page: Passport (home) / Scan (SeekerScan) / Metrics. The safety line lives in the footer.
+// Header and the bottom tab bar shared by every page: Passport (home) / Scan (SeekerScan). The safety line lives in the footer.
 // On a wildcard host pass base="https://www.skr.site" so links leave the subdomain and open the real app.
-type Active = "ecosystem" | "scan" | "passport" | "info";
+type Active = "scan" | "passport" | "info";
 
 const ICONS: Record<string, React.ReactNode> = {
-  ecosystem: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3" /><circle cx="5" cy="6" r="1.8" /><circle cx="19" cy="6" r="1.8" /><circle cx="5" cy="18" r="1.8" /><circle cx="19" cy="18" r="1.8" />
-      <path d="m6.4 7.2 3.4 3M17.6 7.2l-3.4 3M6.4 16.8l3.4-3M17.6 16.8l-3.4-3" />
-    </svg>
-  ),
   scan: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" />
@@ -62,7 +56,6 @@ export default function AppNav({ active, base = "" }: { active: Active; base?: s
       <nav className="ss-tabbar" aria-label="Sections">
         {tab("passport", "/", "Passport")}
         {tab("scan", "/scan", "Scan")}
-        {tab("ecosystem", "/ecosystem", "Metrics")}
       </nav>
     </>
   );

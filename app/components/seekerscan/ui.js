@@ -1,4 +1,4 @@
-// SeekerScan inside skr.site: the plain-language explorer and SKR metrics.
+// SeekerScan inside skr.site: the plain-language explorer and the SKR buy-and-burn count.
 // Ported from seekerscan/web/main.js (the round-one standalone app). The parser and wording come from
 // seekerscan/src unchanged; only the data layer differs: everything is read through skr.site's API
 // routes (./client.js), which call Helius on the server. There is no key entry anywhere.
@@ -320,7 +320,7 @@ function route() {
   }
   if ((m = h.match(/^\/skr\/([\w.-]+)/))) return skrView(m[1]);
   if (h === "/metrics") {
-    location.replace("/ecosystem");
+    location.replace("/burn");
     return;
   }
   if (h === "/about" || h === "/settings") $("#ss-q").value = "";
@@ -361,7 +361,7 @@ export function mount(root) {
   };
 }
 
-// Mounts only the live SKR metrics (the Ecosystem page). Returns a cleanup function for React.
+// Mounts only the live SKR metrics (the /burn page). Returns a cleanup function for React.
 export function mountMetrics(root) {
   $ = (s) => root.querySelector(s);
   main = $("#ss-main");

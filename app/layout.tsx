@@ -16,20 +16,20 @@ export const metadata: Metadata = {
     default: "SKR.site",
     template: "%s · SKR.site",
   },
-  description: "Your on-chain Seeker Passport, SeekerScan and live SKR metrics. Read-only.",
+  description: "Your on-chain Seeker Passport and SeekerScan, the plain-language explainer. Read-only.",
   applicationName: "SKR.site",
   icons: {
     icon: "/icon.jpg",
   },
   openGraph: {
     title: "SKR.site",
-    description: "Your on-chain Seeker Passport, SeekerScan and live SKR metrics. Read-only.",
+    description: "Your on-chain Seeker Passport and SeekerScan, the plain-language explainer. Read-only.",
     images: [{ url: "/brand/raven-s.jpg", width: 512, height: 512, alt: "SKR.site raven logo" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "SKR.site",
-    description: "Your on-chain Seeker Passport, SeekerScan and live SKR metrics. Read-only.",
+    description: "Your on-chain Seeker Passport and SeekerScan, the plain-language explainer. Read-only.",
     images: ["/brand/raven-s.jpg"],
   },
 };

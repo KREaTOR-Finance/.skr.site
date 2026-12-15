@@ -8,7 +8,7 @@ const STEPS = [
   {
     kicker: "1 of 4",
     title: "What you're looking at",
-    body: "Your name, wallet and picture on the front. Stamps and trophies come only from Solana: a Seeker Genesis Token, a .skr name, SKR held, SKR staked. Drag to spin, tap to flip.",
+    body: "Your name, wallet and picture on the front. Stamps and trophies come only from Solana: a Seeker Genesis Token, a .skr name, SKR held or staked. Drag to spin, tap to flip.",
   },
   {
     kicker: "2 of 4",

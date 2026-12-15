@@ -1,6 +1,6 @@
 // SKR Passport: a 3D card (three.js) built only from facts read on-chain through skr.site's API:
-// the .skr name (AllDomains), the Seeker Genesis Token check, SKR liquid / staked / yield (SKR staking
-// program) and SOL balance. Drag to spin, tap to flip. Stamps and trophies are earned only, from the
+// the .skr name (AllDomains), the Seeker Genesis Token check, the SKR and SOL balances and the earned
+// stamps and trophies. No staking numbers are shown (the SKR staker stamp is still earned on-chain). Drag to spin, tap to flip. Stamps and trophies are earned only, from the
 // shared rules in app/lib/passportEarned.ts (also returned by /api/passport/view).
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -123,7 +123,7 @@ export function mount(root, opts = {}) {
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = `800 34px ${FONT.display}`; ctx.fillStyle = "#e8e8e8"; ctx.fillText("PASSPORT", 50, 84);
     ctx.font = `500 17px ${FONT.mono}`; ctx.fillStyle = "#9a9a9a"; ctx.fillText("ISSUER SKR.SITE · READ-ONLY", 292, 86);
     ctx.textAlign = "right"; ctx.font = `600 26px ${FONT.sans}`; ctx.fillStyle = a; ctx.fillText(d?.name || (d?.address ? shortAddress(d.address) : "you.skr"), W - 50, 84);
-    const rows = d ? [["SKR liquid", fmt(d.liquid, 2)], ["SKR staked", fmt(d.staked, 2)], ["Staking yield", fmt(d.yieldEarned, 2)], ["SOL", d.sol]] : [["SKR liquid", "—"], ["SKR staked", "—"], ["Staking yield", "—"], ["SOL", "—"]];
+    const rows = d ? [["SKR", fmt(d.liquid, 2)], ["SOL", d.sol], ["Stamps", String(Math.min(shownStamps, (d.earned || []).length))], ["Trophies", String((d.earned || []).length)]] : [["SKR", "—"], ["SOL", "—"], ["Stamps", "—"], ["Trophies", "—"]];
     rows.forEach(([k, v], i) => {
       const col = i % 2, row = Math.floor(i / 2), x = 50 + col * 470, y = 190 + row * 120;
       ctx.textAlign = "left"; ctx.font = `600 20px ${FONT.sans}`; ctx.fillStyle = "#9a9a9a"; ctx.fillText(k.toUpperCase(), x, y);
@@ -156,8 +156,6 @@ export function mount(root, opts = {}) {
         }
       });
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.font = `600 20px ${FONT.sans}`; ctx.fillStyle = "#bdbdbd";
-      ctx.fillText(`STAMPS ${Math.min(shownStamps, stamps.length)} · TROPHIES ${(d.earned || []).length}`, 668, 430);
       ctx.font = `500 17px ${FONT.sans}`; ctx.fillStyle = "#8f8f8f";
       ctx.fillText("Earned only · read from Solana", 668, 464);
     } else {
@@ -495,12 +493,11 @@ export function mount(root, opts = {}) {
       playAwards();
       const scan = locked ? "https://www.skr.site" : "";
       const activity = rev ? `${scan}/scan#/skr/${esc(rev)}` : `${scan}/scan#/w/${esc(address)}`;
-      const extra = profile ? "" : " Staking numbers unavailable.";
+      const extra = profile ? "" : " SKR balance unavailable.";
       const tag = isSample ? "Sample. " : "";
       status(locked
         ? `Live from Solana.${extra}`
         : `${tag}Live from Solana. <a href="${activity}">SeekerScan</a> · <a href="https://solscan.io/account/${esc(address)}" target="_blank" rel="noopener">View on Solscan</a>${extra}`);
-      document.dispatchEvent(new CustomEvent("pp:wallet", { detail: { address, name: rev } }));
     } catch (e) {
       friendlyFail(e);
     }

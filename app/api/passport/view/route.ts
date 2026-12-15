@@ -11,7 +11,7 @@ import { earnedFromProfile } from "@/app/lib/passportEarned";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// One read-only JSON view of a Passport (used by the native app): owner, picture, records, staking, SOL.
+// One read-only JSON view of a Passport (used by the native app): owner, picture, records, balances, earned.
 export async function GET(req: NextRequest) {
   if (rateLimited(req)) return tooMany();
   const name = (req.nextUrl.searchParams.get("name") ?? "").trim();

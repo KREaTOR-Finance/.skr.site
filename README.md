@@ -1,7 +1,7 @@
 # SKR.site (Web + Android shell)
 
-skr.site is a read-only Solana Seeker companion: **SeekerScan** (every transaction in plain words),
-**SKR metrics** (including the official buy-and-burn) and the **Seeker Passport** (a 3D card made from on-chain facts).
+skr.site is a read-only Solana Seeker companion: **SeekerScan** (every transaction in plain words) and the **Seeker Passport** (a 3D card made from on-chain facts),
+plus a small page counting Solana Mobile's official SKR buy-and-burn.
 It never connects a wallet and never signs. The Android app in `seekerscan/android` is a thin WebView shell
 around https://www.skr.site and contains no keys.
 

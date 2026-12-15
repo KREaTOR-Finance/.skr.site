@@ -8,7 +8,7 @@ import "./passport.css";
 import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 
-// Home: the Passport is the core ID, so the 3D card and a name lookup lead. SeekerScan and SKR metrics are
+// Home: the Passport is the core ID, so the 3D card and a name lookup lead. SeekerScan and the SKR buy & burn count are
 // compact entry points below. Old SeekerScan links (skr.site/#/tx/..., #/w/..., #/skr/...) still work:
 // they are forwarded to /scan with the same hash.
 const SAMPLE = "moneysauce.skr";
@@ -23,7 +23,7 @@ export default function Home() {
       return;
     }
     if (h === "#/metrics") {
-      window.location.replace("/ecosystem");
+      window.location.replace("/burn");
       return;
     }
     let cleanup: (() => void) | undefined;
@@ -65,10 +65,10 @@ export default function Home() {
               <b>SeekerScan</b>
               <span>Any wallet or tx, in plain words</span>
             </Link>
-            <Link className="ph-tile" href="/ecosystem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg>
-              <b>SKR metrics</b>
-              <span>Live staking and burns</span>
+            <Link className="ph-tile" href="/burn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.2 1.7 2.7C10.5 8.7 10.8 5.8 12 3z" /></svg>
+              <b>SKR buy &amp; burn</b>
+              <span>Daily burns, counted on-chain</span>
             </Link>
           </nav>
         </main>
