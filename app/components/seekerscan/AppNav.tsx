@@ -2,7 +2,9 @@ import Link from "next/link";
 
 // Header and the bottom tab bar shared by every page: Passport (home) / Scan (SeekerScan). The safety line lives in the footer.
 // On a wildcard host pass base="https://www.skr.site" so links leave the subdomain and open the real app.
-type Active = "scan" | "passport" | "info";
+type Active = "scan" | "passport" | "meetups" | "info";
+// Meetups (devnet test round) only show when the build sets NEXT_PUBLIC_MEETUPS_CLUSTER=devnet.
+const MEETUPS_ON = process.env.NEXT_PUBLIC_MEETUPS_CLUSTER === "devnet";
 
 const ICONS: Record<string, React.ReactNode> = {
   scan: (
@@ -13,6 +15,11 @@ const ICONS: Record<string, React.ReactNode> = {
   passport: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="9" cy="11" r="2.2" /><path d="M6.5 16c.6-1.5 1.5-2.2 2.5-2.2s1.9.7 2.5 2.2M14.5 10h4M14.5 13.5h3" />
+    </svg>
+  ),
+  meetups: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" strokeDasharray="3 2.4" /><circle cx="12" cy="12" r="5" /><path d="M10 12.2l1.4 1.4 2.8-2.9" />
     </svg>
   ),
 };
@@ -56,6 +63,7 @@ export default function AppNav({ active, base = "" }: { active: Active; base?: s
       <nav className="ss-tabbar" aria-label="Sections">
         {tab("passport", "/", "Passport")}
         {tab("scan", "/scan", "Scan")}
+        {MEETUPS_ON ? tab("meetups", "/meetups", "Meetups") : null}
       </nav>
     </>
   );

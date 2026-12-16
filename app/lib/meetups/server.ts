@@ -32,7 +32,6 @@ import {
   ATTESTATION_ACCOUNT,
   OFFSET,
   SAS_PROGRAM,
-  SCHEMAS,
   attestationPda,
   checkinNonce,
   createAttestationData,

@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Stamp } from "@/app/lib/stampRegistry";
 
-// Stamps: event stamps on the Passport, separate from Trophies. Round 1 shows verified event stamps read
-// from Solana (Helius, through /api/passport/stamps). Community meetup stamps ("by <name>.skr") will join
-// the same grid later.
+// Stamps: event stamps on the Passport, separate from Trophies. Verified event stamps are read from Solana
+// (Helius, through /api/passport/stamps). Community meetup stamps ("by <name>.skr") come from the Solana
+// Attestation Service and join the same grid: inked after a check-in, an outlined "visa" while only registered.
 // Hiding is device-only for now: the hidden stamp ids are kept in localStorage, per Passport.
 
 const HIDDEN_LS = "skrPassport.stamps.hidden.v1";
@@ -41,19 +41,21 @@ function tellCard(owner: string, count: number | null, stamps: CardStamp[] = [])
 
 function StampInk({ s, muted }: { s: Stamp; muted?: boolean }) {
   const ink = s.source === "community" ? "#bebebe" : s.ink;
+  const dash = s.pending ? "6 7" : undefined;
   return (
-    <svg className="pp-stamp-ink" viewBox="0 0 120 120" aria-hidden="true" style={{ opacity: muted ? 0.35 : 1 }}>
-      <circle cx="60" cy="60" r="54" fill="none" stroke={ink} strokeWidth="5" />
-      <circle cx="60" cy="60" r="44" fill="none" stroke={ink} strokeWidth="2" />
-      <text x="60" y="52" textAnchor="middle" fill={ink} className="pp-stamp-l1">{s.stamp[0].toUpperCase()}</text>
-      <text x="60" y="70" textAnchor="middle" fill={ink} className="pp-stamp-l1">{s.stamp[1].toUpperCase()}</text>
-      <text x="60" y="87" textAnchor="middle" fill={ink} className="pp-stamp-l2">{String(s.year)}</text>
+    <svg className={`pp-stamp-ink${s.pending ? " pending" : ""}`} viewBox="0 0 120 120" aria-hidden="true" style={{ opacity: muted ? 0.35 : s.pending ? 0.7 : 1 }}>
+      <circle cx="60" cy="60" r="54" fill="none" stroke={ink} strokeWidth={s.pending ? 3 : 5} strokeDasharray={dash} />
+      <circle cx="60" cy="60" r="44" fill="none" stroke={ink} strokeWidth="2" strokeDasharray={dash} />
+      <text x="60" y="52" textAnchor="middle" fill={s.pending ? "none" : ink} stroke={s.pending ? ink : undefined} strokeWidth={s.pending ? 0.8 : undefined} className="pp-stamp-l1">{s.stamp[0].toUpperCase()}</text>
+      <text x="60" y="70" textAnchor="middle" fill={s.pending ? "none" : ink} stroke={s.pending ? ink : undefined} strokeWidth={s.pending ? 0.8 : undefined} className="pp-stamp-l1">{s.stamp[1].toUpperCase()}</text>
+      <text x="60" y="87" textAnchor="middle" fill={ink} className="pp-stamp-l2">{s.pending ? "PENDING" : String(s.year)}</text>
     </svg>
   );
 }
 
 function label(s: Stamp) {
-  return s.source === "community" ? `by ${s.host ?? "a host"}` : "VERIFIED";
+  if (s.source !== "community") return "VERIFIED";
+  return `by ${s.host ?? "a host"}${s.network === "devnet" ? " · devnet" : ""}`;
 }
 
 export default function StampsSection({ owner: fixedOwner }: { owner?: string }) {
@@ -106,7 +108,8 @@ export default function StampsSection({ owner: fixedOwner }: { owner?: string })
     if (!owner) return;
     if (stamps === null || failed) tellCard(owner, null);
     else {
-      const vis = stamps.filter((s) => !hidden.includes(s.id));
+      // Pending visas (registered, not checked in) show in the grid but don't count as stamps yet.
+      const vis = stamps.filter((s) => !hidden.includes(s.id) && !s.pending);
       tellCard(owner, vis.length, vis.map((s) => ({ id: s.id, source: s.source, stamp: s.stamp, year: s.year, ink: s.ink })));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -174,6 +177,7 @@ export default function StampsSection({ owner: fixedOwner }: { owner?: string })
               </p>
               <p className="note">{selected.detail}</p>
               <div className="pp-stamp-actions">
+                {selected.url ? <a href={selected.url}>Open event</a> : null}
                 <a href={selected.solscan} target="_blank" rel="noopener noreferrer">View on Solscan</a>
                 <button type="button" className="chip" onClick={() => toggleHide(selected.id)}>
                   {selectedHidden ? "Unhide" : "Hide"}
