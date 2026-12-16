@@ -155,3 +155,5 @@
 .mx-door-code{font-family:var(--font-jbmono),monospace;font-size:28px;letter-spacing:.18em;color:#fff}
 .mx-door-code.big{font-size:48px;color:#00c9a7}
 .mx-door-count{font-family:var(--font-jbmono),monospace;color:#00c9a7;font-size:16px}
+
+.mx .mx-hero{font-size:clamp(34px,11vw,64px);line-height:1;word-break:normal;overflow-wrap:normal;hyphens:none}
