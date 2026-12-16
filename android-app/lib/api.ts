@@ -16,7 +16,7 @@ export function friendly(e: unknown): string {
   return "We couldn't read that just now. Please try again in a moment."
 }
 
-async function request<T>(path: string, init?: RequestInit, timeoutMs = 25_000): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit, timeoutMs = 25_000): Promise<T> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   let res: Response

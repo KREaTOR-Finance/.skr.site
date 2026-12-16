@@ -1,0 +1,9 @@
+site.skr.feedback.skr-feedback-pngs-0 /workspace/skr-site/skr-android-meetups/modules/skr-feedback/android/build/generated/res/pngs/release
+site.skr.feedback.skr-feedback-updated_navigation_xml-1 /workspace/skr-site/skr-android-meetups/modules/skr-feedback/android/build/generated/updated_navigation_xml/release
+site.skr.feedback.skr-feedback-mergeReleaseResources-2 /workspace/skr-site/skr-android-meetups/modules/skr-feedback/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+site.skr.feedback.skr-feedback-mergeReleaseResources-3 /workspace/skr-site/skr-android-meetups/modules/skr-feedback/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+site.skr.feedback.skr-feedback-release-4 /workspace/skr-site/skr-android-meetups/modules/skr-feedback/android/build/intermediates/merged_res/release/mergeReleaseResources
+site.skr.feedback.skr-feedback-release-5 /workspace/skr-site/skr-android-meetups/modules/skr-feedback/android/build/intermediates/packaged_res/release/packageReleaseResources
+site.skr.feedback.skr-feedback-main-6 /workspace/skr-site/skr-android-meetups/modules/skr-feedback/android/src/main/res
+site.skr.feedback.skr-feedback-release-7 /workspace/skr-site/skr-android-meetups/modules/skr-feedback/android/src/release/res
+gradleHome-0 /home/box/.gradle

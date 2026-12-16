@@ -25,4 +25,7 @@ export const F = {
   monoBold: 'JetBrainsMono_700Bold',
 }
 
-export const SITE = 'https://www.skr.site'
+// The devnet test build points at the meetups preview (EXPO_PUBLIC_SITE); store builds use skr.site.
+export const SITE = (process.env.EXPO_PUBLIC_SITE || 'https://www.skr.site').replace(/\/+$/, '')
+// Host a meetup Round 1 runs on Solana devnet and only in builds made with EXPO_PUBLIC_MEETUPS=devnet.
+export const MEETUPS_BUILD = process.env.EXPO_PUBLIC_MEETUPS === 'devnet'

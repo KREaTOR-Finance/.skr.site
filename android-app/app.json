@@ -2,7 +2,7 @@
   "expo": {
     "name": "SKR.site",
     "slug": "skr-site",
-    "version": "2.0.4",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "skrsite",
@@ -10,7 +10,7 @@
     "backgroundColor": "#0a0a0a",
     "android": {
       "package": "site.skr.seekerscan",
-      "versionCode": 204,
+      "versionCode": 210,
       "adaptiveIcon": {
         "backgroundColor": "#0a0a0a",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,7 +32,49 @@
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.WAKE_LOCK"
       ],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "*.skr.site",
+              "pathPattern": "/..*"
+            }
+          ]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.skr.site",
+              "pathPrefix": "/m/"
+            },
+            {
+              "scheme": "https",
+              "host": "skr.site",
+              "pathPrefix": "/m/"
+            },
+            {
+              "scheme": "https",
+              "host": "skr-site-git-web-meetups-kreators-projects-08808b03.vercel.app",
+              "pathPrefix": "/m/"
+            }
+          ]
+        }
+      ]
     },
     "plugins": [
       "expo-font",

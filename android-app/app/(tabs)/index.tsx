@@ -11,6 +11,8 @@ import { Btn, Chip, ErrorState, H2, LinkText, Note, Panel, SearchBar, Skeleton, 
 import { Screen } from '@/ui/screen'
 import { Tutorial } from '@/components/tutorial'
 import { CARD_COLORS, PassportCard } from '@/components/passport-card'
+import { StampsGrid } from '@/components/meetups/stamps-grid'
+import { meetupsOn, onMeetupPref } from '@/lib/meetups/prefs'
 
 const SAMPLE = 'moneysauce.skr'
 
@@ -54,6 +56,8 @@ export default function Passport() {
   const [sample, setSample] = useState(false)
   const [focused, setFocused] = useState(true)
   const [cardVisible, setCardVisible] = useState(true)
+  const [meet, setMeet] = useState(meetupsOn())
+  useEffect(() => onMeetupPref(() => setMeet(meetupsOn())), [])
   const cardBox = useRef({ y: 0, h: 0 })
   const winH = useWindowDimensions().height
   const onScroll = useCallback(
@@ -227,6 +231,8 @@ export default function Passport() {
           {view.pictureStatus === 'ok' && picStatus === 'broken' ? <Note>The picture didn&apos;t load, so you see the SKR raven.{!view.wrapped ? <>{' '}<LinkText size={12.5} onPress={isMine ? openEditor : checkOwnership}>Edit your picture</LinkText></> : null}</Note> : null}
           {view.pictureStatus === 'missing' ? <Note>No picture set, so you see the SKR raven.{!view.wrapped ? <>{' '}<LinkText size={12.5} onPress={isMine ? openEditor : checkOwnership}>Edit your picture</LinkText></> : null}</Note> : null}
           {view.profile?.unavailable ? <Note>Balances unavailable right now. Pull down to refresh.</Note> : null}
+
+          {meet ? <StampsGrid wallet={view.owner} /> : null}
 
           <Tiles />
 

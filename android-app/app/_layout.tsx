@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { loadFeedbackPrefs, warmFeedback } from '@/lib/feedback'
+import { loadMeetupPref } from '@/lib/meetups/prefs'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import * as SplashScreen from 'expo-splash-screen'
@@ -22,6 +23,7 @@ export default function RootLayout() {
   }, [loaded, error])
   useEffect(() => {
     loadFeedbackPrefs().then(() => setTimeout(warmFeedback, 1500))
+    loadMeetupPref()
   }, [])
   if (!loaded && !error) return null
   return (
@@ -45,6 +47,8 @@ export default function RootLayout() {
               <Stack.Screen name="terms" options={{ title: 'Terms' }} />
               <Stack.Screen name="settings" options={{ title: 'Settings' }} />
               <Stack.Screen name="edit" options={{ title: 'Edit Passport', presentation: 'modal' }} />
+              <Stack.Screen name="m/[label]/[slug]" options={{ title: '' }} />
+              <Stack.Screen name="meetups/new" options={{ title: 'Host a meetup' }} />
             </Stack>
             <StatusBar style="light" />
           </AppProviders>
