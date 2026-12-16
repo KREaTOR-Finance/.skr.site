@@ -8,6 +8,7 @@ import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import EditPassport, { PictureTip, type PictureStatus } from "./EditPassport";
+import StampsSection from "./StampsSection";
 import type { Earned } from "@/app/lib/passportEarned";
 
 const HOME = "https://www.skr.site";
@@ -64,6 +65,7 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
               <button type="button" className="chip" id="pp-flip">Flip card</button>
             </div>
           </div>
+          <StampsSection owner={facts.address} />
           <div className="pp-trophies" id="pp-trophies" hidden>
             <p className="pp-trophies-label">Trophies · earned only</p>
             <div className="pp-shelf" id="pp-shelf" />

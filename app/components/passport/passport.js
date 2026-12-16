@@ -39,6 +39,8 @@ export function mount(root, opts = {}) {
   let data = opts.data ? { ...opts.data } : null; // { name, address, sgt, liquid, staked, yieldEarned, sol, picture, earned }
   if (data && !data.earned) data.earned = earnedFor(data);
   let shownStamps = data?.earned?.length || 0;
+  // Event stamps (Stamps section) are counted separately from trophies. null = not read yet.
+  let eventStampCount = null;
   let selTrophy = 0;
   let pulse = 0;
   const cardFx = [];
@@ -123,7 +125,7 @@ export function mount(root, opts = {}) {
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = `800 34px ${FONT.display}`; ctx.fillStyle = "#e8e8e8"; ctx.fillText("PASSPORT", 50, 84);
     ctx.font = `500 17px ${FONT.mono}`; ctx.fillStyle = "#9a9a9a"; ctx.fillText("ISSUER SKR.SITE · READ-ONLY", 292, 86);
     ctx.textAlign = "right"; ctx.font = `600 26px ${FONT.sans}`; ctx.fillStyle = a; ctx.fillText(d?.name || (d?.address ? shortAddress(d.address) : "you.skr"), W - 50, 84);
-    const rows = d ? [["SKR", fmt(d.liquid, 2)], ["SOL", d.sol], ["Stamps", String(Math.min(shownStamps, (d.earned || []).length))], ["Trophies", String((d.earned || []).length)]] : [["SKR", "—"], ["SOL", "—"], ["Stamps", "—"], ["Trophies", "—"]];
+    const rows = d ? [["SKR", fmt(d.liquid, 2)], ["SOL", d.sol], ["Stamps", eventStampCount == null ? "—" : String(eventStampCount)], ["Trophies", String((d.earned || []).length)]] : [["SKR", "—"], ["SOL", "—"], ["Stamps", "—"], ["Trophies", "—"]];
     rows.forEach(([k, v], i) => {
       const col = i % 2, row = Math.floor(i / 2), x = 50 + col * 470, y = 190 + row * 120;
       ctx.textAlign = "left"; ctx.font = `600 20px ${FONT.sans}`; ctx.fillStyle = "#9a9a9a"; ctx.fillText(k.toUpperCase(), x, y);
@@ -475,6 +477,8 @@ export function mount(root, opts = {}) {
       }
       data = { name: rev, address, sgt: profile?.sgt === "yes", liquid: profile?.liquid || 0, staked: profile?.staked || 0, yieldEarned: profile?.yieldEarned || 0, sol: w?.balances ? formatRaw(w.balances.lamports, 9, { maxFraction: 3 }) : (data?.sol || "—"), picture, pictureStatus };
       data.earned = earnedFor(data);
+      eventStampCount = null;
+      announcePassport();
       picImg = null;
       if (picture) applyPicture(picture);
       showPicTip(pictureStatus || (picture ? "ok" : (rev ? "missing" : "ok")));
@@ -519,6 +523,7 @@ export function mount(root, opts = {}) {
       if (data.picture) applyPicture(data.picture);
       showPicTip(data.pictureStatus || (data.picture ? "ok" : "missing"));
       if (!data.earned) data.earned = earnedFor(data);
+      announcePassport();
       target = nearest(rotY); settling = true;
       playAwards();
       status("Live from Solana.");
@@ -531,5 +536,20 @@ export function mount(root, opts = {}) {
     }
   });
 
-  return () => { cancelAnimationFrame(raf); clearTimeout(revealTimer); ro.disconnect(); shelfCtl?.dispose(); renderer?.dispose(); };
+  function announcePassport() {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(new CustomEvent("skr:passport", { detail: { owner: data?.address || null, name: data?.name || null } }));
+    // The Stamps section may have answered before this card finished loading.
+    const last = window.__skrStampCount;
+    if (last && data?.address && last.owner === data.address) { eventStampCount = typeof last.count === "number" ? last.count : null; redraw(); }
+  }
+  const onStampCount = (e) => {
+    const d = e.detail || {};
+    if (!data?.address || d.owner !== data.address) return;
+    eventStampCount = typeof d.count === "number" ? d.count : null;
+    redraw();
+  };
+  window.addEventListener("skr:stampcount", onStampCount);
+
+  return () => { window.removeEventListener("skr:stampcount", onStampCount); cancelAnimationFrame(raf); clearTimeout(revealTimer); ro.disconnect(); shelfCtl?.dispose(); renderer?.dispose(); };
 }

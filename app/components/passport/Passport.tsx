@@ -8,6 +8,7 @@ import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import EditPassport from "./EditPassport";
+import StampsSection from "./StampsSection";
 
 export default function Passport() {
   const root = useRef<HTMLDivElement>(null);
@@ -48,6 +49,7 @@ export default function Passport() {
               <button type="button" className="chip" id="pp-flip">Flip card</button>
             </div>
           </div>
+          <StampsSection />
           <div className="pp-trophies" id="pp-trophies" hidden>
             <p className="pp-trophies-label">Trophies · earned only</p>
             <div className="pp-shelf" id="pp-shelf" />

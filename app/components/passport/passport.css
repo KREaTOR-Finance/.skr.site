@@ -104,3 +104,30 @@
 .pp.ph .ph-tile b{font-size:15px;font-weight:700}
 .pp.ph .ph-tile span{font-size:12.5px;color:var(--muted);line-height:1.35}
 @media (min-width:700px){.pp.ph .ph-title{font-size:44px}}
+
+/* Stamps: event stamps, separate from Trophies */
+.pp .pp-stamps{margin:16px 4px 0}
+.pp .pp-stamps-label{font-weight:700;font-size:14px;margin:0 0 8px}
+.pp .pp-stamps-count{font-family:var(--font-jbmono, 'JetBrains Mono', monospace);color:#9a9a9a;font-weight:500}
+.pp .pp-stamp-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(92px, 1fr));gap:10px}
+.pp .pp-stamp-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#e8e8e8;cursor:pointer;min-height:44px}
+.pp .pp-stamp-tile[aria-pressed="true"]{border-color:#00c9a7aa;background:rgba(0,201,167,.07)}
+.pp .pp-stamp-ink{width:84px;height:84px;display:block;transform:rotate(-6deg)}
+.pp .pp-stamp-l1{font-family:var(--font-syne, 'Syne', sans-serif);font-weight:800;font-style:italic;font-size:12.5px}
+.pp .pp-stamp-l2{font-family:var(--font-jbmono, 'JetBrains Mono', monospace);font-weight:500;font-size:10px}
+.pp .pp-stamp-tag{font-family:var(--font-jbmono, 'JetBrains Mono', monospace);font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;border:1px solid}
+.pp .pp-stamp-tag.verified{color:#00c9a7;border-color:#00c9a788}
+.pp .pp-stamp-tag.community{color:#bebebe;border-color:#bebebe88}
+.pp .pp-stamp-detail{margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.pp .pp-stamp-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;margin:0 0 4px}
+.pp .pp-stamp-detail .note{margin:0 0 8px}
+.pp .pp-stamp-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pp .pp-stamp-actions .chip{min-height:40px}
+.pp .pp-stamp-empty{display:flex;align-items:center;gap:12px;color:#9a9a9a;font-size:14px}
+.pp .pp-stamp-slot{width:56px;height:56px;border-radius:50%;border:2px dashed rgba(255,255,255,.18);flex:none}
+.pp .pp-stamp-hidden{margin-top:10px}
+.pp .pp-stamp-hidden-toggle{background:none;border:0;color:#9a9a9a;font-size:13px;padding:6px 0;cursor:pointer;min-height:40px}
+.pp .pp-stamp-hidden-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pp .pp-stamp-hidden-list li{display:flex;align-items:center;gap:10px;color:#bebebe}
+.pp .pp-stamp-hidden-list .pp-stamp-ink{width:44px;height:44px}
+.pp .pp-stamp-hidden-list .chip{margin-left:auto;min-height:40px}
