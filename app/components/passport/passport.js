@@ -12,8 +12,11 @@ import { earnedFor } from "@/app/lib/passportEarned";
 import { disposeDeep, particles, runFx, mountShelf } from "./fx.js";
 
 const FONT = canvasFonts();
-const STAMP_R = 52;
-const stampSpot = (i) => ({ x: 110 + i * 132, y: 446 });
+// Card back, two separate rows under the counts: event stamps (top) and trophies (bottom).
+const stampSpot = (i) => ({ x: 80 + i * 76, y: 414 });
+const EVENT_R = 29;
+const trophySpot = (i) => ({ x: 78 + i * 64, y: 482 });
+const TROPHY_R = 24;
 const SEEN_LS = "skrPassport.trophies.seen";
 
 const COLORS = [["Teal", "#00c9a7"], ["Chrome", "#cfd3d6"], ["Violet", "#9b7bff"], ["Solar", "#ffb547"], ["Coral", "#ff6b6b"], ["Ice", "#5ab8ff"]];
@@ -38,7 +41,11 @@ export function mount(root, opts = {}) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let data = opts.data ? { ...opts.data } : null; // { name, address, sgt, liquid, staked, yieldEarned, sol, picture, earned }
   if (data && !data.earned) data.earned = earnedFor(data);
-  let shownStamps = data?.earned?.length || 0;
+  // Event stamps shown on the back (visible ones only, hidden excluded). Filled by the Stamps section.
+  let eventStamps = [];
+  let eventStampsOwner = null;
+  let shownStamps = 0;
+  let pendingStampRun = false;
   // Event stamps (Stamps section) are counted separately from trophies. null = not read yet.
   let eventStampCount = null;
   let selTrophy = 0;
@@ -132,43 +139,58 @@ export function mount(root, opts = {}) {
       ctx.font = `700 44px ${FONT.mono}`; ctx.fillStyle = "#f0f0f0"; ctx.fillText(v, x, y + 50);
     });
     ctx.textAlign = "left";
-    const stamps = (d?.earned || []).slice(0, 4);
+    // Row 1: event stamps only.
+    const stamps = eventStamps.slice(0, 6);
     if (stamps.length) {
       stamps.forEach((e, i) => {
         const p = stampSpot(i);
         if (i < shownStamps) {
           ctx.save();
           ctx.translate(p.x, p.y);
-          ctx.rotate(e.rot);
-          ctx.globalAlpha = 0.88;
-          ctx.strokeStyle = e.ink; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, STAMP_R, 0, Math.PI * 2); ctx.stroke();
-          ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, STAMP_R - 10, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = e.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.font = `800 ${STAMP_R * 0.26}px ${FONT.display}`;
-          ctx.fillText(e.stamp[0].toUpperCase(), 0, -STAMP_R * 0.2);
-          ctx.fillText(e.stamp[1].toUpperCase(), 0, STAMP_R * 0.12);
-          ctx.font = `500 ${STAMP_R * 0.16}px ${FONT.mono}`;
-          ctx.fillText("ON-CHAIN", 0, STAMP_R * 0.45);
+          ctx.rotate(e.rot ?? -0.1);
+          ctx.globalAlpha = 0.9;
+          const ink = e.source === "community" ? "#bebebe" : (e.ink || "#00c9a7");
+          ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, EVENT_R, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, EVENT_R - 8, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = "800 " + (EVENT_R * 0.3) + "px " + FONT.display;
+          ctx.fillText(String(e.stamp?.[0] || "").toUpperCase(), 0, -EVENT_R * 0.22);
+          ctx.fillText(String(e.stamp?.[1] || "").toUpperCase(), 0, EVENT_R * 0.1);
+          ctx.font = "500 " + (EVENT_R * 0.2) + "px " + FONT.mono;
+          ctx.fillText(e.year ? String(e.year) : "ON-CHAIN", 0, EVENT_R * 0.44);
           ctx.restore();
         } else {
           ctx.save();
           ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-          ctx.beginPath(); ctx.arc(p.x, p.y, STAMP_R, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x, p.y, EVENT_R, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         }
       });
-      ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.font = `500 17px ${FONT.sans}`; ctx.fillStyle = "#8f8f8f";
-      ctx.fillText("Earned only · read from Solana", 668, 464);
-    } else {
-      const slots = 5, sw = 70, sg = 16, sx0 = 50, sy = 424;
-      for (let i = 0; i < slots; i++) {
-        rr(ctx, sx0 + i * (sw + sg), sy, sw, 50, 12);
-        ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.stroke();
-      }
-      ctx.font = `600 18px ${FONT.sans}`; ctx.fillStyle = "#bdbdbd";
-      ctx.fillText("Trophies are earned only · none yet", 50, 498);
+    } else if (d) {
+      // No event stamps (or all hidden on this device): one short empty mark.
+      const p = stampSpot(0);
+      ctx.save();
+      ctx.strokeStyle = "rgba(232,232,232,.38)"; ctx.lineWidth = 2.5; ctx.setLineDash([7, 7]);
+      ctx.beginPath(); ctx.arc(p.x, p.y, EVENT_R, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
+    // Row 2: trophies, with their own marks.
+    const trophies = (d?.earned || []).slice(0, 6);
+    trophies.forEach((e, i) => {
+      const p = trophySpot(i);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath(); ctx.arc(0, 0, TROPHY_R, 0, Math.PI * 2);
+      ctx.fillStyle = e.ink + "22"; ctx.fill();
+      ctx.strokeStyle = e.ink; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = e.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "800 " + (TROPHY_R * 0.42) + "px " + FONT.display;
+      ctx.fillText(String(e.stamp?.[0] || "").toUpperCase(), 0, -TROPHY_R * 0.2);
+      ctx.fillText(String(e.stamp?.[1] || "").toUpperCase(), 0, TROPHY_R * 0.3);
+      ctx.restore();
+    });
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(18, 520, W - 36, 92);
     const nm = (d?.name || "YOU.SKR").toUpperCase().replace(/[^A-Z0-9]/g, "<");
     const ad = (d?.address || "").toUpperCase().slice(0, 12) || "000000000000";
@@ -257,14 +279,15 @@ export function mount(root, opts = {}) {
     const p = stampSpot(i);
     const lx = (p.x / W - 0.5) * CW;
     const ly = (0.5 - p.y / H) * CH;
-    const col = new THREE.Color(accent());
+    const ev = eventStamps[i];
+    const col = new THREE.Color(ev?.source === "community" ? "#bebebe" : (ev?.ink || accent()));
     const st = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color: 0x4a504d, metalness: 0.8, roughness: 0.3 });
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.28, 24), mat);
     handle.rotation.x = Math.PI / 2; handle.position.z = 0.2; st.add(handle);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), mat);
     knob.position.z = 0.36; st.add(knob);
-    const footR = (STAMP_R / W) * CW * 1.05;
+    const footR = (EVENT_R / W) * CW * 1.05;
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(footR, footR, 0.06, 40), new THREE.MeshStandardMaterial({ color: col, metalness: 0.4, roughness: 0.35, emissive: col, emissiveIntensity: 0.3 }));
     foot.rotation.x = Math.PI / 2; foot.position.z = 0.03; st.add(foot);
     backPivot.add(st);
@@ -293,8 +316,8 @@ export function mount(root, opts = {}) {
   }
 
   function startStampRun() {
-    const n = Math.min((data?.earned || []).length, 4);
-    if (!n) return;
+    const n = Math.min(eventStamps.length, 6);
+    if (!n) { shownStamps = 0; redraw(); return; }
     shownStamps = reduce || !renderer ? n : 0;
     redraw();
     const showingFront = Math.cos(rotY) > 0;
@@ -361,7 +384,7 @@ export function mount(root, opts = {}) {
     const chips = $("#pp-trophy-chips");
     const desc = $("#pp-trophy-desc");
     const stampsBtn = $("#pp-stamps");
-    if (stampsBtn) stampsBtn.hidden = earned.length === 0;
+    if (stampsBtn) stampsBtn.hidden = eventStamps.length === 0;
     if (!earned.length) {
       if (chips) chips.innerHTML = "";
       if (desc) desc.textContent = "None earned yet.";
@@ -394,7 +417,8 @@ export function mount(root, opts = {}) {
   function playAwards() {
     const earned = data?.earned || [];
     renderTrophies();
-    startStampRun();
+    if (eventStampsOwner && eventStampsOwner === data?.address) startStampRun();
+    else pendingStampRun = true;
     if (!earned.length || !shelfCtl) return;
     const key = data.name || data.address;
     const seen = readSeen(key);
@@ -478,6 +502,8 @@ export function mount(root, opts = {}) {
       data = { name: rev, address, sgt: profile?.sgt === "yes", liquid: profile?.liquid || 0, staked: profile?.staked || 0, yieldEarned: profile?.yieldEarned || 0, sol: w?.balances ? formatRaw(w.balances.lamports, 9, { maxFraction: 3 }) : (data?.sol || "—"), picture, pictureStatus };
       data.earned = earnedFor(data);
       eventStampCount = null;
+      eventStamps = [];
+      shownStamps = 0;
       announcePassport();
       picImg = null;
       if (picture) applyPicture(picture);
@@ -541,13 +567,27 @@ export function mount(root, opts = {}) {
     window.dispatchEvent(new CustomEvent("skr:passport", { detail: { owner: data?.address || null, name: data?.name || null } }));
     // The Stamps section may have answered before this card finished loading.
     const last = window.__skrStampCount;
-    if (last && data?.address && last.owner === data.address) { eventStampCount = typeof last.count === "number" ? last.count : null; redraw(); }
+    if (last && data?.address && last.owner === data.address) {
+      eventStampCount = typeof last.count === "number" ? last.count : null;
+      eventStamps = Array.isArray(last.stamps) ? last.stamps : [];
+      shownStamps = eventStamps.length;
+      const btn = $("#pp-stamps");
+      if (btn) btn.hidden = eventStamps.length === 0;
+      redraw();
+      if (pendingStampRun) { pendingStampRun = false; if (eventStamps.length) startStampRun(); }
+    }
   }
   const onStampCount = (e) => {
     const d = e.detail || {};
     if (!data?.address || d.owner !== data.address) return;
     eventStampCount = typeof d.count === "number" ? d.count : null;
+    eventStamps = Array.isArray(d.stamps) ? d.stamps : [];
+    eventStampsOwner = d.owner;
+    shownStamps = eventStamps.length;
+    const btn = $("#pp-stamps");
+    if (btn) btn.hidden = eventStamps.length === 0;
     redraw();
+    if (pendingStampRun) { pendingStampRun = false; if (eventStamps.length) startStampRun(); }
   };
   window.addEventListener("skr:stampcount", onStampCount);
 

@@ -7,6 +7,7 @@ import "../seekerscan/extra.css";
 import "./passport.css";
 import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
+import StampsSection from "./StampsSection";
 
 // Home: the Passport is the core ID, so the 3D card and a name lookup lead. SeekerScan and the SKR buy & burn count are
 // compact entry points below. Old SeekerScan links (skr.site/#/tx/..., #/w/..., #/skr/...) still work:
@@ -59,6 +60,7 @@ export default function Home() {
             <p className="note" id="pp-gl-tip" hidden>No 3D on this device, so this is a flat card. Flip to see the back.</p>
             <p className="note ph-status" id="pp-status" role="status" aria-live="polite">Reading Solana…</p>
           </section>
+          <StampsSection />
           <nav className="ph-entries" aria-label="More from SKR.site">
             <Link className="ph-tile" href="/scan">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>

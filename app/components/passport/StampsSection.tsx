@@ -30,9 +30,13 @@ function writeHidden(map: HiddenMap) {
   }
 }
 
-function tellCard(owner: string, count: number | null) {
-  (window as Window & { __skrStampCount?: { owner: string; count: number | null } }).__skrStampCount = { owner, count };
-  window.dispatchEvent(new CustomEvent("skr:stampcount", { detail: { owner, count } }));
+type CardStamp = Pick<Stamp, "id" | "source" | "stamp" | "year" | "ink">;
+type StampCountDetail = { owner: string; count: number | null; stamps: CardStamp[] };
+
+function tellCard(owner: string, count: number | null, stamps: CardStamp[] = []) {
+  const detail: StampCountDetail = { owner, count, stamps };
+  (window as Window & { __skrStampCount?: StampCountDetail }).__skrStampCount = detail;
+  window.dispatchEvent(new CustomEvent("skr:stampcount", { detail }));
 }
 
 function StampInk({ s, muted }: { s: Stamp; muted?: boolean }) {
@@ -101,7 +105,10 @@ export default function StampsSection({ owner: fixedOwner }: { owner?: string })
   useEffect(() => {
     if (!owner) return;
     if (stamps === null || failed) tellCard(owner, null);
-    else tellCard(owner, stamps.filter((s) => !hidden.includes(s.id)).length);
+    else {
+      const vis = stamps.filter((s) => !hidden.includes(s.id));
+      tellCard(owner, vis.length, vis.map((s) => ({ id: s.id, source: s.source, stamp: s.stamp, year: s.year, ink: s.ink })));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [owner, stamps, hidden.join(","), failed]);
 
