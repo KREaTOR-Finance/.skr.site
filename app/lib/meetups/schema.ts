@@ -66,17 +66,15 @@ class Writer {
   }
   u16(v: number) {
     const b = Buffer.alloc(2);
-    b.writeUInt16LE(v);
+    b.writeUInt16LE(v, 0);
     this.parts.push(b);
   }
   i64(v: number) {
-    const b = Buffer.alloc(8);
-    b.writeBigInt64LE(BigInt(Math.floor(v)));
-    this.parts.push(b);
+    this.parts.push(i64le(BigInt(Math.floor(v))));
   }
   bytes(v: Uint8Array) {
     const n = Buffer.alloc(4);
-    n.writeUInt32LE(v.length);
+    n.writeUInt32LE(v.length, 0);
     this.parts.push(n, Buffer.from(v));
   }
   str(v: string) {
@@ -253,18 +251,26 @@ export function parseAttestation(raw: Uint8Array): AttestationAccount {
     nonce: new PublicKey(b.subarray(1, 33)).toBase58(),
     credential: new PublicKey(b.subarray(33, 65)).toBase58(),
     schema: new PublicKey(b.subarray(65, 97)).toBase58(),
-    data: b.subarray(OFFSET.data, end),
+    data: Buffer.from(b.subarray(OFFSET.data, end)),
     signer: new PublicKey(b.subarray(end, end + 32)).toBase58(),
     expiry: Number(b.readBigInt64LE(end + 32)),
   };
 }
 
+/** Little-endian i64 written as two u32 halves (works with every Buffer polyfill). */
+function i64le(v: bigint): Buffer {
+  const u = BigInt.asUintN(64, v);
+  const b = Buffer.alloc(8);
+  b.writeUInt32LE(Number(u & BigInt(0xffffffff)), 0);
+  b.writeUInt32LE(Number(u >> BigInt(32)), 4);
+  return b;
+}
+
 /** Instruction data for SAS CreateAttestation: [6][nonce 32][u32 len][data][i64 expiry]. */
 export function createAttestationData(nonce: PublicKey, data: Uint8Array, expiry = 0): Buffer {
   const len = Buffer.alloc(4);
-  len.writeUInt32LE(data.length);
-  const exp = Buffer.alloc(8);
-  exp.writeBigInt64LE(BigInt(expiry));
+  len.writeUInt32LE(data.length, 0);
+  const exp = i64le(BigInt(expiry));
   return Buffer.concat([Buffer.from([CREATE_ATTESTATION_IX]), nonce.toBuffer(), len, Buffer.from(data), exp]);
 }
 
@@ -274,7 +280,7 @@ export function parseCreateAttestationData(data: Uint8Array): { nonce: PublicKey
   const nonce = new PublicKey(b.subarray(1, 33));
   const len = b.readUInt32LE(33);
   if (b.length !== 37 + len + 8) throw new Error("Bad create-attestation length.");
-  return { nonce, data: b.subarray(37, 37 + len), expiry: Number(b.readBigInt64LE(37 + len)) };
+  return { nonce, data: Buffer.from(b.subarray(37, 37 + len)), expiry: Number(b.readBigInt64LE(37 + len)) };
 }
 
 /** Solscan link for devnet or mainnet. */

@@ -88,7 +88,7 @@ export function guardMeetupTx(input: VersionedTransaction | VersionedMessage, ex
       } else if (data[0] === 3 && data.length === 9) {
         if (report.computeUnitPrice !== undefined) fail("Duplicate compute price.");
         const price = data.readBigUInt64LE(1);
-        if (price > BigInt(MAX_COMPUTE_UNIT_PRICE)) fail("Priority fee too high.");
+        if (Number(price) > MAX_COMPUTE_UNIT_PRICE) fail("Priority fee too high.");
         report.computeUnitPrice = Number(price);
       } else fail("Only compute limit and price are allowed.");
       continue;
