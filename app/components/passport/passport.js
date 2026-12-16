@@ -100,7 +100,7 @@ export function mount(root, opts = {}) {
     cardBase(ctx); const a = accent(), d = data;
     if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 46, 40, 64, 64);
     chromeText(ctx, "SKR PASSPORT", 122, 70, 30);
-    ctx.font = `500 17px ${FONT.mono}`; ctx.fillStyle = "#9a9a9a"; ctx.textAlign = "left"; ctx.fillText(d ? "READ-ONLY · SOLANA SEEKER" : "SAMPLE CARD", 124, 100);
+    ctx.font = `500 17px ${FONT.mono}`; ctx.fillStyle = "#9a9a9a"; ctx.textAlign = "left"; ctx.fillText(d ? "SEEKER PASSPORT · SKR.SITE" : "SAMPLE CARD", 124, 100);
     ctx.beginPath(); ctx.arc(190, 370, 124, 0, 7); ctx.fillStyle = a; ctx.shadowColor = a; ctx.shadowBlur = 30; ctx.fill(); ctx.shadowBlur = 0;
     ctx.save(); ctx.beginPath(); ctx.arc(190, 370, 114, 0, 7); ctx.clip(); ctx.fillStyle = "#0a0a0a"; ctx.fillRect(76, 256, 228, 228);
     if (picImg && picImg.naturalWidth) {
