@@ -23,6 +23,11 @@ export function ttlCached<T>(key: string, ttlMs: number, load: () => Promise<T>)
   return value;
 }
 
+/** Drops cached entries whose key starts with one of the prefixes (after a write we know changed them). */
+export function forgetTtl(...prefixes: string[]) {
+  for (const k of store.keys()) if (prefixes.some((p) => k.startsWith(p))) store.delete(k);
+}
+
 export function clearTtlCache() {
   store.clear();
 }

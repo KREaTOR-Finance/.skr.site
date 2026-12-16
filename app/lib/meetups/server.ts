@@ -23,7 +23,7 @@ import {
   VersionedTransaction,
 } from "@solana/web3.js";
 import { resolveSkrDomain, reverseResolveWallet } from "../resolver";
-import { ttlCached } from "../ttlCache";
+import { forgetTtl, ttlCached } from "../ttlCache";
 import type { Stamp } from "../stampRegistry";
 import { doorKeyFor, onlineCode, verifyCode } from "./codes";
 import { MeetupGuardError, doorMessage, guardMeetupSimulationLogs, guardMeetupTx, parseDoorMessage } from "./guard";
@@ -553,6 +553,9 @@ export async function relay(input: { kind: RecordKind; wallet: string; transacti
     return sig;
   });
   const out: { signature: string; attestation: string; solscan: string; doorKey?: string; onlineCode?: string } = { signature, attestation: report.attestation, solscan: solscan("tx", signature, s.cluster) };
+  // So the new visa / stamp / spot count shows at once on web and in the app.
+  const eventAddr = report.record.kind === "event" ? report.attestation : report.record.record.event;
+  forgetTtl(`meetup:stamps:${payer.toBase58()}`, `meetup:event:${eventAddr}`, "meetup:host:");
   if (report.record.kind === "event") {
     out.doorKey = doorKeyFor(s.doorSecret, report.attestation);
     out.onlineCode = onlineCode(out.doorKey);
