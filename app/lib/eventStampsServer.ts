@@ -2,6 +2,7 @@
 // The Helius key stays in server env vars and is never returned to the browser or logged.
 import { heliusUrl } from "./serverRpc";
 import { ttlCached } from "./ttlCache";
+import { communityStamps } from "./meetups/server";
 import { mergeStampSources, stampsFromAssets, type DasAssetLike, type Stamp } from "./stampRegistry";
 
 const STAMPS_TTL_MS = 5 * 60_000;
@@ -37,10 +38,9 @@ async function dasAssetsByOwner(owner: string): Promise<DasAssetLike[]> {
 
 /** Verified event stamps for a wallet, cached for a few minutes per wallet. */
 export async function loadEventStamps(owner: string): Promise<Stamp[]> {
-  return ttlCached(`stamps:${owner}`, STAMPS_TTL_MS, async () => {
-    const assets = await dasAssetsByOwner(owner);
-    const verified = stampsFromAssets(assets, owner);
-    // Community meetup stamps ("by <name>.skr") will be read and merged here later.
-    return mergeStampSources(verified, []);
-  });
+  const verified = await ttlCached(`stamps:${owner}`, STAMPS_TTL_MS, async () => stampsFromAssets(await dasAssetsByOwner(owner), owner));
+  // Community meetup stamps ("by <name>.skr") from SAS, with a short cache so a fresh check-in shows within seconds.
+  // Only when meetups are switched on (Round 1: devnet previews). A failure never hides verified stamps.
+  const community = await communityStamps(owner).catch(() => [] as Stamp[]);
+  return mergeStampSources(verified, community);
 }

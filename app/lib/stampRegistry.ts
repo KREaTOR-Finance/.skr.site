@@ -4,7 +4,8 @@
 //
 // Round 1 sources:
 //  - "verified": an event NFT from this reviewed list, read with Helius DAS. Earned only, never typed in.
-//  - "community": a stamp from a meetup hosted on SKR.site ("by <name>.skr"). Designed for, not built yet.
+//  - "community": a stamp from a meetup hosted on SKR.site ("by <name>.skr"), read from the Solana Attestation
+//    Service (app/lib/meetups). Round 1 runs on devnet only, so these carry network: "devnet".
 //
 // Adding an event: only after review. The issuer must prove the collection is theirs (their official site
 // or X account naming the collection or issuer address), and Helius must show the NFTs match that issuer.
@@ -32,6 +33,14 @@ export interface Stamp {
   solscan: string;
   /** Community stamps only: the host's .skr name. */
   host?: string;
+  /** Community stamps only: registered but not checked in yet (an outlined "visa", no ink). */
+  pending?: boolean;
+  /** Community stamps only: the network the record lives on (Round 1: devnet test records). */
+  network?: "devnet" | "mainnet";
+  /** Community stamps only: the event page on skr.site (path form). */
+  url?: string;
+  /** Community stamps only: when the record was written (unix seconds). */
+  at?: number;
 }
 
 export type VerifiedStatus = "verified" | "best-guess";
@@ -156,7 +165,9 @@ export function stampsFromAssets(assets: DasAssetLike[], owner: string, registry
   return [...byEvent.values()];
 }
 
-/** Community meetup stamps plug in here later ("by <name>.skr"). Not built in round 1. */
+/** Verified stamps first, then community meetup stamps ("by <name>.skr"): inked ones, then pending visas. */
 export function mergeStampSources(verified: Stamp[], community: Stamp[] = []): Stamp[] {
-  return [...verified, ...community];
+  const inked = community.filter((s) => !s.pending).sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
+  const pending = community.filter((s) => s.pending).sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
+  return [...verified, ...inked, ...pending];
 }

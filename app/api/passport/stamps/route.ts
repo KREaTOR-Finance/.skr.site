@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { bad, fail, isAddress, json, rateLimited, tooMany } from "@/app/lib/scanServer";
 import { isSolanaPubkey, normalizeSkrDomain, resolveSkrDomain, reverseResolveWallet } from "@/app/lib/resolver";
 import { loadEventStamps } from "@/app/lib/eventStampsServer";
+import { meetupsCluster } from "@/app/lib/meetups/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +32,8 @@ export async function GET(req: NextRequest) {
       return bad("That isn't a valid .skr name or wallet address.");
     }
     const stamps = await loadEventStamps(owner);
-    return json({ name, owner, stamps }, { cache: "public, s-maxage=60, stale-while-revalidate=300" });
+    // With meetups on, a fresh check-in should show at once, so skip the CDN cache.
+    return json({ name, owner, stamps }, { cache: meetupsCluster() ? "no-store" : "public, s-maxage=60, stale-while-revalidate=300" });
   } catch (e) {
     return fail(e);
   }
