@@ -32,7 +32,7 @@ export default function Settings() {
   const sys = systemFeedbackState()
   const phoneQuiet = sys.ringer !== 2 || sys.dnd || !sys.touchSounds
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 10 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 10 }}>
       <Display size={26}>Settings</Display>
       <T muted>Saved on this phone only.</T>
       <Panel>

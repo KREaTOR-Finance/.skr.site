@@ -42,7 +42,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: C.muted,
         tabBarStyle: { backgroundColor: '#0d0f0e', borderTopColor: C.line, height: 64, paddingTop: 6 },
         tabBarLabelStyle: { fontFamily: F.sansMed, fontSize: 12 },
-        sceneStyle: { backgroundColor: C.bg },
+        sceneStyle: { backgroundColor: 'transparent' },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Passport', tabBarIcon: ({ color }) => <Icon name="pass" color={String(color)} /> }} />

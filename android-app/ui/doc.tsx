@@ -5,7 +5,7 @@ import { Display, LinkText, T } from './kit'
 
 export function Doc({ title, intro, sections, link }: { title: string; intro: string; sections: { h: string; items: string[] }[]; link: string }) {
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 10 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: 'transparent' }} contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 10 }}>
       <Display size={26}>{title}</Display>
       <T muted>{intro}</T>
       {sections.map((s) => (

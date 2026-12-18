@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AppProviders } from '@/components/app-providers'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { C, F } from '@/lib/theme'
+import { Backdrop } from '@/ui/backdrop'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
@@ -28,15 +29,16 @@ export default function RootLayout() {
   if (!loaded && !error) return null
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
+      <Backdrop>
       <SafeAreaProvider>
         <ErrorBoundary>
           <AppProviders>
             <Stack
               screenOptions={{
-                headerStyle: { backgroundColor: C.bg },
+                headerStyle: { backgroundColor: 'transparent' },
                 headerTintColor: C.text,
                 headerTitleStyle: { fontFamily: F.displayBold },
-                contentStyle: { backgroundColor: C.bg },
+                contentStyle: { backgroundColor: 'transparent' },
                 headerShadowVisible: false,
               }}
             >
@@ -54,6 +56,7 @@ export default function RootLayout() {
           </AppProviders>
         </ErrorBoundary>
       </SafeAreaProvider>
+      </Backdrop>
     </GestureHandlerRootView>
   )
 }

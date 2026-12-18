@@ -109,11 +109,11 @@ export default function Edit() {
     }
   }
 
-  if (loadErr) return <View style={{ flex: 1, padding: 16, backgroundColor: C.bg }}><ErrorState message={loadErr} onRetry={load} /></View>
-  if (!current) return <View style={{ flex: 1, padding: 16, backgroundColor: C.bg }}><Panel><Skeleton lines={5} /></Panel></View>
+  if (loadErr) return <View style={{ flex: 1, padding: 16, backgroundColor: 'transparent' }}><ErrorState message={loadErr} onRetry={load} /></View>
+  if (!current) return <View style={{ flex: 1, padding: 16, backgroundColor: 'transparent' }}><Panel><Skeleton lines={5} /></Panel></View>
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior="height">
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: 'transparent' }} behavior="height">
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <Display size={24}>{name}.skr</Display>
         <T muted size={13} style={{ marginBottom: 12 }}>Owner {owner.slice(0, 4)}…{owner.slice(-4)} · connected</T>

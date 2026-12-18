@@ -13,6 +13,7 @@ import { store } from '@/lib/store'
 import { walletMessage } from '@/lib/wallet'
 import { Btn, ErrorState, LinkText, Panel, Skeleton, T, open } from '@/ui/kit'
 import { Screen } from '@/ui/screen'
+import { Backdrop } from '@/ui/backdrop'
 import { checkInOpen, joinLabel, joinLinkOf, linkDomain } from '@/lib/meetups/rules'
 import { normalizeCode, qrCode, currentWindow, WINDOW_MS } from '@/lib/meetups/codes'
 import { doorMessage } from '@/lib/meetups/guard'
@@ -318,7 +319,7 @@ function DoorScreen({ online, door, link, title, label, slug, wallet, onClose }:
   const code = online ? door.onlineCode : qrCode(door.doorKey, win)
   return (
     <Modal visible animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top + 16, paddingHorizontal: 20, alignItems: 'center' }}>
+      <Backdrop><View style={{ flex: 1, backgroundColor: 'transparent', paddingTop: insets.top + 16, paddingHorizontal: 20, alignItems: 'center' }}>
         <T mono size={12} color={C.teal}>{online ? 'CHECK-IN CODE' : 'THE DOOR'}</T>
         <T numberOfLines={2} style={{ fontFamily: F.display, fontStyle: 'italic', fontSize: 26, textAlign: 'center', marginTop: 6 }}>{title}</T>
         <View style={{ marginTop: 22, width: 2 * r + 20, height: 2 * r + 20, alignItems: 'center', justifyContent: 'center' }}>
@@ -344,7 +345,7 @@ function DoorScreen({ online, door, link, title, label, slug, wallet, onClose }:
         </View>
         <View style={{ flex: 1 }} />
         <Btn kind="ghost" title="Close the door" onPress={onClose} style={{ alignSelf: 'stretch', marginBottom: insets.bottom + 20 }} />
-      </View>
+      </View></Backdrop>
     </Modal>
   )
 }

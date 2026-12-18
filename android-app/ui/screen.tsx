@@ -9,7 +9,7 @@ export function Screen({ title, lede, children, onRefresh, refreshing, scrollRef
   return (
     <ScrollView
       ref={scrollRef}
-      style={{ flex: 1, backgroundColor: C.bg }}
+      style={{ flex: 1, backgroundColor: 'transparent' }}
       contentContainerStyle={{ paddingTop: insets.top + 14, paddingHorizontal: 16, paddingBottom: 24 }}
       keyboardShouldPersistTaps="handled"
       onScroll={onScroll ? (e) => onScroll(e.nativeEvent.contentOffset.y) : undefined}
