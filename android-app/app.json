@@ -2,7 +2,7 @@
   "expo": {
     "name": "SKR.site",
     "slug": "skr-site",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "skrsite",
@@ -10,7 +10,7 @@
     "backgroundColor": "#0a0a0a",
     "android": {
       "package": "site.skr.seekerscan",
-      "versionCode": 210,
+      "versionCode": 211,
       "adaptiveIcon": {
         "backgroundColor": "#0a0a0a",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

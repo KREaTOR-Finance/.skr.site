@@ -17,7 +17,7 @@ import { checkInOpen, linkDomain } from '@/lib/meetups/rules'
 import { normalizeCode, qrCode, currentWindow, WINDOW_MS } from '@/lib/meetups/codes'
 import { doorMessage } from '@/lib/meetups/guard'
 import { eventLink, meetupConfig, meetupsApi, saveDoor, savedDoor, stampsChanged, type EventDetails, type MeetupConfig, type Prepared } from '@/lib/meetups/api'
-import { connectMeetupWallet, signDoorMessage, signMeetupTx } from '@/lib/meetups/wallet'
+import { connectMeetupWallet, disconnectMeetupWallet, signDoorMessage, signMeetupTx } from '@/lib/meetups/wallet'
 import { Countdown, DevnetBadge, Poster, QrSvg, SignSheet, SpotsRing, VisaStamp, short } from '@/components/meetups/parts'
 
 type Kind = 'registration' | 'checkin'
@@ -233,7 +233,12 @@ export default function EventScreen() {
                 </>
               )}
               {msg ? <T size={13} color={C.warn} style={{ marginTop: 10 }}>{msg}</T> : null}
-              {wallet ? <T mono size={11} muted style={{ marginTop: 10 }}>Wallet {short(wallet)} · devnet</T> : null}
+              {wallet ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
+                  <T mono size={11} muted>Wallet {short(wallet)} · devnet</T>
+                  <LinkText size={12} onPress={async () => { await disconnectMeetupWallet(); setWallet(null); setMsg(null) }}>Disconnect</LinkText>
+                </View>
+              ) : null}
             </Panel>
 
             {e.about ? <Panel><T>{e.about}</T></Panel> : null}

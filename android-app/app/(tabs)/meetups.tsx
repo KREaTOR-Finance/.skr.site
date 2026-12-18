@@ -8,10 +8,10 @@ import { C, F } from '@/lib/theme'
 import { cue } from '@/lib/feedback'
 import { store } from '@/lib/store'
 import { walletMessage } from '@/lib/wallet'
-import { Btn, ErrorState, H2, Panel, SearchBar, T } from '@/ui/kit'
+import { Btn, ErrorState, H2, LinkText, Panel, SearchBar, T } from '@/ui/kit'
 import { Screen } from '@/ui/screen'
 import { meetupConfig, meetupsApi, onStampsChanged, type EventView, type Mine } from '@/lib/meetups/api'
-import { connectMeetupWallet } from '@/lib/meetups/wallet'
+import { connectMeetupWallet, disconnectMeetupWallet } from '@/lib/meetups/wallet'
 import { DevnetBadge, fmtWhen, short } from '@/components/meetups/parts'
 import { StampsGrid } from '@/components/meetups/stamps-grid'
 
@@ -65,6 +65,13 @@ export default function Meetups() {
       setBusy(false)
     }
   }
+  const disconnect = async () => {
+    await disconnectMeetupWallet()
+    setWallet(null)
+    setMine(null)
+    setErr(null)
+    setMsg(null)
+  }
   const go = () => {
     const v = q.trim().toLowerCase()
     const m = v.match(/(?:^|\/\/)([a-z0-9-]+)\.skr\.site\/([a-z0-9-]+)/) || v.match(/\/m\/([a-z0-9-]+)\/([a-z0-9-]+)/) || v.match(/^([a-z0-9-]+)(?:\.skr)?\/([a-z0-9-]+)$/)
@@ -97,7 +104,10 @@ export default function Meetups() {
           ) : mine ? (
             <T muted size={13.5}>Hosting needs a .skr name on this wallet. You can still register and check in.</T>
           ) : null}
-          <T mono size={11} muted style={{ marginTop: 10 }}>Wallet {short(wallet)} · devnet</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
+            <T mono size={11} muted>Wallet {short(wallet)} · devnet</T>
+            <LinkText size={12} onPress={disconnect}>Disconnect</LinkText>
+          </View>
         </Panel>
       )}
       {err ? <ErrorState message={err} onRetry={() => setTick((n) => n + 1)} /> : null}

@@ -7,7 +7,7 @@ import { Buffer } from 'buffer'
 import bs58 from 'bs58'
 import { PublicKey, VersionedTransaction } from '@solana/web3.js'
 import { transact, type Web3MobileWallet } from '@solana-mobile/mobile-wallet-adapter-protocol-web3js'
-import { APP_IDENTITY } from '@/lib/wallet'
+import { APP_IDENTITY, forgetWallet } from '@/lib/wallet'
 import { store } from '@/lib/store'
 import { guardMeetupTx } from './guard'
 import type { RecordKind } from './schema'
@@ -63,4 +63,12 @@ export async function signDoorMessage(text: string, wallet: string): Promise<str
   // Wallets return either the 64-byte signature or the message with the signature appended.
   const bytes = sig.length === 64 ? sig : sig.slice(sig.length - 64)
   return bs58.encode(Buffer.from(bytes))
+}
+
+/** Disconnects on this phone: forgets the saved public address and both in-memory wallet sessions.
+ *  Nothing on-chain changes, and door codes saved by a host stay so the door can reopen without signing again. */
+export async function disconnectMeetupWallet(): Promise<void> {
+  authToken = undefined
+  forgetWallet()
+  await store.setWallet(null)
 }
