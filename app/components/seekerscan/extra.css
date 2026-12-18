@@ -1,8 +1,8 @@
 /* skr.site shell around SeekerScan: header, bottom tabs, safety line, footer, info pages.
    Brand kit: bg #0a0a0a, teal #00c9a7, chrome #bebebe #e8e8e8 #2a2d2c.
    Fonts (next/font): Syne 800 for headlines only, Outfit for body and UI, JetBrains Mono for numbers. */
-.ss{min-height:100dvh;background:#0a0a0a;font-family:var(--font-sans);--tabbar:64px}
-.ss .app{max-width:560px;background:radial-gradient(120% 50% at 15% 0%,rgba(0,201,167,.10),transparent 60%),#0a0a0a;padding-bottom:calc(var(--tabbar) + var(--safe-b))}
+.ss{min-height:100dvh;background:transparent;font-family:var(--font-sans);--tabbar:64px}
+.ss .app{max-width:560px;background:transparent;padding-bottom:calc(var(--tabbar) + var(--safe-b))}
 .ss .display,.ss h1,.ss h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.01em}
 .ss h3{font-family:var(--font-sans);font-weight:600}
 .ss .mono,.ss .bal b,.ss .bigstat b,.ss .settings input,.ss fx-flip,.ss .pp-kicker,.ss .info .updated,.ss .addr{font-family:var(--font-mono)}
