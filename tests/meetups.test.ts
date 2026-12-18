@@ -20,7 +20,7 @@ import {
   type EventRecord,
   type RecordKind,
 } from "@/app/lib/meetups/schema";
-import { draftProblems, reservedNameIn, cleanLink, linkDomain, type EventDraft } from "@/app/lib/meetups/rules";
+import { draftProblems, reservedNameIn, cleanLink, linkDomain, joinLabel, joinLinkOf, onlineLinks, whereKindOf, whereProblem, type EventDraft } from "@/app/lib/meetups/rules";
 import { currentWindow, onlineCode, qrCode, verifyCode, WINDOW_MS } from "@/app/lib/meetups/codes";
 import { nextEntrant } from "@/app/lib/meetups/server";
 
@@ -156,6 +156,54 @@ describe("rules", () => {
     expect(draftProblems({ ...ok, links: ["http://phish.example"] }, now).join()).toMatch(/https/);
     expect(cleanLink("https://user:pw@x.com")).toBeNull();
     expect(linkDomain("https://www.lu.ma/abc")).toBe("lu.ma");
+  });
+});
+
+describe("online meetups: where guests join", () => {
+  it("reads the kind from the real domain and path", () => {
+    expect(whereKindOf("https://x.com/i/spaces/1YpKkZWjlqVGj")).toBe("space");
+    expect(whereKindOf("https://twitter.com/i/spaces/1abc")).toBe("space");
+    expect(whereKindOf("https://www.x.com/i/spaces/1abc")).toBe("space");
+    expect(whereKindOf("https://x.com/seeker/status/123")).toBe("x");
+    expect(whereKindOf("https://x.com/i/communities/123")).toBe("x");
+    expect(whereKindOf("https://x.com/i/spaceship")).toBe("x");
+    expect(whereKindOf("https://discord.gg/abc")).toBe("discord");
+    expect(whereKindOf("https://discord.com/invite/abc")).toBe("discord");
+    expect(whereKindOf("https://lu.ma/abc")).toBe("other");
+  });
+  it("does not mistake lookalike domains for X or Discord", () => {
+    expect(whereKindOf("https://x.com.evil.example/i/spaces/1")).toBe("other");
+    expect(whereKindOf("https://notx.com/i/spaces/1")).toBe("other");
+    expect(whereKindOf("https://discord.gg.evil.example/abc")).toBe("other");
+    expect(whereKindOf("http://x.com/i/spaces/1")).toBe("other");
+  });
+  it("labels the Join button", () => {
+    expect(joinLabel("https://x.com/i/spaces/1abc")).toBe("Join the Space");
+    expect(joinLabel("https://twitter.com/seeker")).toBe("Join on X");
+    expect(joinLabel("https://discord.gg/abc")).toBe("Join on Discord");
+    expect(joinLabel("https://meet.jit.si/abc")).toBe("Join on meet.jit.si");
+  });
+  it("uses the first link of an online event, https only", () => {
+    expect(joinLinkOf({ online: true, links: ["https://x.com/i/spaces/1abc", "https://lu.ma/x"] })).toBe("https://x.com/i/spaces/1abc");
+    expect(joinLinkOf({ online: false, links: ["https://x.com/i/spaces/1abc"] })).toBeNull();
+    expect(joinLinkOf({ online: true, links: [] })).toBeNull();
+    expect(joinLinkOf({ online: true, links: ["javascript:alert(1)"] })).toBeNull();
+  });
+  it("checks the Where link loosely against the chosen kind", () => {
+    expect(whereProblem("space", "https://x.com/i/spaces/1abc")).toBeNull();
+    expect(whereProblem("space", "https://x.com/seeker/status/1")).toMatch(/isn't a Space/);
+    expect(whereProblem("space", "https://discord.gg/abc")).toMatch(/x\.com/);
+    expect(whereProblem("x", "https://twitter.com/seeker/status/1")).toBeNull();
+    expect(whereProblem("x", "https://discord.gg/abc")).toMatch(/x\.com/);
+    expect(whereProblem("discord", "https://discord.com/invite/abc")).toBeNull();
+    expect(whereProblem("discord", "https://x.com/seeker")).toMatch(/discord/);
+    expect(whereProblem("other", "https://anything.example/room")).toBeNull();
+    expect(whereProblem("space", "")).toBeNull();
+    expect(whereProblem("space", "http://x.com/i/spaces/1")).toBeNull();
+  });
+  it("stores the Where link first", () => {
+    expect(onlineLinks(" https://x.com/i/spaces/1 ", "https://lu.ma/x")).toEqual(["https://x.com/i/spaces/1", "https://lu.ma/x"]);
+    expect(onlineLinks("", "https://lu.ma/x")).toEqual(["https://lu.ma/x"]);
   });
 });
 

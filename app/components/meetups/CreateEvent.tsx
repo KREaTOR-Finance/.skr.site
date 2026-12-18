@@ -8,7 +8,7 @@ import "./meetups.css";
 import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import { meetupsApi, signAndSend, saveDoor, sol, walletError, type MeetupConfig, type Prepared } from "@/app/lib/meetups/client";
-import { draftProblems, slugify, LIMITS, type EventDraft } from "@/app/lib/meetups/rules";
+import { draftProblems, slugify, LIMITS, WHERE_CHOICES, whereProblem, type EventDraft, type WhereKind } from "@/app/lib/meetups/rules";
 import { DevnetBadge, Poster, SignSheet, useMeetupWallet } from "./parts";
 import { chime } from "./fx";
 
@@ -35,6 +35,8 @@ export default function CreateEvent() {
   const [about, setAbout] = useState("");
   const [link1, setLink1] = useState("");
   const [link2, setLink2] = useState("");
+  const [whereKind, setWhereKind] = useState<WhereKind>("space");
+  const [where, setWhere] = useState("");
   const [flyer, setFlyer] = useState("");
   const [sheet, setSheet] = useState<Prepared | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,9 +55,10 @@ export default function CreateEvent() {
 
   const draft: EventDraft = useMemo(() => {
     const starts = Math.floor(new Date(when).getTime() / 1000);
-    return { title, slug, starts, ends: starts + hours * 3600, cap, online, place, about, links: [link1, link2].filter((l) => l.trim()), flyer };
-  }, [title, slug, when, hours, cap, online, place, about, link1, link2, flyer]);
-  const problems = draftProblems(draft);
+    return { title, slug, starts, ends: starts + hours * 3600, cap, online, place, about, links: online ? [where, link2].map((l) => l.trim()).filter(Boolean) : [link1, link2].filter((l) => l.trim()), flyer };
+  }, [title, slug, when, hours, cap, online, place, about, link1, link2, where, flyer]);
+  const whereIssue = online ? whereProblem(whereKind, where) : null;
+  const problems = [...draftProblems(draft), ...(whereIssue ? [whereIssue] : [])];
 
   const publish = async () => {
     setMsg(null);
@@ -117,9 +120,27 @@ export default function CreateEvent() {
               <button type="button" aria-pressed={!online} onClick={() => setOnline(false)}>In person</button>
               <button type="button" aria-pressed={online} onClick={() => setOnline(true)}>Online</button>
             </div>
-            {!online ? <label><span>City or venue</span><input value={place} maxLength={LIMITS.place} onChange={(e) => setPlace(e.target.value)} placeholder="Denver, CO" /></label> : <p className="note">Online: you&apos;ll get a check-in code to read out in your call.</p>}
+            {!online ? <label><span>City or venue</span><input value={place} maxLength={LIMITS.place} onChange={(e) => setPlace(e.target.value)} placeholder="Denver, CO" /></label> : (
+              <>
+                <p className="note">Online: you&apos;ll get a check-in code to read out in your call. The code is what earns the stamp.</p>
+                <div className="mx-where-pick">
+                  <span className="mx-where-label">Where</span>
+                  <div className="mx-where-opts" role="group" aria-label="Where guests join">
+                    {WHERE_CHOICES.map((c) => (
+                      <button key={c.kind} type="button" aria-pressed={whereKind === c.kind} onClick={() => setWhereKind(c.kind)}>{c.label}</button>
+                    ))}
+                  </div>
+                  <input value={where} maxLength={LIMITS.link} onChange={(e) => setWhere(e.target.value)} placeholder={WHERE_CHOICES.find((c) => c.kind === whereKind)?.placeholder} inputMode="url" autoCapitalize="none" aria-label="Where link" />
+                  <p className="note">Guests see a Join button on the event page, with the real site name next to it.</p>
+                </div>
+              </>
+            )}
             <label><span>About <em>{about.length}/{LIMITS.about}</em></span><textarea value={about} maxLength={LIMITS.about} onChange={(e) => setAbout(e.target.value)} rows={3} /></label>
-            <label><span>Links (optional, https)</span><input value={link1} onChange={(e) => setLink1(e.target.value)} placeholder="https://lu.ma/…" /><input value={link2} onChange={(e) => setLink2(e.target.value)} placeholder="https://…" /></label>
+            {online ? (
+              <label><span>Extra link (optional, https)</span><input value={link2} onChange={(e) => setLink2(e.target.value)} placeholder="https://…" /></label>
+            ) : (
+              <label><span>Links (optional, https)</span><input value={link1} onChange={(e) => setLink1(e.target.value)} placeholder="https://lu.ma/…" /><input value={link2} onChange={(e) => setLink2(e.target.value)} placeholder="https://…" /></label>
+            )}
             <label><span>Flyer image link (optional)</span><input value={flyer} onChange={(e) => setFlyer(e.target.value)} placeholder="https://… .jpg, ipfs:// or ar://" /></label>
             <label className="mx-agree"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>I&apos;m responsible for what I post. Free entry, no scams, no wallet prompts. SKR.site can hide reported events.</span></label>
           </div>

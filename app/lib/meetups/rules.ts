@@ -75,6 +75,77 @@ export function linkDomain(url: string): string {
   }
 }
 
+// ---------- online meetups: where guests join ----------
+// The host's "Where" link is stored as the event's first link. The kind is read back from the link itself,
+// so the on-chain record stays the same.
+
+export type WhereKind = "space" | "x" | "discord" | "other";
+
+export const WHERE_CHOICES: { kind: WhereKind; label: string; placeholder: string }[] = [
+  { kind: "space", label: "X Space", placeholder: "https://x.com/i/spaces/…" },
+  { kind: "x", label: "X post or community", placeholder: "https://x.com/…" },
+  { kind: "discord", label: "Discord", placeholder: "https://discord.gg/…" },
+  { kind: "other", label: "Another link", placeholder: "https://…" },
+];
+
+const X_HOSTS = new Set(["x.com", "twitter.com", "mobile.x.com", "mobile.twitter.com"]);
+const DISCORD_HOSTS = new Set(["discord.gg", "discord.com", "discordapp.com", "ptb.discord.com", "canary.discord.com"]);
+
+/** What kind of online place a link leads to, judged only by its real domain and path. */
+export function whereKindOf(url: string): WhereKind {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return "other";
+  }
+  if (u.protocol !== "https:") return "other";
+  const host = u.hostname.toLowerCase().replace(/^www\./, "");
+  if (X_HOSTS.has(host)) return /^\/i\/spaces(\/|$)/i.test(u.pathname) ? "space" : "x";
+  if (DISCORD_HOSTS.has(host)) return "discord";
+  return "other";
+}
+
+/** The link guests join at an online event: the first link, if it is a safe https link. */
+export function joinLinkOf(e: { online: boolean; links: string[] }): string | null {
+  if (!e.online || !e.links.length) return null;
+  return cleanLink(e.links[0]);
+}
+
+/** Button text for the join link. */
+export function joinLabel(url: string): string {
+  const k = whereKindOf(url);
+  if (k === "space") return "Join the Space";
+  if (k === "x") return "Join on X";
+  if (k === "discord") return "Join on Discord";
+  const d = linkDomain(url);
+  return d ? "Join on " + d : "Join online";
+}
+
+/** Loose check that a pasted Where link matches the chosen kind. "Another link" accepts any safe https link. */
+export function whereProblem(kind: WhereKind, raw: string): string | null {
+  const v = raw.trim();
+  if (!v || kind === "other") return null;
+  const link = cleanLink(v);
+  if (!link) return null; // the general https check reports this
+  const got = whereKindOf(link);
+  if (kind === "space") {
+    if (got === "space") return null;
+    if (got === "x") return "That X link isn't a Space. Paste the Space link (x.com/i/spaces/…), or pick \"X post or community\".";
+    return "An X Space link is on x.com, like https://x.com/i/spaces/…";
+  }
+  if (kind === "x" && got !== "x" && got !== "space") return "An X link is on x.com or twitter.com.";
+  if (kind === "discord" && got !== "discord") return "A Discord link is on discord.gg or discord.com.";
+  return null;
+}
+
+/** Links to store for an online event: the Where link first, then one extra link. */
+export function onlineLinks(where: string, extra: string): string[] {
+  const w = where.trim();
+  const x = extra.trim();
+  return w ? [w, x].filter(Boolean) : [x].filter(Boolean);
+}
+
 /** Flyer: an https image link, or ipfs:// / ar://, the same kinds the Passport picture accepts. */
 export function cleanFlyer(raw: string): string | null {
   const v = raw.trim();

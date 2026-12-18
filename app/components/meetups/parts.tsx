@@ -5,7 +5,7 @@ import type { Wallet } from "@wallet-standard/base";
 import { create as createQr } from "qrcode";
 import { onWalletsChange } from "@/app/lib/editWallet";
 import { connectMeetupWallet, meetupWallets, prepareMeetupWallets, type MeetupWallet } from "@/app/lib/meetups/wallet";
-import { flyerUrl, linkDomain } from "@/app/lib/meetups/rules";
+import { flyerUrl, joinLabel, linkDomain } from "@/app/lib/meetups/rules";
 import { walletError } from "@/app/lib/meetups/client";
 import { tick } from "./fx";
 
@@ -278,4 +278,34 @@ export function LeaveLink({ href }: { href: string }) {
 
 export function DevnetBadge() {
   return <span className="mx-devnet mono">DEVNET TEST</span>;
+}
+
+/** Online meetup: the Join button. Opens the host's Where link only after a "Leaving SKR.site" check that shows the real domain. */
+export function JoinLink({ href }: { href: string }) {
+  const [ask, setAsk] = useState(false);
+  const domain = linkDomain(href);
+  const label = joinLabel(href);
+  return (
+    <div className="mx-join">
+      <button type="button" className="mx-cta ghost mx-join-btn" onClick={() => setAsk(true)}>
+        <span>{label}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+      </button>
+      <p className="mx-join-domain">Opens <b className="mono">{domain}</b> · added by the host</p>
+      {ask ? (
+        <div className="mx-sheet-back" onClick={() => setAsk(false)}>
+          <div className="mx-sheet" onClick={(e) => e.stopPropagation()}>
+            <p className="mx-sheet-title display">Leaving SKR.site</p>
+            <p>This link goes to <b className="mono">{domain}</b>, added by the host. SKR.site didn&apos;t check it.</p>
+            <p className="note">Never enter a seed phrase, and never connect your wallet to a site you don&apos;t trust.</p>
+            <p className="mono mx-full-url">{href}</p>
+            <div className="mx-sheet-actions">
+              <button type="button" className="chip" onClick={() => setAsk(false)}>Stay</button>
+              <a className="mx-cta" href={href} target="_blank" rel="noopener noreferrer nofollow" onClick={() => setAsk(false)}>Open {domain}</a>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
 }

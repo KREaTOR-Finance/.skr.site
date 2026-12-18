@@ -9,8 +9,8 @@ import Foot from "../seekerscan/Foot";
 import { meetupsApi, signAndSend, savedDoor, saveDoor, eventLink, sol, walletError, type EventDetails, type MeetupConfig, type Prepared } from "@/app/lib/meetups/client";
 import { currentWindow, qrCode, WINDOW_MS, normalizeCode } from "@/app/lib/meetups/codes";
 import { doorMessage } from "@/app/lib/meetups/guard";
-import { checkInOpen } from "@/app/lib/meetups/rules";
-import { Countdown, DevnetBadge, LeaveLink, Poster, QrCode, SignSheet, SpotsRing, VisaStamp, fmtWhen, short, useMeetupWallet } from "./parts";
+import { checkInOpen, joinLinkOf } from "@/app/lib/meetups/rules";
+import { Countdown, DevnetBadge, JoinLink, LeaveLink, Poster, QrCode, SignSheet, SpotsRing, VisaStamp, fmtWhen, short, useMeetupWallet } from "./parts";
 import { chime, stampThud, tick } from "./fx";
 
 type Pending = { kind: "registration" | "checkin"; prepared: Prepared; title: string } | null;
@@ -147,6 +147,8 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
   const open = e ? checkInOpen(e.starts, e.ends, nowSec) : false;
   const ended = e ? e.ends < nowSec : false;
   const appLink = `skrsite://m/${label}/${slug}${code ? `?c=${code}` : ""}`;
+  const join = e ? joinLinkOf(e) : null;
+  const otherLinks = e ? e.links.filter((l) => l !== join) : [];
 
   return (
     <div className="ss mx">
@@ -214,7 +216,8 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
               {lastTx ? <p className="note"><a href={lastTx} target="_blank" rel="noopener noreferrer">View on Solscan (devnet)</a></p> : null}
 
               {e.about ? <p className="mx-about">{e.about}</p> : null}
-              {e.links.length ? <div className="mx-links">{e.links.map((l) => <LeaveLink key={l} href={l} />)}</div> : null}
+              {join ? <JoinLink href={join} /> : null}
+              {otherLinks.length ? <div className="mx-links">{otherLinks.map((l) => <LeaveLink key={l} href={l} />)}</div> : null}
 
               <div className="mx-fine">
                 <a href={e.solscan} target="_blank" rel="noopener noreferrer">Event record on Solscan</a>
