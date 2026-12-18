@@ -13,7 +13,7 @@ import { store } from '@/lib/store'
 import { walletMessage } from '@/lib/wallet'
 import { Btn, ErrorState, LinkText, Panel, Skeleton, T, open } from '@/ui/kit'
 import { Screen } from '@/ui/screen'
-import { checkInOpen, linkDomain } from '@/lib/meetups/rules'
+import { checkInOpen, joinLabel, joinLinkOf, linkDomain } from '@/lib/meetups/rules'
 import { normalizeCode, qrCode, currentWindow, WINDOW_MS } from '@/lib/meetups/codes'
 import { doorMessage } from '@/lib/meetups/guard'
 import { eventLink, meetupConfig, meetupsApi, saveDoor, savedDoor, stampsChanged, type EventDetails, type MeetupConfig, type Prepared } from '@/lib/meetups/api'
@@ -157,10 +157,10 @@ export default function EventScreen() {
     router.navigate('/meetups')
   }
 
-  const leave = (url: string) =>
-    Alert.alert('Leaving SKR.site', `This link goes to ${linkDomain(url)}. The host added it; SKR.site hasn't checked it.`, [
+  const leave = (url: string, join = false) =>
+    Alert.alert('Leaving SKR.site', `This link goes to ${linkDomain(url)}. The host added it; SKR.site hasn't checked it.\n\n${url}\n\nNever enter a seed phrase, and never connect your wallet to a site you don't trust.`, [
       { text: 'Stay', style: 'cancel' },
-      { text: 'Open', onPress: () => open(url) },
+      { text: join ? `Open ${linkDomain(url)}` : 'Open', onPress: () => open(url) },
     ])
 
   const e = d?.event
@@ -168,6 +168,8 @@ export default function EventScreen() {
   const isOpen = e ? checkInOpen(e.starts, e.ends, nowSec) : false
   const ended = e ? e.ends < nowSec : false
   const me = d?.me
+  const join = e ? joinLinkOf(e) : null
+  const otherLinks = e ? e.links.filter((l) => l !== join) : []
 
   return (
     <>
@@ -242,9 +244,15 @@ export default function EventScreen() {
             </Panel>
 
             {e.about ? <Panel><T>{e.about}</T></Panel> : null}
-            {e.links.length ? (
+            {join ? (
               <Panel>
-                {e.links.map((l) => (
+                <Btn kind="ghost" title={`${joinLabel(join)} ↗`} onPress={() => leave(join, true)} />
+                <T muted size={12} style={{ marginTop: 6, textAlign: 'center' }}>Opens <T mono size={12}>{linkDomain(join)}</T> · added by the host</T>
+              </Panel>
+            ) : null}
+            {otherLinks.length ? (
+              <Panel>
+                {otherLinks.map((l) => (
                   <Pressable key={l} onPress={() => leave(l)} style={{ paddingVertical: 8, flexDirection: 'row', justifyContent: 'space-between' }}>
                     <T color={C.teal}>{linkDomain(l)}</T>
                     <T muted size={12}>leaves SKR.site ↗</T>

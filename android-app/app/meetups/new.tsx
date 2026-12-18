@@ -9,7 +9,7 @@ import { store } from '@/lib/store'
 import { walletMessage } from '@/lib/wallet'
 import { Btn, Panel, T } from '@/ui/kit'
 import { Screen } from '@/ui/screen'
-import { LIMITS, draftProblems, slugify, type EventDraft } from '@/lib/meetups/rules'
+import { LIMITS, WHERE_CHOICES, draftProblems, slugify, whereProblem, type EventDraft, type WhereKind } from '@/lib/meetups/rules'
 import { meetupConfig, meetupsApi, saveDoor, stampsChanged, type Prepared } from '@/lib/meetups/api'
 import { signMeetupTx } from '@/lib/meetups/wallet'
 import { DevnetBadge, Poster, SignSheet } from '@/components/meetups/parts'
@@ -58,6 +58,8 @@ export default function NewMeetup() {
   const [about, setAbout] = useState('')
   const [link1, setLink1] = useState('')
   const [link2, setLink2] = useState('')
+  const [whereKind, setWhereKind] = useState<WhereKind>('space')
+  const [where, setWhere] = useState('')
   const [flyer, setFlyer] = useState('')
   const [ok, setOk] = useState(false)
   const [sheet, setSheet] = useState<Prepared | null>(null)
@@ -66,10 +68,11 @@ export default function NewMeetup() {
 
   const slug = slugTyped ?? slugify(title)
   const draft: EventDraft = useMemo(
-    () => ({ title: title.trim(), slug, starts, ends: starts + hours * 3600, cap, online, place: online ? '' : place.trim(), about: about.trim(), links: [link1, link2].map((l) => l.trim()).filter(Boolean), flyer: flyer.trim() }),
-    [title, slug, starts, hours, cap, online, place, about, link1, link2, flyer],
+    () => ({ title: title.trim(), slug, starts, ends: starts + hours * 3600, cap, online, place: online ? '' : place.trim(), about: about.trim(), links: online ? [where, link2].map((l) => l.trim()).filter(Boolean) : [link1, link2].map((l) => l.trim()).filter(Boolean), flyer: flyer.trim() }),
+    [title, slug, starts, hours, cap, online, place, about, link1, link2, where, flyer],
   )
-  const problems = draftProblems(draft)
+  const whereIssue = online ? whereProblem(whereKind, where) : null
+  const problems = [...draftProblems(draft), ...(whereIssue ? [whereIssue] : [])]
   const dayLabel = new Date(starts * 1000).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
   const timeLabel = new Date(starts * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 
@@ -128,10 +131,24 @@ export default function NewMeetup() {
               </Pressable>
             ))}
           </View>
-          {!online ? <Field label="Place" value={place} onChangeText={setPlace} max={LIMITS.place} placeholder="Public venue, city" /> : null}
+          {!online ? <Field label="Place" value={place} onChangeText={setPlace} max={LIMITS.place} placeholder="Public venue, city" /> : (
+            <View style={{ marginBottom: 4 }}>
+              <T muted size={12.5}>Online: you&apos;ll get a check-in code to say in your call. The code is what earns the stamp.</T>
+              <T muted size={12.5} style={{ marginTop: 10 }}>Where</T>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, marginBottom: 10 }}>
+                {WHERE_CHOICES.map((c) => (
+                  <Pressable key={c.kind} accessibilityRole="button" accessibilityState={{ selected: whereKind === c.kind }} onPress={() => { cue('toggle'); setWhereKind(c.kind) }} style={{ width: '48%', flexGrow: 1, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: whereKind === c.kind ? C.teal : C.line, backgroundColor: whereKind === c.kind ? C.tealDim : C.panel2, alignItems: 'center' }}>
+                    <T bold size={14} color={whereKind === c.kind ? C.teal : C.text}>{c.label}</T>
+                  </Pressable>
+                ))}
+              </View>
+              <Field label="Where link (https)" accessibilityLabel="Where link" value={where} onChangeText={setWhere} max={LIMITS.link} autoCapitalize="none" keyboardType="url" placeholder={WHERE_CHOICES.find((c) => c.kind === whereKind)?.placeholder} />
+              <T muted size={12} style={{ marginTop: -6, marginBottom: 10 }}>Guests see a Join button on the event page, with the real site name next to it.</T>
+            </View>
+          )}
           <Field label="About" value={about} onChangeText={setAbout} max={LIMITS.about} multiline style={{ minHeight: 80, textAlignVertical: 'top' }} />
-          <Field label="Link (https)" value={link1} onChangeText={setLink1} max={LIMITS.link} autoCapitalize="none" placeholder="https://" />
-          <Field label="Second link (https)" value={link2} onChangeText={setLink2} max={LIMITS.link} autoCapitalize="none" placeholder="https://" />
+          {!online ? <Field label="Link (https)" value={link1} onChangeText={setLink1} max={LIMITS.link} autoCapitalize="none" placeholder="https://" /> : null}
+          <Field label={online ? "Extra link (https)" : "Second link (https)"} value={link2} onChangeText={setLink2} max={LIMITS.link} autoCapitalize="none" placeholder="https://" />
           <Field label="Flyer image link (https, ipfs:// or ar://)" value={flyer} onChangeText={setFlyer} max={LIMITS.flyer} autoCapitalize="none" />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Switch value={ok} onValueChange={(v) => { cue('toggle'); setOk(v) }} trackColor={{ true: C.teal, false: '#2a302e' }} thumbColor={ok ? '#e8fffb' : '#9a9a9a'} />
