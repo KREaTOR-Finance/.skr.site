@@ -197,7 +197,10 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
                 ) : null}
                 {!me || (!me.entrant && !me.isHost) ? (
                   ended ? <p className="note">This event has ended.</p> : d.spotsLeft === 0 && !me?.entrant ? <p className="note">This event is full.</p> : (
-                    <button type="button" className="mx-cta" disabled={busy} onClick={() => prepare("registration")}>{wallet ? "Register" : "Connect wallet to register"}</button>
+                    <>
+                      {!wallet ? <p className="note">Connect so you can host, register, or check in. Only your public address is shared. Nothing is signed or moved until you approve it.</p> : null}
+                      <button type="button" className="mx-cta" disabled={busy} onClick={() => prepare("registration")}>{wallet ? "Register" : "Connect wallet to register"}</button>
+                    </>
                   )
                 ) : null}
                 {me?.entrant && !me.checkedIn ? (

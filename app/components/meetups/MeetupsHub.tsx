@@ -48,7 +48,10 @@ export default function MeetupsHub() {
             <div><b className="mono">3</b><span>Check in</span><i>stamp inks</i></div>
           </div>
           {!wallet ? (
-            <button type="button" className="mx-cta" onClick={() => start()} disabled={!cfg?.enabled}>Connect wallet</button>
+            <>
+              <p className="note">Connect so you can host, register, or check in. Only your public address is shared. Nothing is signed or moved until you approve it.</p>
+              <button type="button" className="mx-cta" onClick={() => start()} disabled={!cfg?.enabled}>Connect wallet</button>
+            </>
           ) : (
             <>
               {mine?.hostAs ? (
