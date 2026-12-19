@@ -30,7 +30,7 @@ export default function CreateEvent() {
   });
   const [hours, setHours] = useState(3);
   const [cap, setCap] = useState(30);
-  const [online, setOnline] = useState(false);
+  const [online, setOnline] = useState(true); // online first
   const [place, setPlace] = useState("");
   const [about, setAbout] = useState("");
   const [link1, setLink1] = useState("");
@@ -101,7 +101,7 @@ export default function CreateEvent() {
             <p className="note">Checking your .skr name…</p>
           ) : null}
           <div className="mx-form">
-            <label><span>Name</span><input value={title} maxLength={LIMITS.title} onChange={(e) => setTitle(e.target.value)} placeholder="Denver Seeker night" /></label>
+            <label><span>Name</span><input value={title} maxLength={LIMITS.title} onChange={(e) => setTitle(e.target.value)} placeholder="Seeker Space tonight" /></label>
             <label><span>Link</span>
               <div className="mx-slug mono"><em>{hostAs ?? "name"}.skr.site/</em><input value={slug} maxLength={40} onChange={(e) => setSlugTyped(e.target.value.toLowerCase())} /></div>
             </label>

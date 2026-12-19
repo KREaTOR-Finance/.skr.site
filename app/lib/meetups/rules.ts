@@ -112,6 +112,18 @@ export function joinLinkOf(e: { online: boolean; links: string[] }): string | nu
   return cleanLink(e.links[0]);
 }
 
+/** The "where" line on an online event page, read from the first link (the host's Where link). */
+export function onlineWhereLine(e: { online: boolean; links: string[] }): string {
+  const join = joinLinkOf(e);
+  if (!join) return "Online";
+  const k = whereKindOf(join);
+  if (k === "space") return "Online · X Space";
+  if (k === "x") return "Online · X";
+  if (k === "discord") return "Online · Discord";
+  const d = linkDomain(join);
+  return d ? "Online · " + d : "Online";
+}
+
 /** Button text for the join link. */
 export function joinLabel(url: string): string {
   const k = whereKindOf(url);

@@ -40,7 +40,7 @@ export default function MeetupsHub() {
         <main className="mx-main">
           <div className="mx-toprow"><DevnetBadge /></div>
           <h1 className="mx-hero display">Host a meetup</h1>
-          <p className="mx-lede">Create it. Guests register. Ink their Passport at the door.</p>
+          <p className="mx-lede">Host it online or in person. Guests register, check in, and get a stamp on their Passport.</p>
           {cfg && !cfg.enabled ? <p className="note">Meetups aren&apos;t switched on here yet.</p> : null}
           <div className="mx-steps">
             <div><b className="mono">1</b><span>Create</span></div>

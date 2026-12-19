@@ -9,7 +9,7 @@ import Foot from "../seekerscan/Foot";
 import { meetupsApi, signAndSend, savedDoor, saveDoor, eventLink, sol, walletError, type EventDetails, type MeetupConfig, type Prepared } from "@/app/lib/meetups/client";
 import { currentWindow, qrCode, WINDOW_MS, normalizeCode } from "@/app/lib/meetups/codes";
 import { doorMessage } from "@/app/lib/meetups/guard";
-import { checkInOpen, joinLinkOf } from "@/app/lib/meetups/rules";
+import { checkInOpen, joinLinkOf, onlineWhereLine } from "@/app/lib/meetups/rules";
 import { Countdown, DevnetBadge, JoinLink, LeaveLink, Poster, QrCode, SignSheet, SpotsRing, VisaStamp, fmtWhen, short, useMeetupWallet } from "./parts";
 import { chime, stampThud, tick } from "./fx";
 
@@ -178,7 +178,7 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
               <Poster title={e.title} label={e.label} starts={e.starts} ends={e.ends} place={e.place} online={e.online} flyer={e.flyer} cap={e.cap} />
               <h1 className="mx-title display">{e.title}</h1>
               <p className="mx-when mono">{fmtWhen(e.starts, e.ends)}</p>
-              <p className="mx-where">{e.online ? "Online · the host shares a check-in code in the call" : e.place}</p>
+              <p className="mx-where">{e.online ? onlineWhereLine(e) : e.place}</p>
               <div className="mx-host">
                 <span>by <b>{d.host.label}.skr</b></span>
                 <span className="mono">{d.host.hosted} hosted · {d.host.real} with check-ins</span>

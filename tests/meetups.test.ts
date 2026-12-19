@@ -20,7 +20,7 @@ import {
   type EventRecord,
   type RecordKind,
 } from "@/app/lib/meetups/schema";
-import { draftProblems, reservedNameIn, cleanLink, linkDomain, joinLabel, joinLinkOf, onlineLinks, whereKindOf, whereProblem, type EventDraft } from "@/app/lib/meetups/rules";
+import { draftProblems, reservedNameIn, cleanLink, linkDomain, joinLabel, joinLinkOf, onlineLinks, onlineWhereLine, whereKindOf, whereProblem, type EventDraft } from "@/app/lib/meetups/rules";
 import { currentWindow, onlineCode, qrCode, verifyCode, WINDOW_MS } from "@/app/lib/meetups/codes";
 import { nextEntrant } from "@/app/lib/meetups/server";
 
@@ -188,6 +188,14 @@ describe("online meetups: where guests join", () => {
     expect(joinLinkOf({ online: false, links: ["https://x.com/i/spaces/1abc"] })).toBeNull();
     expect(joinLinkOf({ online: true, links: [] })).toBeNull();
     expect(joinLinkOf({ online: true, links: ["javascript:alert(1)"] })).toBeNull();
+  });
+  it("names the online place on the event page from the first link", () => {
+    expect(onlineWhereLine({ online: true, links: ["https://x.com/i/spaces/1abc"] })).toBe("Online · X Space");
+    expect(onlineWhereLine({ online: true, links: ["https://x.com/seeker/status/1"] })).toBe("Online · X");
+    expect(onlineWhereLine({ online: true, links: ["https://discord.gg/abc"] })).toBe("Online · Discord");
+    expect(onlineWhereLine({ online: true, links: ["https://www.lu.ma/abc"] })).toBe("Online · lu.ma");
+    expect(onlineWhereLine({ online: true, links: [] })).toBe("Online");
+    expect(onlineWhereLine({ online: true, links: ["javascript:alert(1)"] })).toBe("Online");
   });
   it("checks the Where link loosely against the chosen kind", () => {
     expect(whereProblem("space", "https://x.com/i/spaces/1abc")).toBeNull();
