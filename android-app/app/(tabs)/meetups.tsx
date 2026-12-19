@@ -94,7 +94,7 @@ export default function Meetups() {
       </Animated.View>
       {!wallet ? (
         <Panel>
-          <T muted size={13.5}>Connect your wallet on devnet. Only your public address is shared.</T>
+          <T muted size={13.5}>Connect so you can host, register, or check in. Only your public address is shared. Nothing is signed or moved until you approve it.</T>
           <Btn title="Connect wallet" busy={busy} onPress={connect} style={{ marginTop: 10 }} />
         </Panel>
       ) : (

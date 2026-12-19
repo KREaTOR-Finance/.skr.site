@@ -213,7 +213,10 @@ export default function EventScreen() {
                   <Btn title={e.online ? 'Show check-in code' : 'Open the door'} busy={busy === 'door'} onPress={openDoor} style={{ marginTop: 10 }} />
                 </>
               ) : !wallet ? (
-                <Btn title="Connect wallet" busy={busy === 'connect'} onPress={connect} />
+                <>
+                  <T muted size={13.5} style={{ marginBottom: 10 }}>Connect so you can host, register, or check in. Only your public address is shared. Nothing is signed or moved until you approve it.</T>
+                  <Btn title="Connect wallet" busy={busy === 'connect'} onPress={connect} />
+                </>
               ) : me?.checkedIn || visa === 'inked' || visa === 'inking' ? (
                 <>
                   <T bold>You&apos;re in. Stamp inked.</T>
