@@ -14,7 +14,7 @@ import { walletMessage } from '@/lib/wallet'
 import { Btn, ErrorState, LinkText, Panel, Skeleton, T, open } from '@/ui/kit'
 import { Screen } from '@/ui/screen'
 import { Backdrop } from '@/ui/backdrop'
-import { checkInOpen, joinLabel, joinLinkOf, linkDomain } from '@/lib/meetups/rules'
+import { checkInOpen, joinLabel, joinLinkOf, linkDomain, onlineWhereLine } from '@/lib/meetups/rules'
 import { normalizeCode, qrCode, currentWindow, WINDOW_MS } from '@/lib/meetups/codes'
 import { doorMessage } from '@/lib/meetups/guard'
 import { eventLink, meetupConfig, meetupsApi, saveDoor, savedDoor, stampsChanged, type EventDetails, type MeetupConfig, type Prepared } from '@/lib/meetups/api'
@@ -184,7 +184,7 @@ export default function EventScreen() {
           <>
             {p.created ? <T color={C.teal} style={{ marginBottom: 8 }}>Published. Share the link and open the door on the day.</T> : null}
             {d.hidden ? <T color={C.warn}>This event is hidden after a report.</T> : null}
-            <Poster title={e.title} label={e.label} starts={e.starts} ends={e.ends} place={e.online ? 'Online' : e.place} online={e.online} flyer={e.flyer} />
+            <Poster title={e.title} label={e.label} starts={e.starts} ends={e.ends} place={e.online ? onlineWhereLine(e) : e.place} online={e.online} flyer={e.flyer} />
             <Animated.View entering={FadeInDown.delay(120)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: 12 }}>
               <View style={{ gap: 10, flex: 1 }}>
                 <Countdown starts={e.starts} ends={e.ends} />

@@ -78,9 +78,9 @@ export function Btn({ title, onPress, kind = 'primary', disabled, busy, style, c
   )
 }
 
-export function LinkText({ children, url, onPress, size = 13.5 }: PropsWithChildren<{ url?: string; onPress?: () => void; size?: number }>) {
+export function LinkText({ children, url, onPress, size = 13.5, style }: PropsWithChildren<{ url?: string; onPress?: () => void; size?: number; style?: TextProps['style'] }>) {
   return (
-    <Text accessibilityRole="link" onPress={onPress || url ? () => { cue('tap'); if (onPress) onPress(); else if (url) open(url) } : undefined} style={{ color: C.teal, fontFamily: F.sansMed, fontSize: size }}>
+    <Text accessibilityRole="link" onPress={onPress || url ? () => { cue('tap'); if (onPress) onPress(); else if (url) open(url) } : undefined} style={[{ color: C.teal, fontFamily: F.sansMed, fontSize: size }, style]}>
       {children}
     </Text>
   )
@@ -153,16 +153,16 @@ export function SafetyLine() {
 export function Footer() {
   return (
     <View style={s.foot}>
-      <SafetyLine />
       <View style={s.footLinks}>
-        <LinkText size={12.5} onPress={() => router.push('/safety')}>Safety</LinkText>
-        <LinkText size={12.5} onPress={() => router.push('/privacy')}>Privacy</LinkText>
-        <LinkText size={12.5} onPress={() => router.push('/terms')}>Terms</LinkText>
-        <LinkText size={12.5} onPress={() => router.push('/settings')}>Settings</LinkText>
-        <LinkText size={12.5} url={`${SITE}/quantum`}>Quantum</LinkText>
-        <LinkText size={12.5} url={`${SITE}/support`}>Support</LinkText>
+        <LinkText size={12.5} onPress={() => router.push('/safety')} style={s.footLink}>Safety</LinkText>
+        <LinkText size={12.5} onPress={() => router.push('/privacy')} style={s.footLink}>Privacy</LinkText>
+        <LinkText size={12.5} url={`${SITE}/support`} style={s.footLink}>Support</LinkText>
+        <LinkText size={12.5} onPress={() => router.push('/terms')} style={s.footLink}>Terms</LinkText>
+        <LinkText size={12.5} url={`${SITE}/quantum`} style={s.footLink}>Quantum</LinkText>
+        {/* Settings is only reachable from here, so it stays. */}
+        <LinkText size={12.5} onPress={() => router.push('/settings')} style={s.footLink}>Settings</LinkText>
       </View>
-      <T muted size={11.5} style={{ textAlign: 'center' }}>Independent, not affiliated with Solana Foundation or Solana Mobile.</T>
+      <T muted size={10.5} style={{ textAlign: 'center' }}>Independent, not affiliated with Solana Foundation or Solana Mobile.</T>
     </View>
   )
 }
@@ -179,7 +179,8 @@ export const s = StyleSheet.create({
   input: { flex: 1, color: C.text, fontFamily: F.sans, fontSize: 15, paddingVertical: 12 },
   go: { backgroundColor: C.teal, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 10, margin: 5, minWidth: 52, alignItems: 'center' },
   sk: { height: 14, backgroundColor: '#1d2321', borderRadius: 8, marginBottom: 10 },
-  foot: { paddingVertical: 22, gap: 10, borderTopWidth: 1, borderTopColor: C.line, marginTop: 8 },
-  footLinks: { flexDirection: 'row', justifyContent: 'center', gap: 16, flexWrap: 'wrap' },
+  foot: { paddingVertical: 12, gap: 4, borderTopWidth: 1, borderTopColor: C.line, marginTop: 8 },
+  footLinks: { flexDirection: 'row', justifyContent: 'center', columnGap: 4, flexWrap: 'wrap' },
+  footLink: { paddingHorizontal: 7, paddingVertical: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 })

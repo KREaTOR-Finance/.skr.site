@@ -53,7 +53,7 @@ export default function NewMeetup() {
   const [starts, setStarts] = useState(startOfNextHour)
   const [hours, setHours] = useState(2)
   const [cap, setCap] = useState(30)
-  const [online, setOnline] = useState(false)
+  const [online, setOnline] = useState(true) // online first
   const [place, setPlace] = useState('')
   const [about, setAbout] = useState('')
   const [link1, setLink1] = useState('')
@@ -118,7 +118,7 @@ export default function NewMeetup() {
         <View style={{ marginBottom: 10 }}><DevnetBadge /></View>
         <Poster title={title} label={String(label)} starts={starts} ends={starts + hours * 3600} place={online ? 'Online' : place} online={online} flyer={flyer} style={{ marginBottom: 16, marginHorizontal: 24 }} />
         <Panel>
-          <Field label="Name" value={title} onChangeText={setTitle} max={LIMITS.title} placeholder="Denver Seeker night" />
+          <Field label="Name" value={title} onChangeText={setTitle} max={LIMITS.title} placeholder="Seeker Space tonight" />
           <Field label={`Link · ${label}.skr.site/${slug || '…'}`} value={slug} onChangeText={(v) => setSlugTyped(v.toLowerCase().replace(/[^a-z0-9-]/g, ''))} max={40} autoCapitalize="none" />
           <Stepper label="Day" value={dayLabel} onMinus={() => setStarts((s) => Math.max(startOfNextHour(), s - 86400))} onPlus={() => setStarts((s) => s + 86400)} />
           <Stepper label="Starts" value={timeLabel} onMinus={() => setStarts((s) => Math.max(Math.floor(Date.now() / 1000), s - 900))} onPlus={() => setStarts((s) => s + 900)} />

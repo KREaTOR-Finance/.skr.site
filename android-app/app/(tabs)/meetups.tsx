@@ -81,7 +81,7 @@ export default function Meetups() {
   }
 
   return (
-    <Screen title="Meetups" lede="Host with your .skr name. Guests get a visa, then a stamp at the door." onRefresh={() => setTick((n) => n + 1)} refreshing={false}>
+    <Screen title="Meetups" lede="Host it online or in person. Guests register, check in, and get a stamp on their Passport." onRefresh={() => setTick((n) => n + 1)} refreshing={false}>
       <View style={{ marginBottom: 12 }}><DevnetBadge /></View>
       <Animated.View entering={FadeInDown} style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
         {[['1', 'Host', 'Publish it'], ['2', 'Register', 'Get a visa'], ['3', 'Check in', 'Ink a stamp']].map(([n, a, b]) => (
