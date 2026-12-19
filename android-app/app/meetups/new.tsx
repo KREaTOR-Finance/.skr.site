@@ -116,6 +116,7 @@ export default function NewMeetup() {
     <>
       <Screen>
         <View style={{ marginBottom: 10 }}><DevnetBadge /></View>
+      <T size={12.5} color={C.warn} style={{ marginTop: 8, marginBottom: 4 }}>Testing phase. Meetup records are on Solana devnet, and a devnet reset can wipe those records and their stamps.</T>
         <Poster title={title} label={String(label)} starts={starts} ends={starts + hours * 3600} place={online ? 'Online' : place} online={online} flyer={flyer} style={{ marginBottom: 16, marginHorizontal: 24 }} />
         <Panel>
           <Field label="Name" value={title} onChangeText={setTitle} max={LIMITS.title} placeholder="Seeker Space tonight" />

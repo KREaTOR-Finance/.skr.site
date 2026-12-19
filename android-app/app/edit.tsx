@@ -146,7 +146,8 @@ export default function Edit() {
         {stage.k === 'review' || stage.k === 'signing' ? (
           <>
             <Panel>
-              <H2>Before you sign</H2>
+              <T mono size={11} color={C.teal} style={{ letterSpacing: 1.6 }}>TRANSACTION</T>
+              <H2>Passport edit</H2>
               {stage.p.writes.map((w) => (
                 <View key={w.record} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line }}>
                   <T bold size={14}>{w.label}{w.create ? ' · new record' : ''}</T>
@@ -156,7 +157,7 @@ export default function Edit() {
               ))}
               <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10, marginTop: 4, gap: 4 }}>
                 <T size={13.5}>Record deposit: <T mono size={13.5}>{sol(stage.p.rentLamports, 9)} SOL</T></T>
-                <T muted size={12}>Held in the new record account{stage.p.writes.filter((w) => w.create).length !== 1 ? 's' : ''} on Solana (rent), not paid to anyone. 0 if no new record is created.</T>
+                <T muted size={12}>Small fee: Solana keeps a small deposit, called rent, in the record&apos;s own account so the record can stay on the chain. It is not paid to SKR.site or to anyone else. The network fee is the small cost of writing it. 0 if no new record is created.</T>
                 <T size={13.5}>Network fee: <T mono size={13.5}>{sol(stage.p.feeLamports, 9)} SOL</T></T>
                 <T bold size={14.5}>Total: <T mono bold size={14.5}>{sol(stage.p.totalLamports, 9)} SOL</T></T>
                 <T muted size={12}>Your wallet has {sol(stage.p.walletLamports, 6)} SOL.</T>

@@ -177,6 +177,7 @@ export default function EventScreen() {
       <Stack.Screen options={{ title: '', headerTransparent: true }} />
       <Screen onRefresh={reload} refreshing={false}>
         <View style={{ marginTop: 30, marginBottom: 10 }}><DevnetBadge /></View>
+        <T size={12.5} color={C.warn} style={{ marginBottom: 8 }}>Testing phase. Meetup records are on Solana devnet, and a devnet reset can wipe those records and their stamps.</T>
         {cfg && !cfg.enabled ? <ErrorState message="Meetups aren't switched on in this build's server yet." /> : null}
         {err ? <ErrorState message={err} onRetry={reload} /> : null}
         {!d && !err ? <Panel><Skeleton lines={6} /></Panel> : null}

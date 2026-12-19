@@ -232,14 +232,26 @@ export function SignSheet({ open, title, prepared, busy, onSign, onClose }: { op
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' }} onPress={busy ? undefined : onClose} />
       <View style={{ backgroundColor: C.panel, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, paddingBottom: 30, borderTopWidth: 1, borderColor: C.line, gap: 10 }}>
         <View style={{ alignSelf: 'center', width: 42, height: 4, borderRadius: 2, backgroundColor: '#333' }} />
+        <T mono size={11} color={C.teal} style={{ letterSpacing: 1.6 }}>TRANSACTION</T>
         <T style={{ fontFamily: F.display, fontSize: 22 }}>{title}</T>
         {prepared ? (
           <>
             {prepared.summary.map((s) => <T key={s} muted size={13.5}>• {s}</T>)}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
-              <T muted>Record rent + fee</T>
-              <T mono bold>{solAmount(prepared.rentLamports + prepared.feeLamports)} devnet SOL</T>
+            <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10, gap: 4 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <T muted>Record deposit (rent)</T>
+                <T mono>{solAmount(prepared.rentLamports)} devnet SOL</T>
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <T muted>Network fee</T>
+                <T mono>{solAmount(prepared.feeLamports)} devnet SOL</T>
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <T>Total</T>
+                <T mono bold>{solAmount(prepared.rentLamports + prepared.feeLamports)} devnet SOL</T>
+              </View>
             </View>
+            <T muted size={12}>Small fee: Solana keeps a small deposit, called rent, in the record&apos;s own account so the record can stay on the chain. It is not paid to SKR.site or to anyone else. The network fee is the small cost of writing it. This testing round uses free devnet test SOL, not real SOL.</T>
             <T muted size={12}>Checked on this phone: only the Solana Attestation Service, one record about your wallet. No transfers.</T>
           </>
         ) : null}

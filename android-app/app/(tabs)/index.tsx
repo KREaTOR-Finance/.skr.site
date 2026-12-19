@@ -183,6 +183,7 @@ export default function Passport() {
 
   return (
     <Screen title="Your Seeker Passport" lede="Your on-chain ID, read from Solana. Drag to spin, tap to flip." header={<Tutorial />} onRefresh={name ? () => load(name) : undefined} refreshing={false} onScroll={onScroll}>
+      <T size={12.5} color={C.warn} style={{ marginBottom: 10 }}>Testing phase. Meetup records are on Solana devnet, and a devnet reset can wipe those records and their stamps.</T>
       <SearchBar value={q} onChange={setQ} onSubmit={() => submit(q)} placeholder="Your name.skr or wallet" busy={loading} />
       {err ? <ErrorState message={err} onRetry={name ? () => load(name) : undefined} /> : null}
       {!name && !err && !loading ? (

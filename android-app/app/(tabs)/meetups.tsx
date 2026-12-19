@@ -83,6 +83,7 @@ export default function Meetups() {
   return (
     <Screen title="Meetups" lede="Host it online or in person. Guests register, check in, and get a stamp on their Passport." onRefresh={() => setTick((n) => n + 1)} refreshing={false}>
       <View style={{ marginBottom: 12 }}><DevnetBadge /></View>
+      <T size={12.5} color={C.warn} style={{ marginTop: 8, marginBottom: 4 }}>Testing phase. Meetup records are on Solana devnet, and a devnet reset can wipe those records and their stamps.</T>
       <Animated.View entering={FadeInDown} style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
         {[['1', 'Host', 'Publish it'], ['2', 'Register', 'Get a visa'], ['3', 'Check in', 'Ink a stamp']].map(([n, a, b]) => (
           <View key={n} style={{ flex: 1, backgroundColor: C.panel, borderRadius: 14, borderWidth: 1, borderColor: C.line, padding: 12 }}>
