@@ -10,7 +10,7 @@ import { meetupsApi, signAndSend, savedDoor, saveDoor, eventLink, sol, walletErr
 import { currentWindow, qrCode, WINDOW_MS, normalizeCode } from "@/app/lib/meetups/codes";
 import { doorMessage } from "@/app/lib/meetups/guard";
 import { checkInOpen, joinLinkOf, onlineWhereLine } from "@/app/lib/meetups/rules";
-import { Countdown, DevnetBadge, JoinLink, LeaveLink, Poster, QrCode, SignSheet, SpotsRing, VisaStamp, fmtWhen, short, useMeetupWallet } from "./parts";
+import { Countdown, DevnetBadge, TestingNote, JoinLink, LeaveLink, Poster, QrCode, SignSheet, SpotsRing, VisaStamp, fmtWhen, short, useMeetupWallet } from "./parts";
 import { chime, stampThud, tick } from "./fx";
 
 type Pending = { kind: "registration" | "checkin"; prepared: Prepared; title: string } | null;
@@ -174,6 +174,7 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
                 <DevnetBadge />
                 <a className="mx-openapp" href={appLink}>Open in app</a>
               </div>
+              <TestingNote />
               {d.hidden ? <p className="mx-warn">This event was hidden after a report.</p> : null}
               <Poster title={e.title} label={e.label} starts={e.starts} ends={e.ends} place={e.place} online={e.online} flyer={e.flyer} cap={e.cap} />
               <h1 className="mx-title display">{e.title}</h1>
@@ -237,7 +238,7 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
         <SignSheet
           title={sheet.title}
           lines={sheet.prepared.summary}
-          costSol={sol(sheet.prepared.rentLamports + sheet.prepared.feeLamports)}
+          rentSol={sol(sheet.prepared.rentLamports)} feeSol={sol(sheet.prepared.feeLamports)} costSol={sol(sheet.prepared.rentLamports + sheet.prepared.feeLamports)}
           walletSol={sol(sheet.prepared.walletLamports)}
           busy={busy}
           onApprove={approve}

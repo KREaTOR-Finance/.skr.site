@@ -74,7 +74,8 @@ export function ReviewSummary({ p, name }: { p: PrepareResult; name: string }) {
   return (
     <>
       <div className="pp-edit-review">
-        <h3>Before you sign</h3>
+        <p className="pp-tx-label mono">TRANSACTION</p>
+        <h3>Passport edit</h3>
         <ul className="pp-edit-writes">
           {p.writes.map((w) => (
             <li key={w.record}>
@@ -93,7 +94,7 @@ export function ReviewSummary({ p, name }: { p: PrepareResult; name: string }) {
           <dd className="mono"><b>{sol(p.totalLamports)} SOL</b></dd>
         </dl>
         <p className="note">
-          The deposit stays in the new record account{created === 1 ? "" : "s"} on Solana (rent); it isn&apos;t paid to anyone. Your wallet has {sol(p.walletLamports, 6)} SOL.
+          Small fee: Solana keeps a small deposit, called rent, in the record's own account so the record can stay on the chain. It is not paid to SKR.site or to anyone else. The network fee is the small cost of writing it. Your wallet has {sol(p.walletLamports, 6)} SOL.
         </p>
       </div>
       <ul className="pp-edit-checks">

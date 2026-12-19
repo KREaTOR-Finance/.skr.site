@@ -38,6 +38,7 @@ export default function Passport() {
             <PassportTutorial />
           </div>
           <p className="pp-lede">Drag to spin. Tap to flip.</p>
+          <p className="pp-testing">Testing phase. Meetup records are on Solana devnet, and a devnet reset can wipe those records and their stamps.</p>
           <div className="pp-stage" id="pp-stage" />
           <div className="pp-tools">
             <div className="pp-color-wrap">

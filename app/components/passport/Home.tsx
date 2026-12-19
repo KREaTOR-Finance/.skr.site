@@ -45,6 +45,7 @@ export default function Home() {
           <section className="ph-hero">
             <h1 className="ph-title display">Your Seeker Passport</h1>
             <p className="ph-line">Your on-chain ID, read from Solana.</p>
+            <p className="pp-testing">Testing phase. Meetup records are on Solana devnet, and a devnet reset can wipe those records and their stamps.</p>
             <form className="search ph-search" id="pp-form" autoComplete="off">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
               <input id="pp-q" type="search" spellCheck={false} autoCapitalize="off" placeholder="Find a Passport: name.skr" aria-label="Find a Passport by .skr name or wallet" />

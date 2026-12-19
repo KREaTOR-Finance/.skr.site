@@ -8,7 +8,7 @@ import "./meetups.css";
 import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import { meetupsApi, type MeetupConfig, type Mine } from "@/app/lib/meetups/client";
-import { DevnetBadge, Poster, fmtWhen, useMeetupWallet } from "./parts";
+import { DevnetBadge, Poster, TestingNote, fmtWhen, useMeetupWallet } from "./parts";
 
 export default function MeetupsHub() {
   const [cfg, setCfg] = useState<MeetupConfig | null>(null);
@@ -39,6 +39,7 @@ export default function MeetupsHub() {
         <AppNav active="meetups" />
         <main className="mx-main">
           <div className="mx-toprow"><DevnetBadge /></div>
+          <TestingNote />
           <h1 className="mx-hero display">Host a meetup</h1>
           <p className="mx-lede">Host it online or in person. Guests register, check in, and get a stamp on their Passport.</p>
           {cfg && !cfg.enabled ? <p className="note">Meetups aren&apos;t switched on here yet.</p> : null}

@@ -9,7 +9,7 @@ import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import { meetupsApi, signAndSend, saveDoor, sol, walletError, type MeetupConfig, type Prepared } from "@/app/lib/meetups/client";
 import { draftProblems, slugify, LIMITS, WHERE_CHOICES, whereProblem, type EventDraft, type WhereKind } from "@/app/lib/meetups/rules";
-import { DevnetBadge, Poster, SignSheet, useMeetupWallet } from "./parts";
+import { DevnetBadge, Poster, SignSheet, TestingNote, useMeetupWallet } from "./parts";
 import { chime } from "./fx";
 
 function localInput(d: Date) {
@@ -93,6 +93,7 @@ export default function CreateEvent() {
         <AppNav active="meetups" />
         <main className="mx-main">
           <div className="mx-toprow"><DevnetBadge /></div>
+          <TestingNote />
           <Poster title={title} label={hostAs ?? "you"} starts={Number.isFinite(draft.starts) ? draft.starts : 0} ends={draft.ends} place={place} online={online} flyer={flyer} />
           <h1 className="mx-title display">New meetup</h1>
           {!wallet ? (
@@ -155,7 +156,7 @@ export default function CreateEvent() {
       </div>
       {picker}
       {sheet ? (
-        <SignSheet title="Publish event" lines={sheet.summary} costSol={sol(sheet.rentLamports + sheet.feeLamports)} walletSol={sol(sheet.walletLamports)} busy={busy} onApprove={approve} onCancel={() => setSheet(null)} />
+        <SignSheet title="Publish event" lines={sheet.summary} rentSol={sol(sheet.rentLamports)} feeSol={sol(sheet.feeLamports)} costSol={sol(sheet.rentLamports + sheet.feeLamports)} walletSol={sol(sheet.walletLamports)} busy={busy} onApprove={approve} onCancel={() => setSheet(null)} />
       ) : null}
     </div>
   );

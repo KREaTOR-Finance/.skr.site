@@ -225,19 +225,22 @@ export function useMeetupWallet() {
 }
 
 /** A confirm sheet that says, in plain words, what the wallet will sign and what it costs. */
-export function SignSheet(props: { title: string; lines: string[]; costSol: string; walletSol?: string; busy: boolean; onApprove: () => void; onCancel: () => void }) {
+export function SignSheet(props: { title: string; lines: string[]; rentSol: string; feeSol: string; costSol: string; walletSol?: string; busy: boolean; onApprove: () => void; onCancel: () => void }) {
   return (
     <div className="mx-sheet-back" onClick={props.busy ? undefined : props.onCancel}>
-      <div className="mx-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={props.title}>
+      <div className="mx-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Transaction: ${props.title}`}>
+        <p className="mx-tx-label mono">TRANSACTION</p>
         <p className="mx-sheet-title display">{props.title}</p>
         <ul className="mx-sheet-lines">
           {props.lines.map((l) => <li key={l}>{l}</li>)}
         </ul>
-        <div className="mx-sheet-cost">
-          <span>Cost (devnet test SOL)</span>
-          <b className="mono">{props.costSol} SOL</b>
+        <div className="mx-sheet-cost mx-sheet-fees">
+          <div><span>Record deposit (rent)</span><b className="mono">{props.rentSol} devnet SOL</b></div>
+          <div><span>Network fee</span><b className="mono">{props.feeSol} devnet SOL</b></div>
+          <div className="mx-fee-total"><span>Total</span><b className="mono">{props.costSol} devnet SOL</b></div>
         </div>
-        {props.walletSol ? <p className="note">Wallet has {props.walletSol} devnet SOL. The record&apos;s rent stays in the record account.</p> : null}
+        <p className="note">Small fee: Solana keeps a small deposit, called rent, in the record's own account so the record can stay on the chain. It is not paid to SKR.site or to anyone else. The network fee is the small cost of writing it. This testing round uses free devnet test SOL, not real SOL.</p>
+        {props.walletSol ? <p className="note">Wallet has {props.walletSol} devnet SOL.</p> : null}
         <p className="note">Checked: only the Solana Attestation Service, one record about your wallet. No transfers.</p>
         <div className="mx-sheet-actions">
           <button type="button" className="chip" disabled={props.busy} onClick={props.onCancel}>Cancel</button>
@@ -278,6 +281,10 @@ export function LeaveLink({ href }: { href: string }) {
 
 export function DevnetBadge() {
   return <span className="mx-devnet mono">DEVNET TEST</span>;
+}
+
+export function TestingNote() {
+  return <p className="mx-testing">Testing phase. Meetup records are on Solana devnet, and a devnet reset can wipe those records and their stamps.</p>;
 }
 
 /** Online meetup: the Join button. Opens the host's Where link only after a "Leaving SKR.site" check that shows the real domain. */

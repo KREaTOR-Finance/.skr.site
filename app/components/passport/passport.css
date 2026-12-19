@@ -131,3 +131,6 @@
 .pp .pp-stamp-hidden-list li{display:flex;align-items:center;gap:10px;color:#bebebe}
 .pp .pp-stamp-hidden-list .pp-stamp-ink{width:44px;height:44px}
 .pp .pp-stamp-hidden-list .chip{margin-left:auto;min-height:40px}
+
+.pp .pp-tx-label{margin:0 0 2px;font-size:11px;letter-spacing:.16em;color:#00c9a7;font-weight:700}
+.pp .pp-testing,.ss .pp-testing{margin:8px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(232,196,90,.45);color:#e8d7a2;font-size:13px;line-height:1.45}

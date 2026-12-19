@@ -169,3 +169,10 @@
 .mx .mx-join-btn svg{width:16px;height:16px}
 .mx .mx-join-domain{font-size:12.5px;color:var(--chrome);text-align:center}
 .mx .mx-join-domain b{color:var(--chrome-light)}
+
+.mx-tx-label{margin:0 0 4px;font-size:11px;letter-spacing:.16em;color:#00c9a7;font-weight:700}
+.mx-sheet-fees{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.mx-sheet-fees > div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mx-sheet-fees b{font-size:14px}
+.mx-fee-total{border-top:1px solid rgba(0,201,167,.3);padding-top:6px;margin-top:2px}
+.mx-testing{margin:8px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(232,196,90,.45);color:#e8d7a2;font-size:13px;line-height:1.45}
