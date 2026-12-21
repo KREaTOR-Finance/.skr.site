@@ -40,7 +40,7 @@ export default function Passport() {
             <h1 className="pp-title display">Your Seeker Passport</h1>
             <PassportTutorial />
           </div>
-          <p className="pp-lede">A card made only from what Solana says about a wallet: its .skr name, the Seeker check and its SKR. Drag it to spin, tap it to flip. Stamps and trophies are earned only, from on-chain facts.</p>
+          <p className="pp-lede">Your on-chain ID. Stamps and trophies are earned.</p>
           <div className="pp-stage" id="pp-stage" />
           <div className="pp-tools">
             <div className="pp-color-wrap">

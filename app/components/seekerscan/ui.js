@@ -91,8 +91,8 @@ function errorState(msg) {
 function home() {
   $("#ss-q").value = "";
   main.innerHTML = `<section class="hero">
-    <h1 class="display">Every transaction, in plain words.</h1>
-    <p>Paste a wallet, a transaction or a .skr name. SeekerScan reads it from Solana and tells you what happened.</p>
+    <h1 class="display">SeekerScan</h1>
+    <p>Explains a wallet, a transaction, or a .skr name in plain words.</p>
     <div class="chips">
       <button class="chip" data-q="${SAMPLE_NAME}">${SAMPLE_NAME}</button>
       <button class="chip" data-q="uGujZcby6SeccpSXnHfujHjUVZYeUUDdAdQ89se2KPR8N1NjdHFGXPd16sVqJy34VdYidrGMPzzwFfaXczUSUZ4">A Solana Mobile burn</button>

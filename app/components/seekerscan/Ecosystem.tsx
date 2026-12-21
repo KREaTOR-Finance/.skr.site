@@ -34,7 +34,7 @@ export default function Ecosystem() {
         <AppNav active="ecosystem" />
         <main className="eco">
           <h1 className="display eco-title">Seeker Ecosystem</h1>
-          <p className="eco-intro">SKR is the token of the Solana Mobile ecosystem. Watch how much is staked, recent activity, the leaderboard and Guardian votes on dApp Store releases, all read live from Solana.</p>
+          <p className="eco-intro">SKR buy and burn, read from Solana.</p>
 
           <EcoLive />
 

@@ -40,9 +40,8 @@ export default function MeetupsHub() {
         <main className="mx-main">
           <div className="mx-toprow"><DevnetBadge /></div>
           <TestingNote />
-          <h1 className="mx-hero display">Seeker event Passport</h1>
-          <p className="mx-lede">The ticket-stub holder for active Seeker members, in person and online. Share your meetup, check in, and keep the specialized stamp on your Passport.</p>
-          <p className="note">SKR.site does not host the call or the room — your event happens at the host&apos;s own link or venue. We&apos;re how you share the meetup and record attendance and highlights.</p>
+          <h1 className="mx-hero display">Meetups</h1>
+          <p className="mx-lede">Share a meetup and record attendance, in person or online. Check in, and a stamp goes on your Passport.</p>
           {cfg && !cfg.enabled ? <p className="note">Meetups aren&apos;t switched on here yet.</p> : null}
           <div className="mx-steps">
             <div><b className="mono">1</b><span>Create</span></div>
