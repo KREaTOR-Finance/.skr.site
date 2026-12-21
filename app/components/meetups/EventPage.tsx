@@ -195,6 +195,7 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
                 <p className="note">Post this link on X. Guests land here on SKR.site, then use Join to open the Space.</p>
                 <div className="mx-share-actions">
                   <button type="button" className="chip" onClick={copyShare}>Copy</button>
+                  <button type="button" className="chip" onClick={share}>Share</button>
                   </div>
               </div>
               {d.hidden ? <p className="mx-warn">This event was hidden after a report.</p> : null}
@@ -236,7 +237,6 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
                   </div>
                 ) : null}
                 {me?.checkedIn ? <a className="mx-cta ghost" href={`/passport?q=${wallet?.address ?? ""}`}>See it on your Passport</a> : null}
-                <button type="button" className="chip" onClick={share}>Share</button>
               </div>
               {wErr || msg ? <p className="mx-msg">{wErr || msg}</p> : null}
               {lastTx ? <p className="note"><a href={lastTx} target="_blank" rel="noopener noreferrer">View on Solscan (devnet)</a></p> : null}
