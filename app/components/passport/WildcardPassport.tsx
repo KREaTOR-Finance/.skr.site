@@ -9,6 +9,7 @@ import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import EditPassport, { PictureTip, type PictureStatus } from "./EditPassport";
 import type { Earned } from "@/app/lib/passportEarned";
+import StampsSection from "./StampsSection";
 import StakingPanel from "../eco/StakingPanel";
 
 const HOME = "https://www.skr.site";
@@ -71,6 +72,7 @@ export default function WildcardPassport({ facts }: { facts: PassportFacts }) {
             <div className="pp-trophy-chips" id="pp-trophy-chips" role="group" aria-label="Earned trophies" />
             <p className="note" id="pp-trophy-desc" />
           </div>
+          <StampsSection owner={facts.address} />
           <p className="note" id="pp-gl-tip" hidden>This device isn&apos;t showing the 3D card, so you&apos;re seeing a flat version. Flip the card to see the back. You can still read every fact.</p>
           <p className="pp-links">
             <a href={activity}>See their activity in SeekerScan</a>

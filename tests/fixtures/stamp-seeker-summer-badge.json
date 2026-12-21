@@ -1,0 +1,43 @@
+{
+  "id": "7Faj3J5CV3p7bE54hkgFNAyeLYTjaJ3Z3SJjWXJGT9AB",
+  "burnt": false,
+  "interface": "V1_NFT",
+  "compression": {
+    "compressed": true
+  },
+  "ownership": {
+    "owner": "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa"
+  },
+  "authorities": [
+    {
+      "address": "7AM9m8SPUvHgfnkpLUWbnvetdKVn6NyRgu86stYidQEX",
+      "scopes": [
+        "full"
+      ]
+    }
+  ],
+  "content": {
+    "json_uri": "https://foodconnect.astrolab.live/gt/event/badge-metadata/FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa",
+    "metadata": {
+      "attributes": [
+        {
+          "value": "Seeker Summer Event",
+          "trait_type": "Event"
+        },
+        {
+          "value": "Summer Badge",
+          "trait_type": "Type"
+        },
+        {
+          "value": "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa",
+          "trait_type": "Wallet"
+        }
+      ],
+      "description": "Earned by completing the Seeker Summer Event quests on GameTerminal.",
+      "json_name": "Seeker Summer Badge",
+      "name": "Seeker Summer Badge",
+      "symbol": "SKRBADGE",
+      "token_standard": "NonFungible"
+    }
+  }
+}

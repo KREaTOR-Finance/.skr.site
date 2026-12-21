@@ -38,14 +38,15 @@ interface SignAndSendFeature {
 }
 
 let registered = false;
-/** Register Mobile Wallet Adapter once. On Android Chrome this adds Seed Vault (and other MWA wallets). */
-export function registerMobileWallet() {
+/** Register Mobile Wallet Adapter once. On Android Chrome this adds Seed Vault (and other MWA wallets).
+ *  Meetup pages (devnet test round) pass extraChains=["solana:devnet"]; Passport editing stays mainnet-only. */
+export function registerMobileWallet(extraChains: readonly `solana:${string}`[] = []) {
   if (registered || typeof window === "undefined") return;
   registered = true;
   registerMwa({
     appIdentity: { name: "SKR.site", uri: window.location.origin, icon: "/brand/raven-s.jpg" },
     authorizationCache: createDefaultAuthorizationCache(),
-    chains: [MAINNET],
+    chains: [MAINNET, ...extraChains],
     chainSelector: createDefaultChainSelector(),
     onWalletNotFound: createDefaultWalletNotFoundHandler(),
   });

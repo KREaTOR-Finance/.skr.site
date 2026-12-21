@@ -8,7 +8,7 @@
 .ss button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 .ss a{color:inherit}
 .ss :focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:10px}
-.ss .app{width:100%;max-width:480px;min-height:100dvh;margin:0 auto;background:radial-gradient(120% 50% at 15% 0%,rgba(0,201,167,.10),transparent 60%),var(--bg);display:flex;flex-direction:column}
+.ss .app{width:100%;max-width:480px;min-height:100dvh;margin:0 auto;background:transparent;display:flex;flex-direction:column}
 .ss .display{font-family:var(--font-display);font-style:normal;font-weight:800;letter-spacing:-.035em}
 .ss .mono{font-family:var(--font-mono);font-size:.92em;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .ss .muted{color:var(--muted)}

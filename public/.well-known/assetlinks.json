@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "site.skr.seekerscan",
+      "sha256_cert_fingerprints": [
+        "5A:87:08:93:56:0C:8E:85:77:B0:5A:B5:6E:5A:4C:8F:2F:8D:44:E4:D7:6A:7C:99:33:EA:80:0B:91:D6:93:47"
+      ]
+    }
+  }
+]
