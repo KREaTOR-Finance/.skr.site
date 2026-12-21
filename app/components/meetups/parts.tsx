@@ -5,7 +5,7 @@ import type { Wallet } from "@wallet-standard/base";
 import { create as createQr } from "qrcode";
 import { onWalletsChange } from "@/app/lib/editWallet";
 import { connectMeetupWallet, meetupWallets, prepareMeetupWallets, type MeetupWallet } from "@/app/lib/meetups/wallet";
-import { flyerUrl, joinLabel, linkDomain } from "@/app/lib/meetups/rules";
+import { flyerUrl, joinLabel, linkDomain, whereKindOf } from "@/app/lib/meetups/rules";
 import { walletError } from "@/app/lib/meetups/client";
 import { tick } from "./fx";
 
@@ -258,7 +258,7 @@ export function LeaveLink({ href }: { href: string }) {
   return (
     <>
       <button type="button" className="mx-link" onClick={() => setAsk(true)}>
-        <span className="mono">{domain}</span>
+        <span className="mono">{whereKindOf(href) === "cherry" ? "Cherry room · " + domain : domain}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
       </button>
       {ask ? (

@@ -169,6 +169,8 @@ describe("online meetups: where guests join", () => {
     expect(whereKindOf("https://x.com/i/spaceship")).toBe("x");
     expect(whereKindOf("https://discord.gg/abc")).toBe("discord");
     expect(whereKindOf("https://discord.com/invite/abc")).toBe("discord");
+    expect(whereKindOf("https://chat.cherry.fun/@seekerclub")).toBe("cherry");
+    expect(whereKindOf("https://chat.cherry.fun.evil.example/@seekerclub")).toBe("other");
     expect(whereKindOf("https://lu.ma/abc")).toBe("other");
   });
   it("does not mistake lookalike domains for X or Discord", () => {
@@ -181,6 +183,7 @@ describe("online meetups: where guests join", () => {
     expect(joinLabel("https://x.com/i/spaces/1abc")).toBe("Join the Space");
     expect(joinLabel("https://twitter.com/seeker")).toBe("Join on X");
     expect(joinLabel("https://discord.gg/abc")).toBe("Join on Discord");
+    expect(joinLabel("https://chat.cherry.fun/@seekerclub")).toBe("Join on Cherry");
     expect(joinLabel("https://meet.jit.si/abc")).toBe("Join on meet.jit.si");
   });
   it("uses the first link of an online event, https only", () => {
@@ -205,6 +208,8 @@ describe("online meetups: where guests join", () => {
     expect(whereProblem("x", "https://discord.gg/abc")).toMatch(/x\.com/);
     expect(whereProblem("discord", "https://discord.com/invite/abc")).toBeNull();
     expect(whereProblem("discord", "https://x.com/seeker")).toMatch(/discord/);
+    expect(whereProblem("cherry", "https://chat.cherry.fun/@seekerclub")).toBeNull();
+    expect(whereProblem("cherry", "https://discord.gg/abc")).toMatch(/cherry\.fun/);
     expect(whereProblem("other", "https://anything.example/room")).toBeNull();
     expect(whereProblem("space", "")).toBeNull();
     expect(whereProblem("space", "http://x.com/i/spaces/1")).toBeNull();

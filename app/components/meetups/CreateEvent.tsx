@@ -139,7 +139,7 @@ export default function CreateEvent() {
             )}
             <label><span>About <em>{about.length}/{LIMITS.about}</em></span><textarea value={about} maxLength={LIMITS.about} onChange={(e) => setAbout(e.target.value)} rows={3} /></label>
             {online ? (
-              <label><span>Extra link (optional, https)</span><input value={link2} onChange={(e) => setLink2(e.target.value)} placeholder="https://…" /></label>
+              <label><span>Cherry room or other extra link (optional)</span><input value={link2} onChange={(e) => setLink2(e.target.value)} placeholder="https://chat.cherry.fun/@…" /></label>
             ) : (
               <label><span>Links (optional, https)</span><input value={link1} onChange={(e) => setLink1(e.target.value)} placeholder="https://lu.ma/…" /><input value={link2} onChange={(e) => setLink2(e.target.value)} placeholder="https://…" /></label>
             )}

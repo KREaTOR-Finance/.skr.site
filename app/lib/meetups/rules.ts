@@ -79,7 +79,7 @@ export function linkDomain(url: string): string {
 // The host's "Where" link is stored as the event's first link. The kind is read back from the link itself,
 // so the on-chain record stays the same.
 
-export type WhereKind = "space" | "x" | "discord" | "other";
+export type WhereKind = "space" | "x" | "discord" | "cherry" | "other";
 
 export const WHERE_CHOICES: { kind: WhereKind; label: string; placeholder: string }[] = [
   { kind: "space", label: "X Space", placeholder: "https://x.com/i/spaces/…" },
@@ -90,6 +90,7 @@ export const WHERE_CHOICES: { kind: WhereKind; label: string; placeholder: strin
 
 const X_HOSTS = new Set(["x.com", "twitter.com", "mobile.x.com", "mobile.twitter.com"]);
 const DISCORD_HOSTS = new Set(["discord.gg", "discord.com", "discordapp.com", "ptb.discord.com", "canary.discord.com"]);
+const CHERRY_HOSTS = new Set(["chat.cherry.fun"]);
 
 /** What kind of online place a link leads to, judged only by its real domain and path. */
 export function whereKindOf(url: string): WhereKind {
@@ -103,6 +104,7 @@ export function whereKindOf(url: string): WhereKind {
   const host = u.hostname.toLowerCase().replace(/^www\./, "");
   if (X_HOSTS.has(host)) return /^\/i\/spaces(\/|$)/i.test(u.pathname) ? "space" : "x";
   if (DISCORD_HOSTS.has(host)) return "discord";
+  if (CHERRY_HOSTS.has(host)) return "cherry";
   return "other";
 }
 
@@ -120,6 +122,7 @@ export function onlineWhereLine(e: { online: boolean; links: string[] }): string
   if (k === "space") return "Online · X Space";
   if (k === "x") return "Online · X";
   if (k === "discord") return "Online · Discord";
+  if (k === "cherry") return "Online · Cherry";
   const d = linkDomain(join);
   return d ? "Online · " + d : "Online";
 }
@@ -130,6 +133,7 @@ export function joinLabel(url: string): string {
   if (k === "space") return "Join the Space";
   if (k === "x") return "Join on X";
   if (k === "discord") return "Join on Discord";
+  if (k === "cherry") return "Join on Cherry";
   const d = linkDomain(url);
   return d ? "Join on " + d : "Join online";
 }
@@ -148,6 +152,7 @@ export function whereProblem(kind: WhereKind, raw: string): string | null {
   }
   if (kind === "x" && got !== "x" && got !== "space") return "An X link is on x.com or twitter.com.";
   if (kind === "discord" && got !== "discord") return "A Discord link is on discord.gg or discord.com.";
+  if (kind === "cherry" && got !== "cherry") return "A Cherry room link is on chat.cherry.fun, like https://chat.cherry.fun/@seekerclub.";
   return null;
 }
 
