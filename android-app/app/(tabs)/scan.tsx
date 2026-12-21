@@ -64,7 +64,19 @@ function Card({ card, onAddr }: { card: any; onAddr: (a: string) => void }) {
   const failed = card.status === 'failed'
   return (
     <Panel style={{ padding: 14 }}>
+      {r.memo?.looksLikeScam ? (
+        <View style={{ alignSelf: 'flex-start', marginBottom: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 7, backgroundColor: 'rgba(255,181,71,.1)', borderWidth: 1, borderColor: 'rgba(255,181,71,.45)' }}>
+          <T bold size={12} color={C.warn}>{r.memo.scamLabel}</T>
+        </View>
+      ) : null}
       <Segs segs={r.sentence} onAddr={onAddr} />
+      {r.memo ? (
+        // Memo text is shown as plain, non-selectable-as-link text. It is never tappable and never opened.
+        <View style={{ marginTop: 10, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, backgroundColor: 'rgba(0,0,0,.35)', borderWidth: 1, borderColor: C.line }}>
+          <T muted size={11} style={{ letterSpacing: 1, textTransform: 'uppercase', marginBottom: 3 }}>{r.memo.label}</T>
+          <T mono size={13} color={C.chrome ?? '#e8e8e8'} style={{ lineHeight: 19 }}>{r.memo.text}</T>
+        </View>
+      ) : null}
       {r.bestGuess ? (
         <Pressable onPress={() => setWhy(!why)} style={{ marginTop: 6 }} accessibilityRole="button">
           <Tag text={t('ui.bestGuess').toUpperCase() + (why ? ' ▲' : ' ▼')} />
@@ -78,10 +90,12 @@ function Card({ card, onAddr }: { card: any; onAddr: (a: string) => void }) {
       </View>
       {r.steps.length ? (
         <>
-          <Pressable onPress={() => setSteps(!steps)} style={{ marginTop: 8 }}>
-            <T size={13} color={C.teal}>{t('ui.whatHappened')} {steps ? '▲' : '▼'}</T>
-          </Pressable>
-          {steps ? r.steps.map((s: Seg[], i: number) => <View key={i} style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}><T muted size={13}>{i + 1}.</T><View style={{ flex: 1 }}><Segs segs={s} onAddr={onAddr} size={13} /></View></View>) : null}
+          {card.kind !== 'memo' ? (
+            <Pressable onPress={() => setSteps(!steps)} style={{ marginTop: 8 }}>
+              <T size={13} color={C.teal}>{t('ui.whatHappened')} {steps ? '▲' : '▼'}</T>
+            </Pressable>
+          ) : null}
+          {steps || card.kind === 'memo' ? r.steps.map((s: Seg[], i: number) => <View key={i} style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}><T muted size={13}>{i + 1}.</T><View style={{ flex: 1 }}><Segs segs={s} onAddr={onAddr} size={13} /></View></View>) : null}
         </>
       ) : null}
       <View style={{ marginTop: 8 }}>

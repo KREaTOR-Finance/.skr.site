@@ -143,6 +143,15 @@ export default {
   "bg.nft_unclear": "An NFT moved together with other tokens, and we couldn't tell exactly what kind of trade it was.",
   "bg.nft_action_unknown": "This used {venue}, but we couldn't read exactly what it did.",
 
+  // Memo-only transactions
+  "memo.unsolicited": "Someone else sent this so it would show up in your history. This transaction can't move your funds. Don't open the link.",
+  "memo.no_change": "No funds moved and no token permissions changed. The only thing this transaction did was write a memo.",
+  "memo.check_solscan": "Check View on Solscan to see what else changed.",
+  "memo.pattern_note": "This warning looks for patterns. It can miss scams or flag harmless memos. The page a link opens can still drain a wallet if you sign there.",
+  "memo.label": "Memo",
+  "memo.looksLikeScam": "Looks like a scam",
+  "bg.memo_pattern": "The memo uses words like recovery, claim or airdrop next to a link, which is a common scam pattern. That is a pattern match, not a confirmed scam.",
+
   // UI chrome
   "ui.bestGuess": "Best guess",
   "ui.whatHappened": "What happened",

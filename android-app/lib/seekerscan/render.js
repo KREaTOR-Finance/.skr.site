@@ -89,5 +89,7 @@ export function renderCard(card, { names } = {}) {
     sentence: renderLine(card.sentence, { you: card.you, names, bestGuessPart: part }),
     steps: card.steps.map((s) => renderLine(s, { you: card.you, names })),
     bestGuess: card.bestGuess ? renderLine(card.bestGuess, { names }) : null,
+    // Memo text is returned as-is (already cleaned) so each UI shows it as plain text, never as a link.
+    memo: card.memo && card.memo.text ? { text: card.memo.text, label: t("memo.label"), unsolicited: !!card.memo.unsolicited, looksLikeScam: !!card.memo.looksLikeScam, scamLabel: t("memo.looksLikeScam") } : null,
   };
 }
