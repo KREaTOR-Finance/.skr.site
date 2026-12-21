@@ -176,3 +176,8 @@
 .mx-sheet-fees b{font-size:14px}
 .mx-fee-total{border-top:1px solid rgba(0,201,167,.3);padding-top:6px;margin-top:2px}
 .mx-testing{margin:8px 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(232,196,90,.45);color:#e8d7a2;font-size:13px;line-height:1.45}
+
+.mx .mx-share{margin:12px 0 16px;padding:12px 14px;border:1px solid var(--border);border-radius:16px;background:rgba(10,10,10,.45)}
+.mx .mx-share-label{margin:0 0 6px;font-size:13px;color:var(--teal,#00c9a7);font-weight:700}
+.mx .mx-share-url{margin:0 0 8px;overflow-wrap:anywhere;font-size:13px;color:var(--chrome-light,#e8e8e8)}
+.mx .mx-share-actions{display:flex;gap:8px;margin-top:8px}

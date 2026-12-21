@@ -35,6 +35,10 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
   const [lastTx, setLastTx] = useState<string | null>(null);
   const [door, setDoor] = useState<{ doorKey: string; onlineCode: string } | null>(null);
   const { wallet, start, picker, error: wErr } = useMeetupWallet();
+  const [shareUrl, setShareUrl] = useState("");
+  useEffect(() => {
+    setShareUrl(eventLink(label, slug));
+  }, [label, slug]);
 
   const addr = wallet?.address ?? null;
   useEffect(() => {
@@ -142,6 +146,16 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
     }
   };
 
+  const copyShare = async () => {
+    const url = eventLink(label, slug);
+    try {
+      await navigator.clipboard.writeText(url);
+      setMsg("Link copied. Post this link, not the X Space link.");
+    } catch {
+      setMsg("Couldn't copy. Select the link and copy it.");
+    }
+  };
+
   const e = d?.event;
   const me = d?.me;
   const open = e ? checkInOpen(e.starts, e.ends, nowSec) : false;
@@ -175,6 +189,14 @@ export default function EventPage({ label, slug, initialCode = "" }: { label: st
                 <a className="mx-openapp" href={appLink}>Open in app</a>
               </div>
               <TestingNote />
+              <div className="mx-share">
+                <p className="mx-share-label">Link to share</p>
+                <p className="mx-share-url mono">{shareUrl || `/${label}/${slug}`}</p>
+                <p className="note">Post this link on X. Guests land here on SKR.site, then use Join to open the Space.</p>
+                <div className="mx-share-actions">
+                  <button type="button" className="chip" onClick={copyShare}>Copy</button>
+                  </div>
+              </div>
               {d.hidden ? <p className="mx-warn">This event was hidden after a report.</p> : null}
               <Poster title={e.title} label={e.label} starts={e.starts} ends={e.ends} place={e.place} online={e.online} flyer={e.flyer} cap={e.cap} />
               <h1 className="mx-title display">{e.title}</h1>
