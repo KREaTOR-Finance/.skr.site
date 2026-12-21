@@ -106,3 +106,12 @@
 .ss fx-n,.ss fx-o{display:inline-block;backface-visibility:hidden}
 .ss fx-o{position:absolute;left:0;top:0}
 @media (prefers-reduced-motion:reduce){.ss fx-o{display:none}}
+
+/* Memo-spam warning */
+.ss .card.memo .type{background:rgba(255,181,71,.1);border-color:rgba(255,181,71,.5);color:#ffb547}
+.ss .memo-flag{display:inline-block;margin:0 0 6px;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:700;color:#ffb547;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.45)}
+.ss .memo-box{margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--border)}
+.ss .memo-box small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.ss .memo-text{margin:0;font-family:var(--font-mono);font-size:13px;line-height:1.5;color:var(--chrome-light);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.ss .memo-steps{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--muted)}
+.ss .memo-steps li+li{margin-top:4px}
