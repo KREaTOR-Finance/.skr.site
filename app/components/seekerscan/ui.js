@@ -22,6 +22,7 @@ const ICONS = {
   unstake: '<path d="M12 21V9M7 14l5-5 5 5M5 4h14"/>',
   nft: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m4 16 5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/>',
   failed: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+  memo: '<path d="M12 3 2.5 20h19z"/><path d="M12 9v5M12 17h.01"/>',
   unknown: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/>',
   other: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
   burn: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.2 1.7 2.7C10.5 8.7 10.8 5.8 12 3z"/>',
@@ -64,13 +65,20 @@ function cardHtml(card) {
   return `<article class="panel card ${esc(card.kind)}">
     <div class="type" aria-hidden="true">${icon(card.kind)}</div>
     <div>
+      ${r.memo?.looksLikeScam ? `<p class="memo-flag">${esc(r.memo.scamLabel)}</p>` : ""}
       <p class="sentence">${segHtml(r.sentence)}</p>
+      ${r.memo ? memoHtml(r.memo) : ""}
       ${r.bestGuess ? `<button class="bg-tag" data-why aria-expanded="false">${esc(t("ui.bestGuess"))}</button><div class="bg-why" hidden>${segHtml(r.bestGuess)}</div>` : ""}
       <div class="meta"><span class="dot${failed ? " bad" : ""}" title="${esc(t(failed ? "ui.failed" : "ui.success"))}"></span><span>${esc(t(failed ? "ui.failed" : "ui.success"))}</span><i>·</i><span>${esc(timeLabel(card.timestamp))}</span><i>·</i><span class="mono">${esc(fee)} SOL</span> ${esc(t("ui.fee"))}</div>
-      ${steps ? `<details><summary>${esc(t("ui.whatHappened"))}</summary><ol>${steps}</ol></details>` : ""}
+      ${steps && card.kind === "memo" ? `<ul class="memo-steps">${steps}</ul>` : steps ? `<details><summary>${esc(t("ui.whatHappened"))}</summary><ol>${steps}</ol></details>` : ""}
       <a class="solscan" href="${esc(card.solscanUrl)}" target="_blank" rel="noopener">${extIcon}${esc(t("ui.viewOnSolscan"))}</a>
     </div>
   </article>`;
+}
+
+// Memo text is shown as plain text only. esc() turns any HTML into characters, and nothing here makes a link.
+function memoHtml(memo) {
+  return `<div class="memo-box"><small>${esc(memo.label)}</small><p class="memo-text">${esc(memo.text)}</p></div>`;
 }
 
 function friendly(e) {
@@ -91,8 +99,8 @@ function errorState(msg) {
 function home() {
   $("#ss-q").value = "";
   main.innerHTML = `<section class="hero">
-    <h1 class="display">Every transaction, in plain words.</h1>
-    <p>Paste a wallet, a transaction or a .skr name. SeekerScan reads it from Solana and tells you what happened.</p>
+    <h1 class="display">SeekerScan</h1>
+    <p>Explains a wallet, a transaction, or a .skr name in plain words.</p>
     <div class="chips">
       <button class="chip" data-q="${SAMPLE_NAME}">${SAMPLE_NAME}</button>
       <button class="chip" data-q="uGujZcby6SeccpSXnHfujHjUVZYeUUDdAdQ89se2KPR8N1NjdHFGXPd16sVqJy34VdYidrGMPzzwFfaXczUSUZ4">A Solana Mobile burn</button>
@@ -212,7 +220,7 @@ async function txView(signature) {
     await enrichTokens([tx]);
     const viewer = pickPerspective(tx);
     const draw = () => {
-      const card = explainTransaction(tx, { viewer });
+      const card = explainTransaction(tx, { viewer, signatureOnly: true });
       main.innerHTML = `<p class="seen">Told from the point of view of <span class="addr mono" data-addr="${esc(viewer)}">${esc(names[viewer] || shortAddress(viewer))}</span>, who signed it.</p>${cardHtml(card)}`;
       wireCards(main);
       return card;

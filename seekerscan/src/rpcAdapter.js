@@ -9,7 +9,9 @@ function keyOf(k) {
 
 function convertIx(ix) {
   const out = { programId: ix.programId, accounts: ix.accounts || [], data: ix.data || "" };
-  if (ix.parsed) out._parsed = { program: ix.program, type: ix.parsed.type, info: ix.parsed.info || {} };
+  if (ix.parsed && typeof ix.parsed === "object") out._parsed = { program: ix.program, type: ix.parsed.type, info: ix.parsed.info || {} };
+  // The RPC returns a memo instruction's text as a plain string in "parsed". Keep it so SeekerScan can show it.
+  else if (typeof ix.parsed === "string" && ix.program === "spl-memo") out._memo = ix.parsed;
   return out;
 }
 

@@ -8,7 +8,9 @@ import AppNav from "../seekerscan/AppNav";
 import Foot from "../seekerscan/Foot";
 import PassportTutorial from "./PassportTutorial";
 import EditPassport from "./EditPassport";
+import StampsSection from "./StampsSection";
 import StakingPanel from "../eco/StakingPanel";
+import { TestingNote } from "../meetups/parts";
 
 export default function Passport() {
   const root = useRef<HTMLDivElement>(null);
@@ -33,11 +35,12 @@ export default function Passport() {
           <button type="submit" className="go">Show</button>
         </form>
         <main>
+          <TestingNote />
           <div className="pp-heading">
             <h1 className="pp-title display">Your Seeker Passport</h1>
             <PassportTutorial />
           </div>
-          <p className="pp-lede">A card made only from what Solana says about a wallet: its .skr name, the Seeker check and its SKR. Drag it to spin, tap it to flip. Stamps and trophies are earned only, from on-chain facts.</p>
+          <p className="pp-lede">Your on-chain ID. Stamps and trophies are earned.</p>
           <div className="pp-stage" id="pp-stage" />
           <div className="pp-tools">
             <div className="pp-color-wrap">
@@ -55,6 +58,7 @@ export default function Passport() {
             <div className="pp-trophy-chips" id="pp-trophy-chips" role="group" aria-label="Earned trophies" />
             <p className="note" id="pp-trophy-desc" />
           </div>
+          <StampsSection />
           <p className="note" id="pp-gl-tip" hidden>This device isn&apos;t showing the 3D card, so you&apos;re seeing a flat version. Flip the card to see the back. You can still read every fact.</p>
           <p className="note" id="pp-status">Type a .skr name above to make a card. Browsing is read-only: nothing to connect, nothing to sign.</p>
           <div id="pp-pic-tip" />
