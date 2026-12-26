@@ -32,6 +32,7 @@ export default function Passport() {
           <input id="pp-q" type="search" spellCheck={false} autoCapitalize="off" placeholder="Your name.skr or wallet" aria-label="Your .skr name or wallet address" />
           <button type="submit" className="go">Show</button>
         </form>
+        <div id="pp-saved" />
         <main>
           <div className="pp-heading">
             <h1 className="pp-title display">Your Seeker Passport</h1>

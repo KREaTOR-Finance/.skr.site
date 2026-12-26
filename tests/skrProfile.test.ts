@@ -9,7 +9,7 @@ describe("skr profile display", () => {
   });
 
   it("shortens wallets for the card", () => {
-    expect(shortenWallet("FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa")).toBe("FdTQ…wcFa");
+    expect(shortenWallet("6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj")).toBe("6ncg…QzPj");
   });
 
   it("always lists liquid, staked, yield, unstaking, and guardian", () => {

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const OWNER = "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa";
+const OWNER = "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj";
 const SGT_WALLET = "7rpgivEYjebKAAmumP3AMta78N9L7oBaiuAHrY4a3csQ";
 
 const mocks = vi.hoisted(() => ({
@@ -60,12 +60,12 @@ describe("Seeker Genesis Token check", () => {
 describe("official skr-domain resolution", () => {
   it("returns the owner of a claimed name with no picture", async () => {
     mocks.resolve.mockResolvedValue({ owner: OWNER, nameAccount: "x", expiresAt: null });
-    const r = await resolveSkrDomain("moneysauce.skr");
+    const r = await resolveSkrDomain("alice.skr");
     expect(r.status).toBe("published");
     expect(r.owner).toBe(OWNER);
     expect(r.expiresAt).toBeNull();
     expect(r.pictureStatus).toBe("missing");
-    expect(mocks.resolve).toHaveBeenCalledWith({}, "moneysauce");
+    expect(mocks.resolve).toHaveBeenCalledWith({}, "alice");
   });
 
   it("treats a name the package cannot find (unregistered or expired) as unclaimed", async () => {

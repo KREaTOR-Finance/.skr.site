@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+
 import { BackHandler, Pressable, Text, View } from 'react-native'
-import { router, useLocalSearchParams } from 'expo-router'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { api, friendly } from '@/lib/api'
 import { solscanAcct } from '@/lib/format'
 import { C, F } from '@/lib/theme'
@@ -11,11 +12,11 @@ import { explainTransaction, pickPerspective } from '@/lib/seekerscan/explain'
 import { renderCard, t } from '@/lib/seekerscan/render'
 import { formatRaw, shortAddress } from '@/lib/seekerscan/format'
 import { rememberMetadataSymbol, tokenInfo } from '@/lib/seekerscan/tokens'
+import { clearSavedSearches, getSavedSearches, onSavedSearches, rememberSearch, savedLabel } from '@/lib/savedSearches'
 
 type Seg = { text: string; mono?: boolean; uncertain?: boolean; address?: string; link?: boolean; named?: boolean }
 type View_ = { kind: 'home' } | { kind: 'wallet'; address: string; name?: string } | { kind: 'tx'; sig: string }
 
-const SAMPLE_NAME = 'moneysauce.skr'
 const SAMPLE_BURN = 'uGujZcby6SeccpSXnHfujHjUVZYeUUDdAdQ89se2KPR8N1NjdHFGXPd16sVqJy34VdYidrGMPzzwFfaXczUSUZ4'
 const names: Record<string, string | null> = {}
 
@@ -259,6 +260,7 @@ export default function SeekerScan() {
   const [stack, setStack] = useState<View_[]>([{ kind: 'home' }])
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState<string[]>([])
   const scroll = useRef<any>(null)
   const view = stack[stack.length - 1]
   const push = (v: View_) => {
@@ -271,6 +273,8 @@ export default function SeekerScan() {
     const d: any = detectQuery(raw)
     if (d.kind === 'empty') return
     if (d.kind === 'invalid') return setErr("That isn't a wallet address, a transaction signature or a .skr name.")
+    // Remember searched wallets and .skr names on this device (not transaction signatures).
+    if (d.kind === 'wallet' || d.kind === 'skr') rememberSearch(d.kind === 'skr' ? d.name : d.address).then(setSaved)
     if (d.kind === 'wallet') return push({ kind: 'wallet', address: d.address })
     if (d.kind === 'signature') return push({ kind: 'tx', sig: d.signature })
     setBusy(true)
@@ -306,6 +310,13 @@ export default function SeekerScan() {
     return () => sub.remove()
   }, [stack.length])
 
+  useEffect(() => onSavedSearches(setSaved), [])
+  useFocusEffect(
+    useCallback(() => {
+      getSavedSearches().then(setSaved)
+    }, []),
+  )
+
   const onAddr = (a: string) => push({ kind: 'wallet', address: a })
   return (
     <Screen scrollRef={scroll} title={view.kind === 'home' ? 'Every transaction, in plain words.' : undefined}>
@@ -320,8 +331,11 @@ export default function SeekerScan() {
       {view.kind === 'home' ? (
         <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-            <Chip label={SAMPLE_NAME} onPress={() => { setQ(SAMPLE_NAME); go(SAMPLE_NAME) }} />
+            {saved.map((v) => (
+              <Chip key={v} label={savedLabel(v)} onPress={() => { setQ(v); go(v) }} />
+            ))}
             <Chip label="A Solana Mobile burn" onPress={() => { setQ(SAMPLE_BURN); go(SAMPLE_BURN) }} />
+            {saved.length ? <Chip label="Clear" cue={null} onPress={() => clearSavedSearches()} /> : null}
           </View>
           <Panel style={{ marginTop: 8 }}>
             <T bold>Where explanations come from</T>

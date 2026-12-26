@@ -104,3 +104,11 @@
 .ss .info p a,.ss .info li a{padding:12px 0}
 .ss .ss-foot .ss-credit{flex-basis:100%;margin:0;font-size:12px;color:#8f8f8f;line-height:1.4}
 .ss .ss-foot .ss-credit a{min-height:44px;padding:0 2px;color:#bdbdbd;text-decoration:underline;text-underline-offset:2px}
+
+/* Recent searches saved in this browser (skr_saved_addresses cookie). */
+.ss .saved-chips{align-items:center;margin:0 0 10px}
+.ss .saved-chips .saved-label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#8a8f8d);margin-right:2px}
+.ss .saved-chips .chip.saved{font-family:var(--mono,"JetBrains Mono",monospace);font-weight:500}
+.ss .saved-chips .saved-clear{background:transparent;border-style:dashed;color:var(--muted,#8a8f8d);font-weight:500}
+.ss #pp-saved:empty{display:none}
+.ss #pp-saved{margin:-4px 0 6px}

@@ -13,9 +13,9 @@ import { checkPrepared, diffChanges, fieldError, labelOf, sol, walletMessage, ty
 const owner = Keypair.generate().publicKey;
 const B64 = (ixs: TransactionInstruction[], payer = owner) =>
   Buffer.from(new VersionedTransaction(new TransactionMessage({ payerKey: payer, recentBlockhash: "11111111111111111111111111111111", instructions: ixs }).compileToV0Message()).serialize()).toString("base64");
-const goodIxs = [...computeBudgetIxs(80_000), createRecordIx(owner, "moneysauce", "Twitter", 64), updateRecordIx(owner, "moneysauce", "Twitter", "skrsite", 64)];
+const goodIxs = [...computeBudgetIxs(80_000), createRecordIx(owner, "alice", "Twitter", 64), updateRecordIx(owner, "alice", "Twitter", "skrsite", 64)];
 const prepared = (over: Partial<PrepareResult> = {}): PrepareResult => ({
-  domain: "moneysauce.skr",
+  domain: "alice.skr",
   transaction: B64(goodIxs),
   writes: [{ record: "Twitter", label: "X (Twitter)", to: "skrsite", create: true }],
   rentLamports: 1_336_320,
@@ -40,25 +40,25 @@ describe("browser-side edit checks", () => {
     expect(fieldError("Twitter", {}, { Twitter: "skrsite" })).toBeNull();
   });
   it("normalizes names and formats SOL without inventing digits", () => {
-    expect(labelOf("MoneySauce.skr")).toBe("moneysauce");
+    expect(labelOf("Alice.skr")).toBe("alice");
     expect(sol(1_342_920)).toBe("0.00134292");
     expect(sol(0)).toBe("0");
   });
   it("accepts a guarded transaction that matches the summary", () => {
-    expect(checkPrepared(prepared(), owner.toBase58(), "moneysauce.skr")).toBeInstanceOf(VersionedTransaction);
+    expect(checkPrepared(prepared(), owner.toBase58(), "alice.skr")).toBeInstanceOf(VersionedTransaction);
   });
   it("refuses a summary that doesn't match the bytes", () => {
-    expect(() => checkPrepared(prepared({ writes: [{ record: "Twitter", label: "X", to: "other", create: true }] }), owner.toBase58(), "moneysauce")).toThrow(/didn't match/);
+    expect(() => checkPrepared(prepared({ writes: [{ record: "Twitter", label: "X", to: "other", create: true }] }), owner.toBase58(), "alice")).toThrow(/didn't match/);
   });
   it("refuses a SOL transfer hidden in the transaction", () => {
     const steal = SystemProgram.transfer({ fromPubkey: owner, toPubkey: Keypair.generate().publicKey, lamports: 1 });
-    expect(() => checkPrepared(prepared({ transaction: B64([...goodIxs, steal]) }), owner.toBase58(), "moneysauce")).toThrow();
+    expect(() => checkPrepared(prepared({ transaction: B64([...goodIxs, steal]) }), owner.toBase58(), "alice")).toThrow();
   });
   it("refuses another name, another owner, a bad total and garbage bytes", () => {
     expect(() => checkPrepared(prepared(), owner.toBase58(), "raven")).toThrow();
-    expect(() => checkPrepared(prepared(), Keypair.generate().publicKey.toBase58(), "moneysauce")).toThrow();
-    expect(() => checkPrepared(prepared({ totalLamports: 9 }), owner.toBase58(), "moneysauce")).toThrow(/add up/);
-    expect(() => checkPrepared(prepared({ transaction: "AAAA" }), owner.toBase58(), "moneysauce")).toThrow(/couldn't be read/);
+    expect(() => checkPrepared(prepared(), Keypair.generate().publicKey.toBase58(), "alice")).toThrow();
+    expect(() => checkPrepared(prepared({ totalLamports: 9 }), owner.toBase58(), "alice")).toThrow(/add up/);
+    expect(() => checkPrepared(prepared({ transaction: "AAAA" }), owner.toBase58(), "alice")).toThrow(/couldn't be read/);
   });
   it("explains wallet errors in plain words", () => {
     expect(walletMessage(new Error("User rejected the request"))).toMatch(/cancelled/);
@@ -86,7 +86,7 @@ describe("wallet list (Wallet Standard + Mobile Wallet Adapter)", () => {
 describe("editor UI", () => {
   it("starts read-only with an Edit button and no AllDomains directions", async () => {
     const { default: EditPassport } = await import("../app/components/passport/EditPassport");
-    const html = renderToStaticMarkup(createElement(EditPassport, { domain: "moneysauce.skr" }));
+    const html = renderToStaticMarkup(createElement(EditPassport, { domain: "alice.skr" }));
     expect(html).toContain("Edit this Passport</button>");
     expect(html).toMatch(/Browsing stays read-only/);
     expect(html).toMatch(/never moves funds/);
@@ -101,7 +101,7 @@ describe("editor UI", () => {
   });
   it("shows every change and the exact deposit, fee and total", async () => {
     const { ReviewSummary } = await import("../app/components/passport/EditPassport");
-    const html = renderToStaticMarkup(createElement(ReviewSummary, { p: prepared(), name: "moneysauce.skr" }));
+    const html = renderToStaticMarkup(createElement(ReviewSummary, { p: prepared(), name: "alice.skr" }));
     expect(html).toContain("X (Twitter) · new record");
     expect(html).toContain("to: skrsite");
     expect(html).toContain("0.00133632 SOL");
@@ -166,16 +166,16 @@ describe("edit API routes", () => {
   it("prepare returns the dry-run summary and passes the input through", async () => {
     const { POST } = await import("../app/api/passport/edit/prepare/route");
     prepareMock.mockResolvedValue(prepared());
-    const res = await POST(req("https://www.skr.site/api/passport/edit/prepare", JSON.stringify({ name: "moneysauce.skr", wallet: owner.toBase58(), changes: [{ record: "Twitter", value: "skrsite" }] })));
+    const res = await POST(req("https://www.skr.site/api/passport/edit/prepare", JSON.stringify({ name: "alice.skr", wallet: owner.toBase58(), changes: [{ record: "Twitter", value: "skrsite" }] })));
     expect(res.status).toBe(200);
     expect((await res.json()).totalLamports).toBe(1_342_920);
-    expect(prepareMock).toHaveBeenCalledWith({ name: "moneysauce.skr", wallet: owner.toBase58(), changes: [{ record: "Twitter", value: "skrsite" }] });
+    expect(prepareMock).toHaveBeenCalledWith({ name: "alice.skr", wallet: owner.toBase58(), changes: [{ record: "Twitter", value: "skrsite" }] });
   });
   it("prepare maps bad JSON, owner errors and guard refusals", async () => {
     const { POST } = await import("../app/api/passport/edit/prepare/route");
     const server = await import("@/app/lib/passportEdit/server");
     expect((await POST(req("https://www.skr.site/x", "{"))).status).toBe(400);
-    prepareMock.mockRejectedValue(new server.EditError("This wallet doesn't own moneysauce.skr.", 403));
+    prepareMock.mockRejectedValue(new server.EditError("This wallet doesn't own alice.skr.", 403));
     const r1 = await POST(req("https://www.skr.site/x", "{}"));
     expect(r1.status).toBe(403);
     expect((await r1.json()).error).toMatch(/doesn't own/);
@@ -187,7 +187,7 @@ describe("edit API routes", () => {
   it("send relays only through the guarded server path", async () => {
     const { POST } = await import("../app/api/passport/edit/send/route");
     relayMock.mockResolvedValue("5sig");
-    const res = await POST(req("https://www.skr.site/x", JSON.stringify({ name: "moneysauce.skr", wallet: "w", transaction: "AA" })));
+    const res = await POST(req("https://www.skr.site/x", JSON.stringify({ name: "alice.skr", wallet: "w", transaction: "AA" })));
     expect(await res.json()).toEqual({ signature: "5sig" });
     const server = await import("@/app/lib/passportEdit/server");
     relayMock.mockRejectedValue(new server.GuardError("extra signer"));

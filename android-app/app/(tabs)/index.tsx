@@ -13,8 +13,20 @@ import { Tutorial } from '@/components/tutorial'
 import { CARD_COLORS, PassportCard } from '@/components/passport-card'
 import { StampsGrid } from '@/components/meetups/stamps-grid'
 import { meetupsOn, onMeetupPref } from '@/lib/meetups/prefs'
+import { clearSavedSearches, getSavedSearches, onSavedSearches, rememberSearch, savedLabel } from '@/lib/savedSearches'
 
-const SAMPLE = 'moneysauce.skr'
+function SavedChips({ list, onPick, onClear }: { list: string[]; onPick: (v: string) => void; onClear: () => void }) {
+  if (!list.length) return null
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }} accessibilityLabel="Your recent searches">
+      <T muted size={12} style={{ marginRight: 8, marginBottom: 8 }}>Recent</T>
+      {list.map((v) => (
+        <Chip key={v} label={savedLabel(v)} onPress={() => onPick(v)} />
+      ))}
+      <Chip label="Clear" cue={null} onPress={onClear} />
+    </View>
+  )
+}
 
 function Tiles() {
   const tile = { flex: 1, backgroundColor: C.panel, borderRadius: 14, borderWidth: 1, borderColor: C.line, padding: 14, gap: 4 } as const
@@ -54,6 +66,7 @@ export default function Passport() {
   const [replay, setReplay] = useState(0)
   const [picStatus, setPicStatus] = useState<'ok' | 'broken' | 'none'>('ok')
   const [sample, setSample] = useState(false)
+  const [saved, setSaved] = useState<string[]>([])
   const [focused, setFocused] = useState(true)
   const [cardVisible, setCardVisible] = useState(true)
   const [meet, setMeet] = useState(meetupsOn())
@@ -86,9 +99,10 @@ export default function Passport() {
   }, [])
 
   const submit = useCallback(
-    async (raw: string, isSample = false) => {
+    async (raw: string, isSample = false, remember = true) => {
       const input = raw.trim()
       if (!input) return
+      if (remember) rememberSearch(input).then(setSaved)
       setSample(isSample)
       setErr(null)
       // A new search replaces the old card, so an error never sits above someone else's Passport.
@@ -124,13 +138,17 @@ export default function Passport() {
   useEffect(() => {
     store.color().then(setColor)
     store.wallet().then(setMyWallet)
+    getSavedSearches().then(setSaved)
+    // Fresh install: no auto-loaded card. Otherwise reopen the last Passport searched on this device,
+    // or the connected wallet's Passport if nothing was searched yet.
     if (!params.name)
-      store.lastName().then((n) => {
-        if (n) submit(n)
-        else submit(SAMPLE, true)
+      Promise.all([store.lastName(), store.wallet()]).then(([n, w]) => {
+        if (n) submit(n, false, false)
+        else if (w) submit(w, false, false)
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  useEffect(() => onSavedSearches(setSaved), [])
   useEffect(() => {
     if (params.name) submit(params.name)
   }, [params.name, params.refresh, submit])
@@ -141,6 +159,22 @@ export default function Passport() {
       return () => setFocused(false)
     }, []),
   )
+
+  const connectMine = async () => {
+    setEditMsg(null)
+    setConnecting(true)
+    try {
+      const address = await connectWallet()
+      await store.setWallet(address)
+      setMyWallet(address)
+      setQ(address)
+      submit(address)
+    } catch (e) {
+      setEditMsg(walletMessage(e))
+    } finally {
+      setConnecting(false)
+    }
+  }
 
   const owner = view?.owner
   const isMine = !!owner && myWallet === owner
@@ -186,12 +220,14 @@ export default function Passport() {
       <T size={12.5} color={C.warn} style={{ marginBottom: 10 }}>Testing phase. Meetup records are on Solana devnet, and a devnet reset can wipe those records and their stamps.</T>
       <SearchBar value={q} onChange={setQ} onSubmit={() => submit(q)} placeholder="Your name.skr or wallet" busy={loading} />
       {err ? <ErrorState message={err} onRetry={name ? () => load(name) : undefined} /> : null}
+      <SavedChips list={saved} onPick={(v) => { setQ(v); submit(v) }} onClear={() => { clearSavedSearches(); store.setLastName('') }} />
       {!name && !err && !loading ? (
         <Panel>
-          <T muted>Type a .skr name to see its Passport.</T>
-          <View style={{ flexDirection: 'row', marginTop: 10 }}>
-            <Chip label={`Try ${SAMPLE}`} onPress={() => submit(SAMPLE, true)} />
-          </View>
+          <T muted>Connect your Seeker wallet, or search any .skr name or wallet address above, to see a Passport.</T>
+          {!myWallet ? (
+            <Btn kind="ghost" title="Connect wallet" busy={connecting} onPress={connectMine} style={{ marginTop: 12 }} />
+          ) : null}
+          {editMsg && !name ? <T size={13} color={C.warn} style={{ marginTop: 10 }}>{editMsg}</T> : null}
         </Panel>
       ) : null}
       {loading ? <Panel><Skeleton lines={4} /></Panel> : null}
