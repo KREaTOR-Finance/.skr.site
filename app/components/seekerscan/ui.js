@@ -220,7 +220,7 @@ async function txView(signature) {
     await enrichTokens([tx]);
     const viewer = pickPerspective(tx);
     const draw = () => {
-      const card = explainTransaction(tx, { viewer });
+      const card = explainTransaction(tx, { viewer, signatureOnly: true });
       main.innerHTML = `<p class="seen">Told from the point of view of <span class="addr mono" data-addr="${esc(viewer)}">${esc(names[viewer] || shortAddress(viewer))}</span>, who signed it.</p>${cardHtml(card)}`;
       wireCards(main);
       return card;

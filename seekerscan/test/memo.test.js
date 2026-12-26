@@ -69,8 +69,67 @@ test("the sender who signed it is not warned as unsolicited", () => {
   assert.doesNotMatch(say(card), /Someone else sent this/);
 });
 
-test("a bare signature search is told from the sender's view, so it is not warned", () => {
+test("a bare signature search is told from the sender's view", () => {
   assert.equal(pickPerspective(example()), SENDER);
+});
+
+test("a bare signature search of the example memo spam shows the warning, worded without 'your history'", () => {
+  const tx = example();
+  const card = explainTransaction(tx, { viewer: pickPerspective(tx), signatureOnly: true });
+  assert.equal(card.kind, "memo");
+  assert.equal(card.memo.unsolicited, true);
+  assert.equal(card.memo.signatureOnly, true);
+  assert.equal(card.memo.attachedCount, 27);
+  const text = say(card);
+  assert.equal(text, "The sender attached 27 other wallets that did not sign, so this memo would show up in their histories. This transaction can't move their funds. Don't open the link.");
+  assert.doesNotMatch(text, /your history|you did not sign|didn't sign/i);
+  assert.equal(card.memo.looksLikeScam, true);
+  assert.equal(card.isBestGuess, true);
+  const r = renderCard(card);
+  assert.equal(r.memo.text, MEMO);
+  assert.equal(r.memo.scamLabel, "Looks like a scam");
+  const steps = card.steps.map((s) => renderPlain(s));
+  assert.match(steps[0], /^No funds moved and no token permissions changed/);
+  assert.match(steps[1], /can miss scams or flag harmless memos/);
+  assert.equal(card.solscanUrl, "https://solscan.io/tx/" + SIG);
+});
+
+test("a bare signature search of a self-only memo (no other wallets attached) is not warned", () => {
+  const tx = memoTx({ text: "claim your airdrop at https://example.com/claim", signer: VIEWED });
+  tx.accountData = [{ account: VIEWED, nativeBalanceChange: -5000, tokenBalanceChanges: [] }];
+  const card = explainTransaction(tx, { viewer: pickPerspective(tx), signatureOnly: true });
+  assert.notEqual(card.kind, "memo");
+  assert.equal(card.memo.unsolicited, false);
+});
+
+test("a bare signature search of a memo blast without a link is not warned", () => {
+  const card = explainTransaction(memoTx({ text: "gm everyone" }), { signatureOnly: true });
+  assert.notEqual(card.kind, "memo");
+});
+
+test("a bare signature search does not count the memo program as an attached wallet", () => {
+  const tx = memoTx({ text: MEMO });
+  tx.accountData = [
+    { account: SENDER, nativeBalanceChange: -5000, tokenBalanceChanges: [] },
+    { account: "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr", nativeBalanceChange: 0, tokenBalanceChanges: [] },
+    { account: "ComputeBudget111111111111111111111111111111", nativeBalanceChange: 0, tokenBalanceChanges: [] },
+  ];
+  const card = explainTransaction(tx, { signatureOnly: true });
+  assert.notEqual(card.kind, "memo");
+});
+
+test("wallet searches keep their behavior: targeted wallet warns, sender wallet does not", () => {
+  const tx = example();
+  assert.equal(explainTransaction(tx, { viewer: VIEWED }).kind, "memo");
+  assert.notEqual(explainTransaction(tx, { viewer: SENDER }).kind, "memo");
+  assert.equal(explainTransaction(tx, { viewer: SENDER }).memo.unsolicited, false);
+});
+
+test("the signature views on web and Android ask for the signature-only explanation", () => {
+  for (const f of ["../../app/components/seekerscan/ui.js", "../web/main.js"]) {
+    const src = fs.readFileSync(new URL(f, import.meta.url), "utf8");
+    assert.match(src, /explainTransaction\(tx, \{ viewer, signatureOnly: true \}\)/);
+  }
 });
 
 test("a memo the viewer signed is not treated as someone else's spam", () => {

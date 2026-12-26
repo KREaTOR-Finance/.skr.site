@@ -97,3 +97,29 @@ export function signersOf(tx) {
   if (Array.isArray(tx._signers) && tx._signers.length) return tx._signers;
   return tx.feePayer ? [tx.feePayer] : [];
 }
+
+// Accounts that are programs or chain plumbing, never a wallet someone could target.
+const NON_WALLET = new Set([
+  ...MEMO_PROGRAMS,
+  ...MEMO_COMPANIONS,
+  "11111111111111111111111111111111",
+  "AddressLookupTab1e1111111111111111111111111",
+  "Ed25519SigVerify111111111111111111111111111",
+  "KeccakSecp256k11111111111111111111111111111",
+]);
+
+// Wallets attached to the transaction that did not sign it: the memo-spam blast pattern, where a sender
+// lists other wallets read-only so the memo shows up in their histories.
+export function attachedWallets(tx) {
+  const signers = new Set(signersOf(tx));
+  const programs = new Set(NON_WALLET);
+  const walk = (ixs) => {
+    for (const ix of ixs || []) {
+      if (ix.programId) programs.add(ix.programId);
+      walk(ix.innerInstructions);
+    }
+  };
+  walk(tx.instructions);
+  const keys = (tx.accountData || []).map((a) => a.account).filter(Boolean);
+  return [...new Set(keys)].filter((k) => !signers.has(k) && !programs.has(k) && !/^Sysvar/.test(k));
+}
