@@ -11,7 +11,7 @@ import { tokenInfo, SOL_MINT, SKR_MINT } from "./tokens.js";
 import { base58Decode, toHex } from "./base58.js";
 import { decimalToRaw } from "./format.js";
 import { BURN_WALLET, officialBurnRaw, burnAmountFact } from "./burn.js";
-import { memoOnly, findLinks, hasBait, signersOf } from "./memo.js";
+import { memoOnly, findLinks, hasBait, signersOf, attachedWallets } from "./memo.js";
 
 const SOL_DUST = 3_000_000n; // 0.003 SOL: rent deposits, tips, fees. Ignored as a trade leg when tokens moved.
 const TOKEN_ACCOUNT_RENT = 2_039_280n;
@@ -736,20 +736,29 @@ function noBalancesChanged(tx) {
 // memo with a link can land in a stranger's history. The memo text is carried on the card as plain text.
 // Returns the card when it is an unsolicited memo with a link; otherwise notes the memo and returns null
 // so the usual explanation is kept.
-function explainMemo(tx, card, viewer) {
+function explainMemo(tx, card, viewer, signatureOnly) {
   const m = memoOnly(tx);
   if (!m) return null;
   const signed = signersOf(tx).includes(viewer);
   const links = findLinks(m.text);
   const unchanged = noBalancesChanged(tx);
   card.memo = { text: m.text, signed, hasLink: links.length > 0, unsolicited: false, looksLikeScam: false };
-  if (!links.length || signed) return null;
+  // A bare signature search has no wallet of its own, and is told from the sender's view. Warn there only
+  // when the sender attached other wallets that did not sign: the memo-spam blast pattern.
+  const attached = signatureOnly && links.length ? attachedWallets(tx) : [];
+  const blast = signatureOnly && attached.length > 0;
+  if (!links.length || (signed && !blast)) return null;
   card.kind = "memo";
   card.you = false;
   card.memo.unsolicited = true;
-  card.sentence = { key: "memo.unsolicited", facts: {} };
+  if (blast) {
+    card.memo.signatureOnly = true;
+    card.memo.attachedCount = attached.length;
+    card.sentence = { key: "memo.blast", facts: { count: attached.length } };
+  } else card.sentence = { key: "memo.unsolicited", facts: {} };
   card.steps.push({ key: unchanged ? "memo.no_change" : "memo.check_solscan", facts: {} });
-  card.evidence.push("every instruction is a Memo instruction", "the viewed wallet is not a signer", "the memo contains a web link");
+  if (blast) card.evidence.push("every instruction is a Memo instruction", attached.length + " wallets that did not sign are attached to the transaction", "the memo contains a web link");
+  else card.evidence.push("every instruction is a Memo instruction", "the viewed wallet is not a signer", "the memo contains a web link");
   if (unchanged) card.evidence.push("no SOL or token balance changed, apart from the sender's fee");
   if (hasBait(m.text)) {
     card.memo.looksLikeScam = true;
@@ -760,14 +769,18 @@ function explainMemo(tx, card, viewer) {
 }
 
 // ---------- entry point ----------
-export function explainTransaction(tx, { viewer } = {}) {
+/**
+ * @param {any} tx
+ * @param {{ viewer?: string, signatureOnly?: boolean }} [opts] signatureOnly: true when the user searched a bare transaction signature, so no wallet was chosen.
+ */
+export function explainTransaction(tx, { viewer, signatureOnly = false } = {}) {
   viewer = viewer || pickPerspective(tx);
   const card = base(tx, viewer);
   card.solscanUrl = `https://solscan.io/tx/${tx.signature}`;
 
   if (tx.transactionError) return finish(explainFailed(tx, card, viewer));
 
-  const memo = explainMemo(tx, card, viewer);
+  const memo = explainMemo(tx, card, viewer, signatureOnly);
   if (memo) return finish(memo);
 
   const bb = explainBuyBurn(tx, card);

@@ -231,7 +231,7 @@ function TxView({ sig, onAddr }: { sig: string; onAddr: (a: string) => void }) {
       await enrichTokens([x])
       setTx(x)
       const viewer = pickPerspective(x)
-      if (await labelNames([viewer, ...factAddresses(explainTransaction(x, { viewer }))])) bump((n) => n + 1)
+      if (await labelNames([viewer, ...factAddresses(explainTransaction(x, { viewer, signatureOnly: true }))])) bump((n) => n + 1)
     } catch (e) {
       setErr(friendly(e))
     }
@@ -242,7 +242,7 @@ function TxView({ sig, onAddr }: { sig: string; onAddr: (a: string) => void }) {
   if (err) return <ErrorState message={err} onRetry={load} />
   if (!tx) return <Panel><Skeleton lines={3} /></Panel>
   const viewer = pickPerspective(tx)
-  const card = explainTransaction(tx, { viewer })
+  const card = explainTransaction(tx, { viewer, signatureOnly: true })
   return (
     <>
       <T muted size={13} style={{ marginBottom: 8 }}>

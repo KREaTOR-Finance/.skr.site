@@ -145,6 +145,7 @@ export default {
 
   // Memo-only transactions
   "memo.unsolicited": "Someone else sent this so it would show up in your history. This transaction can't move your funds. Don't open the link.",
+  "memo.blast": "The sender attached {count} other wallets that did not sign, so this memo would show up in their histories. This transaction can't move their funds. Don't open the link.",
   "memo.no_change": "No funds moved and no token permissions changed. The only thing this transaction did was write a memo.",
   "memo.check_solscan": "Check View on Solscan to see what else changed.",
   "memo.pattern_note": "This warning looks for patterns. It can miss scams or flag harmless memos. The page a link opens can still drain a wallet if you sign there.",
