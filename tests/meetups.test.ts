@@ -30,7 +30,7 @@ const guest = Keypair.generate();
 const credential = credentialPda(authority);
 const schemas = { event: schemaPda(credential, "event"), registration: schemaPda(credential, "registration"), checkin: schemaPda(credential, "checkin") };
 const blockhash = Keypair.generate().publicKey.toBase58();
-const event = attestationPda(credential, schemas.event, eventNonce("moneysauce", "denver-meetup"));
+const event = attestationPda(credential, schemas.event, eventNonce("alice", "denver-meetup"));
 
 function sasIx(kind: RecordKind, payer: PublicKey, nonce: PublicKey, data: Uint8Array, opts: { issuerWritable?: boolean; schema?: PublicKey; signer?: PublicKey; expiry?: number } = {}) {
   const schema = opts.schema ?? schemas[kind];
@@ -63,9 +63,9 @@ describe("meetup guard", () => {
   it("accepts a check-in and an event transaction", () => {
     const ck = encodeCheckin({ guest: guest.publicKey.toBase58(), event: event.toBase58(), at: 1, method: "qr" });
     expect(guardMeetupTx(tx(guest.publicKey, [sasIx("checkin", guest.publicKey, checkinNonce(event, guest.publicKey), ck)]), expect_("checkin")).record.kind).toBe("checkin");
-    const base = { label: "moneysauce", slug: "denver-meetup", title: "Denver Seeker night", starts: 1_900_000_000, ends: 1_900_010_000, cap: 30, online: false, place: "Denver", about: "", links: [], flyer: "" };
+    const base = { label: "alice", slug: "denver-meetup", title: "Denver Seeker night", starts: 1_900_000_000, ends: 1_900_010_000, cap: 30, online: false, place: "Denver", about: "", links: [], flyer: "" };
     const rec: EventRecord = { host: guest.publicKey.toBase58(), ...base, fingerprint: eventFingerprint(base) };
-    expect(guardMeetupTx(tx(guest.publicKey, [sasIx("event", guest.publicKey, eventNonce("moneysauce", "denver-meetup"), encodeEvent(rec))]), expect_("event")).record.kind).toBe("event");
+    expect(guardMeetupTx(tx(guest.publicKey, [sasIx("event", guest.publicKey, eventNonce("alice", "denver-meetup"), encodeEvent(rec))]), expect_("event")).record.kind).toBe("event");
   });
   it("rejects another program (a SOL transfer)", () => {
     const t = tx(guest.publicKey, [regIx(), SystemProgram.transfer({ fromPubkey: guest.publicKey, toPubkey: Keypair.generate().publicKey, lamports: 1 })]);
@@ -237,7 +237,7 @@ describe("door codes", () => {
     expect(verifyCode("cd".repeat(32), true, code).ok).toBe(false);
   });
   it("door message round-trips and refuses edited text", () => {
-    const m = doorMessage(event.toBase58(), "moneysauce", "denver-meetup", 1_800_000_000);
+    const m = doorMessage(event.toBase58(), "alice", "denver-meetup", 1_800_000_000);
     expect(parseDoorMessage(m)?.slug).toBe("denver-meetup");
     expect(parseDoorMessage(m.replace("It can't move funds.", "Send 1 SOL."))).toBeNull();
   });

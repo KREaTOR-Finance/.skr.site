@@ -36,7 +36,7 @@ describe("AllDomains derivation and encoding (matches mainnet)", () => {
   });
   it("only creates missing records and skips clearing a missing one", () => {
     const owner = Keypair.generate().publicKey;
-    const { instructions, creates } = recordInstructions(owner, "moneysauce", [
+    const { instructions, creates } = recordInstructions(owner, "alice", [
       { record: "Twitter", value: "skr" }, { record: "Github", value: "" }, { record: "Pic", value: "https://x.y/a.png" },
     ], { Pic: { exists: true, space: 64 } }, () => 64);
     expect(creates).toEqual(["Twitter"]);
@@ -50,36 +50,36 @@ function tx(owner: PublicKey, ixs: TransactionInstruction[], payer = owner) {
 
 describe("transaction allowlist guard", () => {
   const owner = Keypair.generate().publicKey;
-  const good = [...computeBudgetIxs(80_000), createRecordIx(owner, "moneysauce", "Twitter", 64), updateRecordIx(owner, "moneysauce", "Twitter", "skrsite", 64)];
+  const good = [...computeBudgetIxs(80_000), createRecordIx(owner, "alice", "Twitter", 64), updateRecordIx(owner, "alice", "Twitter", "skrsite", 64)];
   it("accepts compute budget + this name's record create/update", () => {
-    const r = guardPassportEdit(tx(owner, good), owner, "moneysauce");
+    const r = guardPassportEdit(tx(owner, good), owner, "alice");
     expect(r.writes).toEqual([{ record: "Twitter", create: true, space: 64, value: "skrsite" }]);
   });
   it("refuses a SOL transfer", () => {
     const steal = SystemProgram.transfer({ fromPubkey: owner, toPubkey: Keypair.generate().publicKey, lamports: 1 });
-    expect(() => guardPassportEdit(tx(owner, [...good, steal]), owner, "moneysauce")).toThrow(GuardError);
+    expect(() => guardPassportEdit(tx(owner, [...good, steal]), owner, "alice")).toThrow(GuardError);
   });
   it("refuses any other program", () => {
     const other = new TransactionInstruction({ programId: new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), keys: [], data: Buffer.from([3]) });
-    expect(() => guardPassportEdit(tx(owner, [...good, other]), owner, "moneysauce")).toThrow(/isn't allowed/);
+    expect(() => guardPassportEdit(tx(owner, [...good, other]), owner, "alice")).toThrow(/isn't allowed/);
   });
   it("refuses another name's records, another payer, extra signers and odd compute", () => {
     expect(() => guardPassportEdit(tx(owner, good), owner, "raven")).toThrow(GuardError);
     const other = Keypair.generate().publicKey;
-    expect(() => guardPassportEdit(tx(owner, good, other), owner, "moneysauce")).toThrow(GuardError);
-    const ix2 = updateRecordIx(owner, "moneysauce", "Github", "x", 64);
+    expect(() => guardPassportEdit(tx(owner, good, other), owner, "alice")).toThrow(GuardError);
+    const ix2 = updateRecordIx(owner, "alice", "Github", "x", 64);
     ix2.keys.push({ pubkey: other, isSigner: true, isWritable: false });
-    expect(() => guardPassportEdit(tx(owner, [ix2]), owner, "moneysauce")).toThrow(GuardError);
+    expect(() => guardPassportEdit(tx(owner, [ix2]), owner, "alice")).toThrow(GuardError);
     const pricey = ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000_000 });
-    expect(() => guardPassportEdit(tx(owner, [pricey, ...good.slice(2)]), owner, "moneysauce")).toThrow(/too high/);
+    expect(() => guardPassportEdit(tx(owner, [pricey, ...good.slice(2)]), owner, "alice")).toThrow(/too high/);
     const ANSother = new TransactionInstruction({ programId: ANS_PROGRAM, keys: [], data: Buffer.from("a5cc3c62860f5386", "hex") });
-    expect(() => guardPassportEdit(tx(owner, [ANSother]), owner, "moneysauce")).toThrow(/Only AllDomains record/);
+    expect(() => guardPassportEdit(tx(owner, [ANSother]), owner, "alice")).toThrow(/Only AllDomains record/);
   });
   it("refuses partial-offset updates", () => {
-    const ix = updateRecordIx(owner, "moneysauce", "Github", "x", 64);
+    const ix = updateRecordIx(owner, "alice", "Github", "x", 64);
     Buffer.from(ix.data).writeUInt32LE(4, 44);
     const bad = new TransactionInstruction({ ...ix, data: (() => { const d = Buffer.from(ix.data); d.writeUInt32LE(4, 44); return d; })() });
-    expect(() => guardPassportEdit(tx(owner, [bad]), owner, "moneysauce")).toThrow(/whole record/);
+    expect(() => guardPassportEdit(tx(owner, [bad]), owner, "alice")).toThrow(/whole record/);
   });
   it("checks simulation logs for programs", () => {
     expect(() => guardSimulationLogs([`Program ${ANS_PROGRAM.toBase58()} invoke [1]`, "Program 11111111111111111111111111111111 invoke [2]"])).not.toThrow();
@@ -87,12 +87,12 @@ describe("transaction allowlist guard", () => {
     expect(() => guardSimulationLogs(["Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]"])).toThrow();
   });
   it("uses the record accounts of the right name", () => {
-    expect(recordAccount("moneysauce", "Pic").parent.toBase58()).toBe(nameAccount(hashedName("moneysauce"), SKR_PARENT).toBase58());
+    expect(recordAccount("alice", "Pic").parent.toBase58()).toBe(nameAccount(hashedName("alice"), SKR_PARENT).toBase58());
   });
 });
 
 describe("owner check", () => {
-  const w = "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa";
+  const w = "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj";
   it("allows only the on-chain owner of an unwrapped, live name", () => {
     expect(checkEditOwner({ domain: "a.skr", wallet: w, owner: w }).ok).toBe(true);
     expect(checkEditOwner({ domain: "a.skr", wallet: w, owner: "8".repeat(43) })).toMatchObject({ ok: false, reason: "not-owner" });
@@ -124,10 +124,10 @@ describe("cross-check with AllDomains' official parser (@onsol/tldparser)", () =
   it("derives the same record accounts as getDomainKey", async () => {
     const { getDomainKey } = await import("@onsol/tldparser");
     for (const r of ["Pic", "Twitter", "Github", "Telegram", "Discord", "Email", "Url"] as const) {
-      const official = await getDomainKey(`${r}.moneysauce.skr`, true);
-      expect(recordAccount("moneysauce", r).pubkey.toBase58()).toBe(official.pubkey.toBase58());
+      const official = await getDomainKey(`${r}.alice.skr`, true);
+      expect(recordAccount("alice", r).pubkey.toBase58()).toBe(official.pubkey.toBase58());
     }
-    const name = await getDomainKey("moneysauce.skr");
-    expect(recordAccount("moneysauce", "Pic").parent.toBase58()).toBe(name.pubkey.toBase58());
+    const name = await getDomainKey("alice.skr");
+    expect(recordAccount("alice", "Pic").parent.toBase58()).toBe(name.pubkey.toBase58());
   });
 });

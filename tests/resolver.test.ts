@@ -38,8 +38,8 @@ describe(".skr input normalization", () => {
   });
 
   it("treats a claimed name as a Passport, even if it once had a published URL record", () => {
-    expect(wildcardKind({ status: "published", owner: "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa" })).toBe("passport");
-    expect(wildcardKind({ status: "empty", owner: "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa" })).toBe("passport");
+    expect(wildcardKind({ status: "published", owner: "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj" })).toBe("passport");
+    expect(wildcardKind({ status: "empty", owner: "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj" })).toBe("passport");
     expect(wildcardKind({ status: "empty" })).toBe("unclaimed");
     expect(wildcardKind({ status: "invalid" })).toBe("error");
     expect(wildcardKind({ status: "error" })).toBe("error");
@@ -47,7 +47,7 @@ describe(".skr input normalization", () => {
 });
 
 describe("name account lifecycle", () => {
-  const owner = "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa";
+  const owner = "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj";
   const now = 1_700_000_000_000;
 
   it("treats a missing account as unclaimed", () => {
@@ -115,6 +115,6 @@ describe("wrapped .skr names", () => {
     const pda = skrNftRecordPda(nameAccount);
     expect(pda.toBase58()).toBe("DYjgSZGsBsQA81Zu7wPyjchekEuV46YKfKhCs1pU6C9S");
     expect(isWrappedNameOwner(pda.toBase58(), nameAccount)).toBe(true);
-    expect(isWrappedNameOwner("FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa", nameAccount)).toBe(false);
+    expect(isWrappedNameOwner("6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj", nameAccount)).toBe(false);
   });
 });

@@ -9,9 +9,9 @@ import {
   type NftStampRule,
 } from "../app/lib/stampRegistry";
 
-// Real Helius DAS record of moneysauce.skr's Seeker Summer Badge, read 2026-12-15.
+// Real Helius DAS record of alice.skr's Seeker Summer Badge, read 2026-12-15.
 const REAL = badge as unknown as DasAssetLike;
-const OWNER = "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa";
+const OWNER = "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj";
 const OTHER = "EZqDCP6LJgNXC9vPJKtWacPit7odmWGBusLsP2QKqF1n";
 
 const clone = (patch: (a: DasAssetLike) => void = () => {}): DasAssetLike => {
@@ -26,7 +26,7 @@ describe("stamp registry", () => {
     expect(STAMP_REGISTRY[0].authority).toBe("7AM9m8SPUvHgfnkpLUWbnvetdKVn6NyRgu86stYidQEX");
   });
 
-  it("gives moneysauce.skr the Seeker Summer stamp, linked to Solscan", () => {
+  it("gives alice.skr the Seeker Summer stamp, linked to Solscan", () => {
     const stamps = stampsFromAssets([REAL], OWNER);
     expect(stamps).toHaveLength(1);
     expect(stamps[0]).toMatchObject({
@@ -75,7 +75,7 @@ describe("stamp registry", () => {
   it("leaves room for community meetup stamps", () => {
     const verified = stampsFromAssets([REAL], OWNER);
     expect(mergeStampSources(verified)).toEqual(verified);
-    const community = { ...verified[0], id: "meetup:1", source: "community" as const, host: "moneysauce.skr" };
+    const community = { ...verified[0], id: "meetup:1", source: "community" as const, host: "alice.skr" };
     expect(mergeStampSources(verified, [community]).map((s) => s.source)).toEqual(["verified", "community"]);
   });
 });

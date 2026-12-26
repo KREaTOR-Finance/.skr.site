@@ -42,7 +42,7 @@ export function fieldError(record: EditableRecord, current: RecordValues, values
   return c.ok ? null : c.error;
 }
 
-/** "moneysauce.skr" or "moneysauce" -> "moneysauce". */
+/** "alice.skr" or "alice" -> "alice". */
 export function labelOf(name: string): string {
   return String(name || "").trim().toLowerCase().replace(/\.skr$/, "");
 }

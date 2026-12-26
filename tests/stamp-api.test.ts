@@ -9,14 +9,14 @@ vi.mock("../app/lib/resolver", () => ({
     return /^[a-z0-9-]{1,63}$/.test(label) && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s) ? { label, domain: `${label}.skr` } : null;
   },
   resolveSkrDomain: vi.fn(async (s: string) =>
-    s.toLowerCase().startsWith("moneysauce")
-      ? { status: "published", label: "moneysauce", domain: "moneysauce.skr", owner: OWNER }
+    s.toLowerCase().startsWith("alice")
+      ? { status: "published", label: "alice", domain: "alice.skr", owner: OWNER }
       : { status: "empty", label: "nobody", domain: "nobody.skr" },
   ),
-  reverseResolveWallet: vi.fn(async () => ({ status: "found", wallet: OWNER, domain: "moneysauce.skr", domains: ["moneysauce.skr"] })),
+  reverseResolveWallet: vi.fn(async () => ({ status: "found", wallet: OWNER, domain: "alice.skr", domains: ["alice.skr"] })),
 }));
 
-const OWNER = "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa";
+const OWNER = "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj";
 const KEY = "test-helius-key-do-not-leak";
 
 async function load() {
@@ -38,11 +38,11 @@ describe("/api/passport/stamps", () => {
     vi.restoreAllMocks();
   });
 
-  it("returns the Seeker Summer stamp for moneysauce.skr", async () => {
+  it("returns the Seeker Summer stamp for alice.skr", async () => {
     const spy = vi.fn(async () => new Response(JSON.stringify({ result: { items: [badge] } }), { status: 200 }));
     globalThis.fetch = spy as unknown as typeof fetch;
     const { GET } = await load();
-    const res = await GET(req("name=moneysauce.skr"));
+    const res = await GET(req("name=alice.skr"));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.owner).toBe(OWNER);
@@ -66,7 +66,7 @@ describe("/api/passport/stamps", () => {
     fake.authorities = [{ address: "EZqDCP6LJgNXC9vPJKtWacPit7odmWGBusLsP2QKqF1n" }];
     globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({ result: { items: [fake] } }), { status: 200 })) as unknown as typeof fetch;
     const { GET } = await load();
-    const body = await (await GET(req("name=moneysauce.skr"))).json();
+    const body = await (await GET(req("name=alice.skr"))).json();
     expect(body.stamps).toEqual([]);
   });
 
@@ -74,7 +74,7 @@ describe("/api/passport/stamps", () => {
     const spy = vi.fn(async () => new Response(JSON.stringify({ result: { items: [badge] } }), { status: 200 }));
     globalThis.fetch = spy as unknown as typeof fetch;
     const { GET } = await load();
-    await GET(req("name=moneysauce.skr"));
+    await GET(req("name=alice.skr"));
     await GET(req(`wallet=${OWNER}`));
     expect(spy).toHaveBeenCalledTimes(1);
   });
@@ -94,7 +94,7 @@ describe("/api/passport/stamps", () => {
   it("fails cleanly without leaking the key when Helius errors", async () => {
     globalThis.fetch = vi.fn(async () => new Response("nope", { status: 500 })) as unknown as typeof fetch;
     const { GET } = await load();
-    const res = await GET(req("name=moneysauce.skr"));
+    const res = await GET(req("name=alice.skr"));
     expect(res.status).toBe(502);
     expect(await res.text()).not.toContain(KEY);
   });

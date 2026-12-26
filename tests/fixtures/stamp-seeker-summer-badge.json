@@ -6,7 +6,7 @@
     "compressed": true
   },
   "ownership": {
-    "owner": "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa"
+    "owner": "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj"
   },
   "authorities": [
     {
@@ -17,7 +17,7 @@
     }
   ],
   "content": {
-    "json_uri": "https://foodconnect.astrolab.live/gt/event/badge-metadata/FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa",
+    "json_uri": "https://foodconnect.astrolab.live/gt/event/badge-metadata/6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj",
     "metadata": {
       "attributes": [
         {
@@ -29,7 +29,7 @@
           "trait_type": "Type"
         },
         {
-          "value": "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa",
+          "value": "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj",
           "trait_type": "Wallet"
         }
       ],

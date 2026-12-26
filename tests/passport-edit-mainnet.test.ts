@@ -70,18 +70,18 @@ describe("guard: account roles match the mainnet layouts", () => {
   const build = (ixs: TransactionInstruction[]) =>
     new VersionedTransaction(new TransactionMessage({ payerKey: owner, recentBlockhash: "11111111111111111111111111111111", instructions: ixs }).compileToV0Message());
 
-  it("accepts SKR.site's own create + update for moneysauce", () => {
-    expect(() => guardPassportEdit(build([...computeBudgetIxs(80_000), createRecordIx(owner, "moneysauce", "Pic", 200), updateRecordIx(owner, "moneysauce", "Pic", "https://www.skr.site/brand/raven-s.jpg", 200)]), owner, "moneysauce")).not.toThrow();
+  it("accepts SKR.site's own create + update for alice", () => {
+    expect(() => guardPassportEdit(build([...computeBudgetIxs(80_000), createRecordIx(owner, "alice", "Pic", 200), updateRecordIx(owner, "alice", "Pic", "https://www.skr.site/brand/raven-s.jpg", 200)]), owner, "alice")).not.toThrow();
   });
   it("refuses an update whose parent or System account is writable", () => {
-    const u = updateRecordIx(owner, "moneysauce", "Twitter", "a", 64);
-    expect(() => guardPassportEdit(build([flip(u, 3, { isWritable: true })]), owner, "moneysauce")).toThrow(GuardError);
-    expect(() => guardPassportEdit(build([flip(u, 2, { isWritable: true })]), owner, "moneysauce")).toThrow(GuardError);
+    const u = updateRecordIx(owner, "alice", "Twitter", "a", 64);
+    expect(() => guardPassportEdit(build([flip(u, 3, { isWritable: true })]), owner, "alice")).toThrow(GuardError);
+    expect(() => guardPassportEdit(build([flip(u, 2, { isWritable: true })]), owner, "alice")).toThrow(GuardError);
   });
   it("refuses a create whose parent or System accounts are writable", () => {
-    const c = createRecordIx(owner, "moneysauce", "Twitter", 64);
-    const u = updateRecordIx(owner, "moneysauce", "Twitter", "a", 64);
-    for (const i of [3, 4, 6]) expect(() => guardPassportEdit(build([flip(c, i, { isWritable: true }), u]), owner, "moneysauce")).toThrow(GuardError);
+    const c = createRecordIx(owner, "alice", "Twitter", 64);
+    const u = updateRecordIx(owner, "alice", "Twitter", "a", 64);
+    for (const i of [3, 4, 6]) expect(() => guardPassportEdit(build([flip(c, i, { isWritable: true }), u]), owner, "alice")).toThrow(GuardError);
   });
 
 });

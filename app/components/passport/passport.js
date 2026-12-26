@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { reverseSkr, getWallet } from "../seekerscan/client.js";
+import { clearSaved, readSaved, rememberSearch, savedChipsHtml } from "@/app/lib/savedSearches.js";
 import { detectQuery } from "@/seekerscan/src/detect.js";
 import { formatRaw, shortAddress } from "@/seekerscan/src/format.js";
 import { canvasFonts, loadCanvasFonts } from "./fonts.js";
@@ -527,7 +528,25 @@ export function mount(root, opts = {}) {
       friendlyFail(e);
     }
   }
-  $("#pp-form")?.addEventListener("submit", (e) => { e.preventDefault(); $("#pp-q")?.blur(); load($("#pp-q").value.trim()); });
+  // Recent searches, shared with SeekerScan through the skr_saved_addresses cookie.
+  const savedBox = locked ? null : $("#pp-saved");
+  const drawSaved = () => { if (savedBox) savedBox.innerHTML = savedChipsHtml(readSaved(), "data-pp-q"); };
+  const rememberPassport = (q) => {
+    const d = detectQuery(q);
+    if (d.kind === "wallet" || d.kind === "skr") { rememberSearch(d.kind === "skr" ? d.name : d.address); drawSaved(); }
+  };
+  drawSaved();
+  savedBox?.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-pp-q]");
+    if (chip) {
+      if ($("#pp-q")) $("#pp-q").value = chip.dataset.ppQ;
+      rememberPassport(chip.dataset.ppQ);
+      load(chip.dataset.ppQ);
+      return;
+    }
+    if (e.target.closest("[data-saved-clear]")) { clearSaved(); drawSaved(); }
+  });
+  $("#pp-form")?.addEventListener("submit", (e) => { e.preventDefault(); $("#pp-q")?.blur(); const q = $("#pp-q").value.trim(); if (!locked) rememberPassport(q); load(q); });
   $("#pp-status")?.addEventListener("click", (e) => {
     const btn = e.target.closest?.(".pp-retry");
     if (!btn) return;

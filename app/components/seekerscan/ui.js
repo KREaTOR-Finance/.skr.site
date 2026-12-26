@@ -10,8 +10,8 @@ import { tokenInfo, rememberMetadataSymbol } from "@/seekerscan/src/tokens.js";
 import { BURN_WALLET, BURN_SOURCES, burnSentence, solscanTx, solscanAccount } from "@/seekerscan/src/burn.js";
 import { flipNum, mountFlips } from "@/seekerscan/web/flipnum.js";
 import { getWallet, getTransaction, getAssetSymbols, resolveSkr, reverseSkr, loadBurnMetrics } from "./client.js";
+import { clearSaved, readSaved, rememberSearch, savedChipsHtml } from "@/app/lib/savedSearches.js";
 
-export const SAMPLE_NAME = "moneysauce.skr";
 let $ = () => null;
 let main = null;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -101,8 +101,8 @@ function home() {
   main.innerHTML = `<section class="hero">
     <h1 class="display">SeekerScan</h1>
     <p>Explains a wallet, a transaction, or a .skr name in plain words.</p>
+    ${savedChipsHtml(readSaved(), "data-q")}
     <div class="chips">
-      <button class="chip" data-q="${SAMPLE_NAME}">${SAMPLE_NAME}</button>
       <button class="chip" data-q="uGujZcby6SeccpSXnHfujHjUVZYeUUDdAdQ89se2KPR8N1NjdHFGXPd16sVqJy34VdYidrGMPzzwFfaXczUSUZ4">A Solana Mobile burn</button>
       <a class="chip" href="/ecosystem">SKR metrics</a>
       <a class="chip" href="/passport">Passport</a>
@@ -337,7 +337,14 @@ function route() {
   home();
 }
 
+// Saves a submitted wallet or .skr name (signatures are skipped by rememberSearch).
+function remember(query) {
+  const d = detectQuery(query);
+  if (d.kind === "wallet" || d.kind === "skr") rememberSearch(d.kind === "skr" ? d.name : d.address);
+}
+
 function go(query) {
+  remember(query);
   const d = detectQuery(query);
   if (d.kind === "wallet") location.hash = `#/w/${d.address}`;
   else if (d.kind === "signature") location.hash = `#/tx/${d.signature}`;
@@ -356,7 +363,11 @@ export function mount(root) {
   });
   main.addEventListener("click", (e) => {
     const chip = e.target.closest("[data-q]");
-    if (chip) go(chip.dataset.q);
+    if (chip) return go(chip.dataset.q);
+    if (e.target.closest("[data-saved-clear]")) {
+      clearSaved();
+      return home();
+    }
     const jump = e.target.closest("[data-go]");
     if (jump) location.hash = jump.dataset.go;
     if (e.target.closest("[data-retry]")) route();

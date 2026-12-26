@@ -7,7 +7,7 @@ import { rpcToEnhanced } from "../src/rpcAdapter.js";
 import { findLinks, hasBait, cleanMemo } from "../src/memo.js";
 
 const SIG = "3pSEVAuiHZTRJjHifpiQLpghFhEjBurFTj8xwhoQ2uP7yecfPhDn7Uu4X95PLtniAcLfNHnWmhYBNQn25o39TdHE";
-const VIEWED = "FdTQs8n8TEZWys7ELs7ciKuo95zo5j373txeAWHwcFa"; // moneysauce.skr owner, read-only in the tx
+const VIEWED = "6ncgV5RBZa3zUojLqhvmvJsBUaZWJ8c2Pu34LTB7QzPj"; // alice.skr owner, read-only in the tx
 const SENDER = "JBkD4hNNggCKPjRM4M4dnEubD4m3rRsRvrCBUPegP5TT";
 const MEMO = "Loyal 账户恢复/资产补发 https://loyal-recovery-center.web.app/";
 
