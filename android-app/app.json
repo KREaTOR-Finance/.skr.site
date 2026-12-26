@@ -66,11 +66,6 @@
               "scheme": "https",
               "host": "skr.site",
               "pathPrefix": "/m/"
-            },
-            {
-              "scheme": "https",
-              "host": "skr-site-git-web-meetups-kreators-projects-08808b03.vercel.app",
-              "pathPrefix": "/m/"
             }
           ]
         }
